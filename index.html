@@ -6,8 +6,18 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a0c11" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#4f46e5">
 <title>브릿지 · 내 기기 사이 암호화 메시지함</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f5bff'/%3E%3Cpath d='M18 40V26a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v14' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M26 22v-3a6 6 0 0 1 12 0v3' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="application-name" content="브릿지">
+<meta name="apple-mobile-web-app-title" content="브릿지">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   :root{
     color-scheme: light dark;
@@ -1537,6 +1547,14 @@ window.__bridge = { CFG, deriveKeys, encryptJson, decryptJson, encryptBytes, dec
 
 init();
 })();
+</script>
+<script>
+// PWA: Service Worker 등록 (앱 설치·독립 창 실행용). 실패해도 앱 동작에는 영향 없음.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
