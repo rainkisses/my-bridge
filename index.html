@@ -668,6 +668,7 @@ const fmtSize = (n) => {
   if (n < 1024 * 1024 * 1024) return (n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0) + 'MB';
   return (n / 1024 / 1024 / 1024).toFixed(2) + 'GB';
 };
+const fmtExact = (n) => n >= 1024 * 1024 ? (n / 1048576).toFixed(1) + 'MB' : (n / 1024).toFixed(0) + 'KB';
 const pad = (n) => String(n).padStart(2, '0');
 const fmtTime = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
 const fmtDay = (d) => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${['일','월','화','수','목','금','토'][d.getDay()]}요일`;
@@ -1242,7 +1243,7 @@ async function sendFiles(fileList) {
   if (!S.key) return;
   for (const file of files) {
     if (file.size > CFG.maxFile) {
-      toast(`“${file.name}”은 ${fmtSize(file.size)} — 50MB를 넘어 보낼 수 없어요.`, 'err', 4200);
+      toast(`“${file.name}”은 ${fmtExact(file.size)} — 파일 1개 50MB(52,428,800 bytes)를 넘어 보낼 수 없어요.`, 'err', 4600);
       continue;
     }
     if (S.usage + file.size > CFG.quota) {
