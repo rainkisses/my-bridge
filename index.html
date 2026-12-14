@@ -817,6 +817,7 @@ function lock() {
   $('msgInput').value = '';
   $('messages').querySelectorAll('.msg,.date-sep').forEach(n => n.remove());
   $('banners').innerHTML = '';
+  S.bannerShown = null;
   setUsage(0);
   showLock();
 }
@@ -959,7 +960,7 @@ function renderBanners() {
   if (S.dbReady === true) { if (S.bannerShown !== null) { box.innerHTML = ''; S.bannerShown = null; } return; }
   if (S.dbReady === null) return;
   const key = S.dbIssue;
-  if (S.bannerShown === key) return;
+  if (S.bannerShown === key && box.childElementCount) return;
   S.bannerShown = key;
   let html = '';
   if (key === 'missing') {
