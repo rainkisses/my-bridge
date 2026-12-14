@@ -1531,7 +1531,7 @@ async function init() {
 }
 
 // QA용 최소 노출 (앱 자체에는 영향 없음)
-window.__bridge = { CFG, deriveKeys, encryptJson, decryptJson, encryptBytes, decryptBytes, SQL, state: S, renderMessages, renderUsage, renderBanners };
+window.__bridge = { CFG, deriveKeys, encryptJson, decryptJson, encryptBytes, decryptBytes, SQL, state: S, renderMessages, renderUsage, renderBanners, sendFiles };
 
 init();
 })();
