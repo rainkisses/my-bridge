@@ -208,7 +208,8 @@
   .empty{
     margin:auto;text-align:center;color:var(--muted);padding:40px 20px;max-width:340px;
   }
-  .empty .em{font-size:34px;margin-bottom:10px}
+  .empty .em{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;background:linear-gradient(140deg,var(--accent-soft),var(--surface-2));border:1px solid var(--line);display:grid;place-items:center}
+  .empty .em svg{width:28px;height:28px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .empty h3{margin:0 0 6px;font-size:15px;color:var(--text)}
   .empty p{margin:0;font-size:13px;line-height:1.6}
   .empty kbd{background:var(--surface-2);border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;padding:1px 5px;font-size:11.5px;font-family:inherit}
@@ -291,6 +292,11 @@
   @media (min-width:900px){
     #messages{padding:22px 26px 12px}
     .composer-wrap{padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+  }
+  @media (max-width:430px){
+    .room-tag{display:none}
+    .top-right{gap:0}
+    .icon-btn{width:33px}
   }
   @media (min-width:1200px){
     #messages{max-width:1080px;width:100%;margin:0 auto;padding-left:8px;padding-right:8px}
@@ -392,7 +398,7 @@
   <main id="messages" aria-live="polite">
     <div id="banners"></div>
     <div class="empty" id="emptyState">
-      <div class="em">🔐</div>
+      <div class="em"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg></div>
       <h3>아직 메시지가 없어요</h3>
       <p>아래에 글을 쓰거나 파일을 올려 보세요.<br>같은 암호를 쓰는 다른 기기에 바로 나타납니다.<br><span style="font-size:12px">PC에서는 <kbd>Enter</kbd> 전송 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 줄바꿈</span></p>
     </div>
