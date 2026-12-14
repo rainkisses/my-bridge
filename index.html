@@ -152,7 +152,9 @@
   .dot.err{background:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 18%,transparent)}
   .top-right{margin-left:auto;display:flex;align-items:center;gap:2px}
   .room-tag{font-size:10.5px;color:var(--faint);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface-2);border:1px solid var(--line);padding:3px 7px;border-radius:7px;margin-right:4px}
-  .usage-strip{padding:7px 14px 8px;background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:4;display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted)}
+  .usage-strip{padding:7px 14px 8px;background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:4;display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .usage-strip > span{flex:0 0 auto}
+  @media (max-width:430px){ .usage-strip{font-size:10.5px;gap:7px;padding:6px 12px 7px} }
   .usage-track{flex:1;height:5px;border-radius:3px;background:var(--surface-3);overflow:hidden}
   .usage-fill{height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s ease, background .3s}
   .usage-fill.warn{background:linear-gradient(90deg,#f0a833,#e8902a)}
@@ -352,7 +354,7 @@
 
         <div class="lock-actions">
           <button type="submit" class="btn primary" id="unlockBtn">잠금 해제</button>
-          <button type="button" class="btn ghost" id="lockManualBtn">📖 사용 매뉴얼 보기</button>
+          <button type="button" class="btn ghost" id="lockManualBtn">사용 매뉴얼 보기</button>
         </div>
         <div class="loading-bar" id="lockBusy" hidden><i></i></div>
         <p class="lock-error" id="lockError" role="alert"></p>
@@ -435,7 +437,7 @@
   <div class="modal-bg" data-close></div>
   <div class="sheet">
     <div class="sheet-head">
-      <h3 id="manualTitle">📖 브릿지 사용 매뉴얼</h3>
+      <h3 id="manualTitle">브릿지 사용 매뉴얼</h3>
       <button class="icon-btn" data-close aria-label="닫기">✕</button>
     </div>
     <div class="sheet-body">
@@ -508,6 +510,7 @@
           <pre id="sqlText"></pre>
           <button class="btn small copy-sql" id="copySql">SQL 복사</button>
         </div>
+        <p style="margin-top:8px"><a href="https://supabase.com/dashboard/project/acekvofdqoiahfjkzpod/sql/new" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700">→ Supabase SQL 편집기 열기</a></p>
       </div>
 
       <div class="m-sec">
@@ -964,6 +967,7 @@ function renderBanners() {
       <h4>데이터베이스가 아직 준비되지 않았어요</h4>
       <p>Supabase <b>SQL Editor</b>에서 아래 SQL을 한 번 실행하면 바로 쓰실 수 있습니다. 복사해서 붙여넣고 <b>Run</b>만 누르면 됩니다.</p>
       <div class="b-actions"><button class="btn small primary" id="bCopySql">SQL 복사</button>
+      <a class="btn small" href="https://supabase.com/dashboard/project/acekvofdqoiahfjkzpod/sql/new" target="_blank" rel="noopener noreferrer">SQL 편집기 열기</a>
       <button class="btn small" id="bRetry">다시 확인</button>
       <button class="btn small ghost" id="bManual">매뉴얼</button></div></div></div>`;
   } else if (key === 'auth') {
