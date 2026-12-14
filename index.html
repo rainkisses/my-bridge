@@ -133,7 +133,7 @@
   @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 
   /* ---------- 앱 ---------- */
-  #app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+  #app{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
   header.top{
     display:flex;align-items:center;gap:8px;padding:10px 14px;
     padding-top:calc(10px + env(safe-area-inset-top));
@@ -291,6 +291,10 @@
   @media (min-width:900px){
     #messages{padding:22px 26px 12px}
     .composer-wrap{padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+  }
+  @media (min-width:1200px){
+    #messages{max-width:1080px;width:100%;margin:0 auto;padding-left:8px;padding-right:8px}
+    .msg{max-width:min(70%,620px)}
   }
 </style>
 </head>
@@ -941,7 +945,7 @@ function scheduleReconnect() {
 function renderBanners() {
   const box = $('banners');
   if (!box) return;
-  if (S.dbReady === true) { box.innerHTML = ''; return; }
+  if (S.dbReady === true) { if (S.bannerShown !== null) { box.innerHTML = ''; S.bannerShown = null; } return; }
   if (S.dbReady === null) return;
   const key = S.dbIssue;
   if (S.bannerShown === key) return;
@@ -1502,7 +1506,7 @@ async function init() {
 }
 
 // QA용 최소 노출 (앱 자체에는 영향 없음)
-window.__bridge = { CFG, deriveKeys, encryptJson, decryptJson, encryptBytes, decryptBytes, SQL, state: S };
+window.__bridge = { CFG, deriveKeys, encryptJson, decryptJson, encryptBytes, decryptBytes, SQL, state: S, renderMessages, renderUsage, renderBanners };
 
 init();
 })();
