@@ -1240,7 +1240,6 @@ async function sendFiles(fileList) {
   const files = Array.from(fileList || []);
   if (!files.length) return;
   if (!S.key) return;
-  if (S.dbReady === false) { toast('데이터베이스 준비가 필요해요.', 'err'); return; }
   for (const file of files) {
     if (file.size > CFG.maxFile) {
       toast(`“${file.name}”은 ${fmtSize(file.size)} — 50MB를 넘어 보낼 수 없어요.`, 'err', 4200);
@@ -1249,6 +1248,12 @@ async function sendFiles(fileList) {
     if (S.usage + file.size > CFG.quota) {
       toast(`저장 공간이 부족해요. (지금 ${Math.round(S.usage / CFG.quota * 100)}% 사용 중)`, 'err', 4200);
       continue;
+    }
+    if (S.dbReady === false) {
+      if (S.dbIssue !== 'missing') { toast('데이터베이스에 연결되지 않았어요.', 'err'); return; }
+      toast('데이터베이스 준비가 필요해요. 위 안내의 SQL을 먼저 실행해 주세요.', 'err', 3600);
+      renderBanners();
+      return;
     }
     const toastId = 'up-' + uid();
     toast(`“${file.name}” 암호화해서 보내는 중…`, '', 60000);
