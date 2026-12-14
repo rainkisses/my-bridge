@@ -196,6 +196,8 @@
   .tool:hover{background:var(--surface-2);color:var(--text)}
   .tool.ok{color:var(--ok)}
   .tool.del:hover{color:var(--danger);background:var(--danger-soft)}
+  .mine .bubble .tool{color:rgba(255,255,255,.92);font-weight:700}
+  .mine .bubble .tool:hover{background:rgba(255,255,255,.18);color:#fff}
   .file-card{display:flex;align-items:center;gap:11px;min-width:200px;padding:2px 0}
   .file-ic{width:38px;height:38px;border-radius:11px;background:var(--surface-3);display:grid;place-items:center;flex:0 0 auto;font-size:17px}
   .mine .file-ic{background:rgba(255,255,255,.18)}
@@ -1027,7 +1029,10 @@ function renderMessages() {
     if (en) frag.appendChild(buildMessage(en));
   }
   main.appendChild(frag);
-  if (nearBottom || firstLoad) main.scrollTop = main.scrollHeight;
+  if (nearBottom || firstLoad) {
+    main.scrollTop = main.scrollHeight;
+    requestAnimationFrame(() => { main.scrollTop = main.scrollHeight; });
+  }
 }
 
 function buildMessage(en) {
@@ -1120,6 +1125,10 @@ function buildFileCard(en) {
     const img = document.createElement('img');
     img.alt = meta.name || '이미지';
     img.hidden = true;
+    img.onload = () => {
+      const mm = $('messages');
+      if (mm && mm.scrollHeight - mm.scrollTop - mm.clientHeight < 240) mm.scrollTop = mm.scrollHeight;
+    };
     wrap.appendChild(ph); wrap.appendChild(img);
     wrap.onclick = () => { if (en.thumb) openLightbox(en.thumb); };
     card.appendChild(wrap);
