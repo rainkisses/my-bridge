@@ -813,7 +813,7 @@ function lock() {
   try { localStorage.setItem(K.locked, '1'); } catch (e) {}
   stopSync();
   for (const e of S.entries.values()) if (e.thumb) URL.revokeObjectURL(e.thumb);
-  S.entries.clear(); S.rows = [];
+  S.entries.clear(); S.rows = []; S.thumbQueue = [];
   S.key = null; S.roomHash = null;
   $('msgInput').value = '';
   $('messages').querySelectorAll('.msg,.date-sep').forEach(n => n.remove());
@@ -1282,6 +1282,7 @@ async function sendFiles(fileList) {
         throw err;
       }
       clearUploadToasts();
+      S.usage += encBytes.length;
       toast(`“${file.name}” 보냈어요 (${fmtSize(file.size)})`, 'ok');
       await refresh(true);
       $('messages').scrollTop = $('messages').scrollHeight;
