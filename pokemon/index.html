@@ -387,6 +387,67 @@
     font-size: 16px; cursor: pointer;
   }
 
+  /* ---------- 오류 신고 ---------- */
+  .banner-actions {
+    position: relative; z-index: 1;
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;
+  }
+  .banner-actions .install-btn { margin-top: 0; }
+  .report-btn-banner {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 20px; border-radius: 999px; cursor: pointer;
+    background: rgba(255, 255, 255, .14); color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, .55);
+    font-family: "Jua", sans-serif; font-size: 17px; letter-spacing: .4px;
+  }
+  .report-btn-banner:active { transform: translateY(2px); }
+  .report-btn-banner svg, .report-fab svg { width: 17px; height: 17px; }
+  .report-fab {
+    position: fixed; right: 14px; z-index: 40;
+    bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 17px; border-radius: 999px; cursor: pointer;
+    background: var(--surface); color: var(--red);
+    border: 1.5px solid var(--line);
+    font-family: "Jua", sans-serif; font-size: 15.5px; letter-spacing: .3px;
+    box-shadow: 0 8px 20px rgba(20, 35, 70, .28);
+  }
+  .report-fab:active { transform: translateY(2px); }
+  .sheet-report {
+    width: 100%; margin-top: 18px; padding: 12px;
+    border: 1.5px dashed var(--line); border-radius: 14px; cursor: pointer;
+    background: var(--surface-2); color: var(--red);
+    font-family: "Jua", sans-serif; font-size: 16px; letter-spacing: .3px;
+  }
+  .sheet-report:active { transform: translateY(2px); }
+  .sheet-report svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
+  .report-overlay { z-index: 80; }
+  .report-target {
+    margin: 12px 0 0; padding: 9px 13px; border-radius: 12px;
+    background: var(--surface-2); font-size: 14px; font-weight: 700;
+  }
+  .report-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .report-text {
+    width: 100%; margin-top: 12px; min-height: 104px; resize: vertical;
+    border: 1.5px solid var(--line); border-radius: 14px;
+    background: var(--surface); color: var(--ink);
+    font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1.6;
+    padding: 12px 14px; outline: none;
+  }
+  .report-text:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(42, 117, 187, .22); }
+  .report-hint { margin: 8px 2px 0; min-height: 19px; font-size: 13px; font-weight: 700; color: var(--red); }
+  .report-hint.ok { color: #0c7a4d; }
+  @media (prefers-color-scheme: dark) { .report-hint.ok { color: #4ade80; } }
+  .report-actions { display: flex; gap: 8px; margin-top: 6px; }
+  .report-send {
+    flex: 1; text-align: center; border: 0; cursor: pointer;
+    background: var(--red); color: #fff; border-radius: 999px;
+    padding: 12px 10px; font-family: "Jua", sans-serif; font-size: 17px;
+    box-shadow: 0 4px 0 #b81f14;
+  }
+  .report-send:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #b81f14; }
+  .report-send:disabled { opacity: .65; cursor: default; }
+
   /* ---------- detail modal ---------- */
   .overlay {
     position: fixed; inset: 0; z-index: 60;
@@ -544,10 +605,16 @@
       <span>초전설 <b>25</b>종</span>
       <span>환상 <b>23</b>종</span>
     </div>
-    <button class="install-btn" id="installBtn" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
-      앱으로 설치하기
-    </button>
+    <div class="banner-actions">
+      <button class="install-btn" id="installBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+        앱으로 설치하기
+      </button>
+      <button class="report-btn-banner" id="reportBanner" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>
+        오류 신고
+      </button>
+    </div>
   </header>
 
   <div class="toolbar">
@@ -590,9 +657,15 @@
     기본 모습 기준으로 정리했어요. 리전폼·메가진화 같은 다른 모습은 빠져 있습니다.<br />
     10세대 『포켓몬스터 윈드·웨이브』(2027년 출시 예정)는 지금까지 공개된 스타팅 3종만 넣었어요. 도감 번호·능력치·진화 모습은 아직 공개되지 않았습니다.<br />
     데이터와 그림 출처: <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a> · 10세대 정보: <a href="https://www.inven.co.kr/webzine/news/?news=313978&iskin=console" target="_blank" rel="noopener">인벤</a> ·
-    포켓몬, Pokémon은 Nintendo · Creatures · GAME FREAK의 상표입니다. 이 페이지는 비공식 팬 페이지입니다.
+    포켓몬, Pokémon은 Nintendo · Creatures · GAME FREAK의 상표입니다. 이 페이지는 비공식 팬 페이지입니다.<br />
+    틀린 정보를 찾으면 <b>오류 신고</b> 버튼으로 알려 주세요.
   </footer>
 </div>
+
+<button class="report-fab" id="reportFab" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>
+  오류 신고
+</button>
 
 <div class="overlay" id="overlay">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName">
@@ -625,6 +698,9 @@
         <h3>진화 계보</h3>
         <div id="sheetEvo"></div>
       </div>
+      <button class="sheet-report" id="sheetReport" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>이 포켓몬 오류 신고하기
+      </button>
     </div>
   </div>
 </div>
@@ -643,6 +719,28 @@
       아래 <b>공유</b> 버튼을 눌러 <b>홈 화면에 추가</b>를 선택해요.
     </div>
     <p class="guide-note">설치하면 홈 화면 아이콘으로 주소창 없이 앱처럼 바로 열려요.</p>
+  </div>
+</div>
+
+<div class="guide-overlay report-overlay" id="reportDlg">
+  <div class="guide-card" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <button class="guide-close" id="reportClose" aria-label="닫기">✕</button>
+    <h2 id="reportTitle">오류 신고</h2>
+    <p class="lead">틀린 정보를 찾았나요? 알려 주면 고칠게요.</p>
+    <p class="report-target" id="reportTarget">대상: 도감 전체</p>
+    <div class="report-cats" id="reportCats" aria-label="오류 종류 고르기">
+      <button class="chip" type="button" data-cat="이름·타입 오류" aria-pressed="true">이름·타입</button>
+      <button class="chip" type="button" data-cat="진화 정보 오류" aria-pressed="false">진화 정보</button>
+      <button class="chip" type="button" data-cat="그림 오류" aria-pressed="false">그림</button>
+      <button class="chip" type="button" data-cat="능력치 오류" aria-pressed="false">능력치</button>
+      <button class="chip" type="button" data-cat="기타" aria-pressed="false">기타</button>
+    </div>
+    <textarea class="report-text" id="reportText" rows="4" placeholder="어디가 어떻게 틀렸는지 적어 주세요. 예) 타입이 다르게 나와요"></textarea>
+    <p class="report-hint" id="reportHint" role="status"></p>
+    <div class="report-actions">
+      <button class="report-send" id="reportSend" type="button">신고 보내기</button>
+    </div>
+    <p class="guide-note">신고 보내기를 누르면 바로 접수돼요.</p>
   </div>
 </div>
 
@@ -970,6 +1068,7 @@ function closeDetail() {
 $("sheetClose").addEventListener("click", closeDetail);
 $("overlay").addEventListener("click", function (e) { if (e.target === this) closeDetail(); });
 document.addEventListener("keydown", function (e) {
+  if ($("reportDlg").classList.contains("open")) return; /* 신고 창이 열려 있으면 상세 화면 키 조작 중단 */
   if (!$("overlay").classList.contains("open")) return;
   if (e.key === "Escape") closeDetail();
   if (e.key === "ArrowLeft") openDetail(currentId > 1 ? currentId - 1 : MAX_ID);
@@ -983,6 +1082,104 @@ document.addEventListener("click", function (e) {
 });
 
 render();
+
+/* ---------- 오류 신고 ----------
+   Web3Forms로 바로 전송한다. 수신 주소는 서비스 쪽에만 있어 페이지에
+   나타나지 않고, access_key는 공개 키다. 메일 앱은 열리지 않는다. */
+(function () {
+  var dlg = $("reportDlg");
+  var target = null; /* 신고 대상 포켓몬 id, 없으면 도감 전체 */
+  var cat = "이름·타입 오류";
+  var sending = false;
+  var sent = false;
+  function hint(msg, ok) {
+    var el = $("reportHint");
+    el.textContent = msg;
+    el.classList.toggle("ok", !!ok);
+  }
+  function resetSend() {
+    sent = false;
+    if (!sending) {
+      $("reportSend").disabled = false;
+      $("reportSend").textContent = "신고 보내기";
+    }
+  }
+  function openReport(id) {
+    target = id || null;
+    var p = target ? byId[target] : null;
+    $("reportTarget").textContent = p
+      ? "대상: " + pad(p[0]) + " " + p[1] + " (" + p[2] + ")"
+      : "대상: 도감 전체";
+    hint("", false);
+    resetSend();
+    dlg.classList.add("open");
+  }
+  function closeReport() { if (!sending) dlg.classList.remove("open"); }
+  function valid() {
+    if ($("reportText").value.trim()) return true;
+    hint("어디가 틀렸는지 내용을 적어 주세요.", false);
+    $("reportText").focus();
+    return false;
+  }
+  function edited() {
+    if (sent) { hint("", false); resetSend(); }
+  }
+  $("reportCats").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-cat]");
+    if (!btn) return;
+    cat = btn.dataset.cat;
+    $("reportCats").querySelectorAll("[data-cat]").forEach(function (c) {
+      c.setAttribute("aria-pressed", c.dataset.cat === cat);
+    });
+    edited();
+  });
+  $("reportText").addEventListener("input", edited);
+  $("reportSend").addEventListener("click", function () {
+    if (sending || sent || !valid()) return;
+    var p = target ? byId[target] : null;
+    var payload = {
+      "access_key": "7b524016-a8b5-4f3c-8647-ce917a2230b6",
+      "subject": "[단디 소관업무] 포켓몬 도감 오류신고 - " + (p ? p[1] : "도감 전체"),
+      "from_name": "포켓몬 진화 계보·도감",
+      "담당": "단디 소관업무",
+      "대상": p ? pad(p[0]) + " " + p[1] + " (" + p[2] + ", " + p[3] + "세대)" : "도감 전체",
+      "종류": cat,
+      "내용": $("reportText").value.trim(),
+      "신고 일시": new Date().toLocaleString("ko-KR")
+    };
+    sending = true;
+    $("reportSend").disabled = true;
+    $("reportSend").textContent = "보내는 중…";
+    hint("신고 내용을 보내는 중입니다.", true);
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok || data.success !== true) throw new Error("submit failed");
+      });
+    }).then(function () {
+      sending = false;
+      sent = true;
+      $("reportSend").disabled = true;
+      $("reportSend").textContent = "접수 완료";
+      hint("신고가 접수됐습니다. 확인해 반영하겠습니다. 감사합니다.", true);
+    }).catch(function () {
+      sending = false;
+      resetSend();
+      hint("전송하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요. 입력한 내용은 그대로 남아 있습니다.", false);
+    });
+  });
+  $("reportBanner").addEventListener("click", function () { openReport(null); });
+  $("reportFab").addEventListener("click", function () { openReport(null); });
+  $("sheetReport").addEventListener("click", function () { openReport(currentId); });
+  $("reportClose").addEventListener("click", closeReport);
+  dlg.addEventListener("click", function (e) { if (e.target === this) closeReport(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && dlg.classList.contains("open")) closeReport();
+  });
+})();
 
 /* ---------- 앱 설치 (PWA) ---------- */
 (function () {
