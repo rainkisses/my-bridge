@@ -52,12 +52,25 @@
   .hero p{margin:0; color:var(--sub); font-size:1.02rem; line-height:1.65; max-width:34em}
   .hero-stats{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
   .hero-stats span{background:var(--card); border:2px solid var(--line); border-radius:999px; padding:6px 14px; font-weight:700; font-size:.9rem}
-  .hero-bey{position:relative; width:min(240px,38vw); aspect-ratio:1}
-  .hero-bey .ring{position:absolute; inset:-7%; border-radius:50%; border:5px dashed var(--accent); opacity:.55; animation:spin 26s linear infinite}
-  .hero-bey img{width:100%; height:100%; object-fit:cover; border-radius:50%; box-shadow:var(--shadow); animation:spin 9s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
+  .hero-bey{position:relative; width:min(252px,40vw); aspect-ratio:1}
+  /* 경기장 링은 고정, 팽이만 돈다 */
+  .hero-bey .ring{position:absolute; inset:3.5%; border-radius:50%; border:3px dashed var(--accent); opacity:.45}
+  .hero-bey .ring::after{content:""; position:absolute; inset:5.5%; border-radius:50%; border:2px solid var(--line)}
+  /* 그림자는 팽이와 함께 돌지 않고 바닥에 깔린다 */
+  .hero-shadow{
+    position:absolute; left:13%; right:13%; top:16%; bottom:9%; border-radius:50%;
+    background:radial-gradient(ellipse at center, rgba(22,35,77,.32), rgba(22,35,77,0) 68%);
+  }
+  .hero-top{position:absolute; inset:0}
+  .hero-top img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;
+    /* 사진의 흰 배경을 원형으로 녹여, 접시가 아니라 팽이 실루엣만 돌게 한다 */
+    -webkit-mask-image:radial-gradient(circle closest-side, #000 71%, transparent 79%);
+    mask-image:radial-gradient(circle closest-side, #000 71%, transparent 79%);
+  }
+  .hero-top .ghost{opacity:0; filter:blur(1.6px)}
   @media (prefers-reduced-motion: reduce){
-    .hero-bey img,.hero-bey .ring,.spinning img{animation:none !important}
+    .spinning .bey-spin,.spinning .bey-wobble{animation:none !important}
     html{scroll-behavior:auto}
   }
   @media (max-width:640px){
@@ -138,11 +151,36 @@
     transition:transform .15s ease; display:flex; flex-direction:column; width:100%;
   }
   .bey-card:hover{transform:translateY(-4px)}
-  .bey-photo{position:relative; aspect-ratio:1; overflow:hidden; background-color:#fff; background-repeat:no-repeat; display:block}
-  .bey-photo img{width:100%; height:100%; object-fit:cover; display:block}
-  .spinning .bey-photo{animation:spin 1.6s linear infinite; border-radius:50%}
+  .bey-photo{position:relative; aspect-ratio:1; overflow:hidden; background-color:#fff; display:block; transition:background-color .35s ease}
+  .bey-wobble{position:absolute; inset:0; display:block}
+  .bey-spin{position:absolute; inset:0; display:block; background-color:#fff; background-repeat:no-repeat}
+  /* 돌릴 때는 사진만 원형으로 잘라 회전하고, 배지는 제자리에 남는다.
+     속도·위상·방향은 팽이마다 달라서 전부 똑같이 돌지 않는다. */
+  .spinning .bey-photo{background-color:transparent}
+  .spinning .bey-spin{
+    border-radius:50%;
+    -webkit-mask-image:radial-gradient(circle closest-side, #000 78%, transparent 92%);
+    mask-image:radial-gradient(circle closest-side, #000 78%, transparent 92%);
+    animation:bey-spin var(--sd,1.1s) linear infinite;
+    animation-delay:var(--sdel,0s);
+  }
+  .spinning .bey-wobble{
+    animation:bey-wobble var(--wd,2.8s) ease-in-out infinite;
+    animation-delay:var(--wdel,0s);
+  }
+  @keyframes bey-spin{
+    from{transform:rotate(0deg) scale(1.07)}
+    to{transform:rotate(calc(var(--dir,1) * 360deg)) scale(1.07)}
+  }
+  /* 축이 작은 원을 그리며 흔들리는 세차운동 */
+  @keyframes bey-wobble{
+    0%,100%{transform:translate(0,-1.3%)}
+    25%{transform:translate(1.3%,0)}
+    50%{transform:translate(0,1.3%)}
+    75%{transform:translate(-1.3%,0)}
+  }
   .bey-photo .gen-badge{
-    position:absolute; top:10px; left:10px; color:#fff; font-family:"Jua",sans-serif;
+    position:absolute; z-index:2; top:10px; left:10px; color:#fff; font-family:"Jua",sans-serif;
     font-size:.85rem; padding:3px 11px; border-radius:999px; box-shadow:0 3px 10px rgba(0,0,0,.3);
   }
   .bey-body{padding:13px 15px 15px; display:flex; flex-direction:column; gap:5px; flex:1}
@@ -208,11 +246,10 @@
   .scope-note{color:var(--sub);line-height:1.65;margin:8px 0 0;font-size:.94rem;max-width:52em}
   .more-btn{display:block;margin:22px auto 0;border:3px solid var(--accent);background:var(--card);color:var(--accent);border-radius:999px;padding:0 28px;font-family:"Jua",sans-serif;font-size:1.08rem;min-height:3rem}
   .more-btn[hidden]{display:none}
-  .feat-badge{position:absolute;top:10px;right:10px;background:#ffd23f;color:#16234d;font-weight:900;font-size:.78rem;padding:3px 10px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+  .feat-badge{position:absolute;z-index:2;top:10px;right:10px;background:#ffd23f;color:#16234d;font-weight:900;font-size:.78rem;padding:3px 10px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
   .combo-list{margin:0;padding-left:1.15em;line-height:1.65}
   .install-help{color:var(--sub);line-height:1.65;font-size:.92rem;margin:10px 0 0}
   .install-help[hidden]{display:none}
-  @media (prefers-reduced-motion: reduce){ .spinning .bey-photo{animation:none !important} }
 
   /* ---------- 오류 신고 ---------- */
   .report-open-btn{display:inline-flex;align-items:center;gap:8px;border:3px solid var(--accent);background:var(--card);color:var(--accent);border-radius:999px;padding:0 20px;font-family:"Jua",sans-serif;font-size:1.02rem;margin-top:14px;margin-left:8px;min-height:2.75rem}
@@ -255,7 +292,12 @@
     </div>
     <div class="hero-bey" aria-hidden="true">
       <div class="ring"></div>
-      <img src=IMG["dransword.jpg"] alt="" />
+      <div class="hero-shadow" id="heroShadow"></div>
+      <div class="hero-top" id="heroTop">
+        <img class="ghost" id="heroGhost2" data-img="dransword.jpg" alt="" />
+        <img class="ghost" id="heroGhost1" data-img="dransword.jpg" alt="" />
+        <img id="heroMain" data-img="dransword.jpg" alt="" />
+      </div>
     </div>
   </header>
 
@@ -293,7 +335,7 @@
       <div class="finish"><div class="pts">3점</div><h3>익스트림 피니시</h3><p>익스트림 대시로 질주해 상대 팽이를 익스트림 존으로 날리면 한 번에 3점. X만의 대역전 기술이에요.</p></div>
     </div>
     <div class="stadium-card">
-      <img src=IMG["stadium.jpg"] alt="베이블레이드 X 익스트림 스타디움" loading="lazy" />
+      <img data-img="stadium.jpg" alt="베이블레이드 X 익스트림 스타디움" loading="lazy" />
       <div>
         <h3>익스트림 스타디움</h3>
         <p>베이블레이드 X 경기장 가장자리에는 톱니 모양 레일인 <strong>익스트림 라인</strong>이 있어요. 팽이 아래쪽 기어 비트가 이 레일을 물면 <strong>익스트림 대시</strong>가 발동해 팽이가 초고속으로 질주해요. 그래서 X 배틀은 다른 세대보다 훨씬 빠르고 박진감 넘쳐요.</p>
@@ -382,6 +424,7 @@
 <script src="img8.js"></script>
 <script src="img9.js"></script>
 <script src="img10.js"></script>
+<script>document.querySelectorAll("[data-img]").forEach(function(el){el.src=IMG[el.getAttribute("data-img")];});</script>
 <script>
 var GENS = [
   {
@@ -545,6 +588,55 @@ spinBtn.addEventListener("click", function(){
   spinBtn.lastChild.textContent = on ? " 멈추기" : " 전부 돌려보기";
 });
 
+/* 히어로 팽이: 발사 직후 빠르게 돌다가 서서히 느려지고,
+   느려질수록 축이 더 크게 흔들리다가 다시 발사되는 실제 팽이의 거동 */
+(function(){
+  var top = document.getElementById("heroTop");
+  if (!top || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var main = document.getElementById("heroMain");
+  var ghost1 = document.getElementById("heroGhost1");
+  var ghost2 = document.getElementById("heroGhost2");
+  var shadow = document.getElementById("heroShadow");
+  var MAX = 800;          /* 발사 직후 각속도 (도/초, 약 2.2바퀴/초) */
+  var MIN = 120;          /* 이보다 느려지면 다시 발사 */
+  var angle = 0, omega = MAX, wobPhase = 0, last = null, visible = true;
+  function frame(now){
+    requestAnimationFrame(frame);
+    if (!visible){ last = now; return; }
+    if (last === null) last = now;
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    omega *= Math.exp(-dt / 7);              /* 마찰로 서서히 감속 */
+    if (omega < MIN) omega = MAX;            /* 다시 발사 */
+    angle = (angle + omega * dt) % 360;
+    var sf = omega / MAX;                    /* 속도 비율 1 → 0.15 */
+    /* 세차운동: 빠를 땐 거의 제자리, 느려지면 축이 큰 원을 그리며 흔들린다 */
+    wobPhase += dt * Math.PI * 2 / (2.6 - 1.1 * (1 - sf));
+    var amp = top.clientWidth * (0.003 + 0.02 * (1 - sf));
+    var wx = Math.cos(wobPhase) * amp;
+    var wy = Math.sin(wobPhase) * amp * 0.8;
+    top.style.transform = "translate(" + wx.toFixed(2) + "px," + wy.toFixed(2) + "px)" +
+      " scale(1," + (1 - 0.018 * (1 - sf)).toFixed(4) + ")";
+    main.style.transform = "rotate(" + angle.toFixed(2) + "deg)";
+    /* 빠른 회전의 잔상: 속도에 비례해 뒤로 끌리는 흐린 복사본 */
+    var trail = omega * 0.03;
+    ghost1.style.transform = "rotate(" + (angle - trail * 0.55).toFixed(2) + "deg)";
+    ghost2.style.transform = "rotate(" + (angle - trail).toFixed(2) + "deg)";
+    ghost1.style.opacity = (0.34 * sf).toFixed(3);
+    ghost2.style.opacity = (0.2 * sf).toFixed(3);
+    if (shadow){
+      shadow.style.transform = "translateX(" + (-wx * 0.45).toFixed(2) + "px)" +
+        " scaleX(" + (1.04 - 0.1 * sf).toFixed(3) + ")";
+    }
+  }
+  if ("IntersectionObserver" in window){
+    new IntersectionObserver(function(entries){
+      visible = entries[0].isIntersecting;
+    }).observe(top);
+  }
+  requestAnimationFrame(frame);
+})();
+
 /* cards */
 var grid = document.getElementById("grid");
 var moreBtn = document.getElementById("moreBtn");
@@ -577,8 +669,16 @@ function renderGrid(){
     card.className = "bey-card";
     card.setAttribute("aria-label", b.name + " 자세히 보기");
     var bg = genOf(b.gen);
+    /* 팽이마다 회전 속도·위상·흔들림을 다르게, 좌회전 베이는 반대로 돈다 */
+    var sd = 0.85 + ((b.i * 37) % 50) / 100;
+    var wd = 2.3 + ((b.i * 29) % 40) / 28;
+    var dir = (b.feat && b.feat.spin === "좌회전") ? -1 : 1;
+    var spinVars = "--sd:" + sd.toFixed(2) + "s;--sdel:" + (-((b.i * 53) % 100) / 100 * sd).toFixed(2) +
+      "s;--wd:" + wd.toFixed(2) + "s;--wdel:" + (-((b.i * 71) % 100) / 100 * wd).toFixed(2) + "s;--dir:" + dir;
     card.innerHTML =
-      '<span class="bey-photo" style="'+spriteStyle(b)+'" role="img" aria-label="'+esc(b.name)+(b.photo?' 팽이 사진':'')+'">' +
+      '<span class="bey-photo" role="img" aria-label="'+esc(b.name)+(b.photo?' 팽이 사진':'')+'">' +
+      '<span class="bey-wobble" style="'+spinVars+'">' +
+      '<span class="bey-spin" style="'+spriteStyle(b)+'"></span></span>' +
       '<span class="gen-badge" style="background:'+bg.color+'">'+bg.id+'세대</span>' +
       (b.feat ? '<span class="feat-badge">★ 대표</span>' : '') + '</span>' +
       '<span class="bey-body">' +
@@ -764,7 +864,9 @@ document.getElementById("reportForm").addEventListener("submit", function(e){
 /* PWA: service worker + install prompt */
 if ("serviceWorker" in navigator){
   window.addEventListener("load", function(){
-    navigator.serviceWorker.register("sw.js", {scope: "./"}).catch(function(){});
+    navigator.serviceWorker.register("sw.js", {scope: "./"}).catch(function(){
+      return navigator.serviceWorker.register("sw.js");
+    }).catch(function(){});
   });
 }
 var deferredInstall = null;
