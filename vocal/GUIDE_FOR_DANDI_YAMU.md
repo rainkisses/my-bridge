@@ -1,4 +1,6 @@
-# 🎤 보컬 연습 아카이브 v2 — 단디·야무용 곡 추가 가이드
+# 🎤 보컬 연습 아카이브 v2.1 — 단디·야무용 곡 추가 가이드
+
+> v2.1 추가(2026-12-21): **▶ 자동플레이**(멜로디+피아노 코드 반주, 속도 0.7×/0.85×/1.0×, 재생 모드 멜로디+코드 / 멜로디만 / 코드만)와 줄별 **`chords`(코드 진행)** 데이터. 새 곡을 낼 때는 아래 §8의 `chords` 규격을 함께 채워 주세요.
 
 > 대상: `work/vocal-archive/` (멀티곡 보컬 연습 PWA)
 > 원칙: **앱 코드는 건드리지 않고, `songs/` 폴더에 곡 파일 하나(JS)만 추가**하면 아카이브에 자동으로 등록됩니다.
@@ -15,7 +17,7 @@
    ```js
    var SONG_FILES = ['songs/wildflower.js', 'songs/firstsnow.js', 'songs/byeol.js', 'songs/<영문id>.js'];
    ```
-3. `sw.js`의 `ASSETS`에 `'./songs/<영문id>.js'`를 추가하고, `CACHE` 버전을 올립니다(예: `vocal-archive-v2.0.0` → `vocal-archive-v2.1.0`).
+3. `sw.js`의 `ASSETS`에 `'./songs/<영문id>.js'`를 추가하고, `CACHE` 버전을 올립니다(현재 `vocal-archive-v2.1.0` → 다음은 `vocal-archive-v2.2.0`).
 
 확인:
 - 브라우저에서 `index.html`을 열고 콘솔에서 `VocalArchive.audit()` 실행 → `bad: []` 이면 칸 규격 위반 없음.
@@ -129,7 +131,7 @@
 | `SONG_TEMPLATE.json` | 새 곡 초안용 빈 템플릿(주석용 `_` 필드 포함) |
 | `GUIDE_FOR_DANDI_YAMU.md` | 이 문서 |
 | `README.md` | 폴더 요약 |
-| `shots/` | Playwright 검증 스크린샷·리포트(`test-report.json`, `test-all-songs-report.json`) |
+| `shots/` | Playwright 검증 스크린샷·리포트(`test-report.json`, `test-all-songs-report.json`, `v21-test-report.json`, `v21-audio-levels.json`) |
 
 ## 7. 오류 신고·신청곡 접수 연동
 
@@ -137,3 +139,40 @@
 - 전송 실패 시: 입력 내용 유지 + `메일로 보내기(mailto)` + `내용 복사` 버튼으로 폴백.
 - 신고 모달은 곡 화면의 각 줄 오른쪽 **"신고"** 버튼에서 `곡 · 구간 · 줄 가사`가 자동 프리필됩니다. 상단 **"🛠 오류·개선 신고"**에서도 열 수 있습니다.
 - 신청곡 모달: `가수* · 곡명* · 원하는 키/메모 · 보낸이(선택)` → 제목 `[보컬 연습 아카이브] 신청곡 — 가수 — 곡명`.
+
+
+## 8. v2.1 자동플레이·피아노 코드 반주 (`chords`) 규격
+
+### 8-1. 앱에서 되는 일
+- **▶ 전체 자동재생 / ⏸ 일시정지 / ⏹ 정지**: 곡 화면 맨 위 `player` 바에서 조작. 일시정지는 소리와 시계가 함께 멈췄다가 이어집니다. 재생 중에는 화면 아래 미니 플레이어(⏸/⏹)가 따라다닙니다.
+- **속도**: `0.7× / 0.85× / 1.0×` — 칸(음절·`~`·`-`) 길이와 호흡·줄 간격이 모두 같은 비율로 늘고 줄어듭니다.
+- **재생 모드**: `멜로디+코드`(기본) / `멜로디만` / `코드만(반주)` — "멜로디를 따라 부르면 연습이 안 되니 반주만 틀고 부르고 싶을 때"는 `코드만(반주)`. 선택은 `localStorage`(`va_playmode`, `va_speed`)에 기억됩니다.
+- **섹션 헤더의 `▶ 재생`**: 그 섹션 첫 줄부터 끝까지 자동재생.
+- **줄 오른쪽 `▶`**: 그 줄만 반복 재생(다시 누르거나 ⏹로 정지).
+- **강조·자동 스크롤**: 현재 칸에 `.playing` 강조, 현재 코드 칩에 `.active` 강조, 줄이 바뀔 때 그 줄이 화면 중앙으로 부드럽게 따라옵니다. `🔥 고음만` 등 기존 토글과 함께 동작합니다.
+- **소리**: 멜로디는 기존 피아노 음색(`pianoTone`), 코드는 왼손 보이싱(베이스 2옥타브대 + 3~4성부 3옥타브대, 부드러운 패드형 엔벨로프 `chordTone`). 마스터 컴프레서 → 볼륨(기본 90%) → 소프트 리미터 순서는 그대로이며, 멜로디+코드 합산에서도 출력 피크 < 1.0·클립 0(검증 수치 `shots/v21-audio-levels.json`).
+
+### 8-2. 곡 데이터에 `chords` 넣기
+`lines[i]`에 `chords` 배열을 추가합니다. `at`은 그 줄의 **칸(음) 번호 0부터**(호흡 `|`·`||`는 세지 않음), `ch`는 코드명이며 첫 항목은 반드시 `at: 0`입니다.
+
+```json
+{ "t": "좋60 았61 던60 ~60 기60 억62 -어63 만58",
+  "chords": [ { "at": 0, "ch": "Ab" }, { "at": 4, "ch": "Fm" } ] }
+```
+- 한 줄에 코드가 하나면 `"chords": [ { "at": 0, "ch": "Eb" } ]` (또는 `"chords": "Eb"`).
+- 문자열 배열 `["Eb", "Ab"]`만 주면 칸 수에 맞춰 균등 배치됩니다.
+- **코드는 원키(콘서트 피치) 기준**입니다. 카포·이조 변환 없이 적은 그대로 울리므로 전조곡은 구간 조성에 맞는 코드를 씁니다(예: 〈야생화〉 1·2절 Ab, 후렴2 Bb, 브릿지·클라이맥스 C).
+- 지원 표기: `Ab`, `Eb/G`, `Fm7`, `DbM7`, `Bb7sus4`, `Esus4`, `C#m/B`, `Dadd9` 등(`m, 7, m7, M7/maj7, mM7, sus4, 7sus4, sus2, add9, madd9, 9, m9, M9, 6, m6, dim, dim7, aug`, 슬래시 베이스). 해석 못 하는 코드명은 그냥 표시되지 않습니다.
+- 같은 코드가 한 줄에 오래(약 4칸) 이어지면 앱이 자동으로 한 번 더 부드럽게 쳐 반주를 이어 줍니다.
+
+### 8-3. 코드 진행을 정할 때 (지금 수록 3곡 기준)
+- 공개 코드 악보(ChordScore·kpopchords·스마트 악보·ezcho 등)를 **원키로 옮겨** 뼈대로 쓰고, 앱에 들어 있는 **선율 음정 데이터와 화성 일치율(코드 구성음과 멜로디 음정의 일치 비율)**을 대조해 일치가 낮은 줄은 같은 기능의 코드로 보정했습니다.
+- 검증 스크립트: `work/vocal-archive-build/chordlib.py`(코드 파서·보이싱·일치율), `chord_spec.py`(곡·섹션·줄별 코드 지정), `add_chords.py`(검증 후 `songs/*.js`에 `chords` 주입 + `chord_fit_report.json` 출력).
+- 현재 3곡 일치율(1,413칸 중 코드 구성음과 맞는 칸): 〈야생화〉 76.2% · 〈첫눈동화〉 81.6% · 〈이별하러 가는 길〉 74.7% · 전체 **77.4%** (자동 전사 초안이라 선율 음정 자체에 오류가 있을 수 있어 100%는 아닙니다).
+- 새 곡을 넘길 때: `chords`가 없어도 앱은 정상 동작하지만(그 줄은 코드 없이 멜로디만 재생), 자동플레이 반주를 쓰려면 §8-2 형식으로 함께 채워 주세요.
+
+### 8-4. v2.1에서 이미 반영된 파일
+- `index.html` — CHORD ENGINE(`parseChord`·`chordVoicing`·`chordTone`), PLAYER(`buildQueue`·`startPlayback`·`playFromSection`·`toggleLineLoop`·`setSpeed`·`setPlayMode` 등), 테스트용 공개 API `VocalArchive.player · startPlayback · stopPlayer · pausePlayback · resumePlayback · setSpeed · setPlayMode · buildQueue · chordVoicing`.
+- `songs/wildflower.js` · `songs/firstsnow.js` · `songs/byeol.js` — 줄별 `chords` 추가.
+- `sw.js` — `CACHE = 'vocal-archive-v2.1.0'`.
+- `SONG_TEMPLATE.json` — `_chordGuide`와 `chords` 예시 추가.

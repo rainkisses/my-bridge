@@ -1,4 +1,4 @@
-# 보컬 연습 아카이브 v2 (`work/vocal-archive/`)
+# 보컬 연습 아카이브 v2.1 (`work/vocal-archive/`)
 
 기존 단일곡 뷰어(`work/wildflower-vocal-practice.html`)를 멀티곡 PWA로 확장한 아카이브입니다.
 
@@ -18,6 +18,7 @@
 - **오류·개선 신고 · 신청곡 접수**: 각 줄 "신고" 자동 프리필, web3forms(기존 도감 공개 키) + mailto/복사 폴백.
 - **PWA**: `manifest.webmanifest`, `sw.js`, 192/512 아이콘(+maskable, apple-touch). 오프라인 캐시 동작.
 - **피아노 기준음**: 마스터 `DynamicsCompressorNode` + 소프트 리미터 + 배음(기음·2·3·4·6·8배음) 보강. 상단 `🔊` 슬라이더(기본 90%, 0~100%)로 조절.
+- **v2.1 자동플레이·피아노 코드 반주**: ▶ 전체 자동재생(0.7×/0.85×/1.0×) · 섹션별 ▶ 재생 · 줄별 ▶ 반복 · 재생 모드(멜로디+코드 / 멜로디만 / 코드만(반주)) · 줄 위 코드 진행 표시 + 현재 코드/칸 강조 + 자동 스크롤 · 왼손 코드 보이싱(`chords` 데이터: 원키 기준, 예 `Ab`, `Eb/G`, `Fm7`, `DbM7`).
 
 ## 폴더 구조
 ```
@@ -35,4 +36,5 @@ work/vocal-archive/
 ## 데이터 빌드 재현 (선택)
 분석·빌드 스크립트는 `work/vocal-archive-build/`에 있습니다.
 - `analyze2.py` (pYIN 피치 추적), `align_dp2.py` (LRC 줄 타이밍 + 음절 DP 정렬), `postprocess.py` (음정 런 → 토큰), `build_songs.py` (v1 야생화 데이터 재정비 + 3곡 JS 생성)
-- 테스트: `test_full.py` (정렬·검색·토글·모달·PWA 오프라인·겹침/넘침), `test_all_songs.py` (3곡 × 데스크톱/모바일 토글·피아노 음량 실측)
+- 코드: `chordlib.py`(코드 파서·보이싱·화성 일치율), `chord_spec.py`(줄별 코드 지정), `add_chords.py`(검증·주입·`chord_fit_report.json`)
+- 테스트: `test_full.py` (정렬·검색·토글·모달·PWA 오프라인·겹침/넘침), `test_all_songs.py` (3곡 × 데스크톱/모바일 토글·피아노 음량 실측), `test_v21.py` (자동플레이·속도·재생모드·일시정지/정지·섹션/줄 재생·AnalyserNode 피크/RMS·클리핑·모바일 레이아웃)
