@@ -1,0 +1,19 @@
+{
+  "name": "보컬 연습 아카이브 — 가사·옥타브·호흡",
+  "short_name": "보컬 아카이브",
+  "description": "가수·곡명으로 찾는 멀티곡 보컬 연습 뷰어. 가사 전달력에 맞춘 줄바꿈, 1칸=1음 음정 배지, 피아노 기준음, 호흡 표시.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0e1220",
+  "theme_color": "#0e1220",
+  "categories": ["music", "education", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
