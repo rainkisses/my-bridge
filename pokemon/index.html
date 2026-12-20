@@ -566,8 +566,9 @@
     font-size: 34px; line-height: 1.2;
   }
   .sheet-body .sub { color: var(--ink-soft); font-weight: 700; font-size: 14px; margin-top: 2px; }
-  .sheet-body .badges { margin-top: 10px; }
-  .sheet-body .badge { font-size: 13px; padding: 4px 14px; }
+  .sheet-body .badges { margin-top: 10px; align-items: center; }
+  /* 상세 화면에서는 타입 배지와 준전설·초전설·패러독스·울트라비스트 같은 분류 배지가 한 줄에 나란히 오므로 크기를 똑같이 맞춘다 */
+  .sheet-body .badge, .sheet-body .flag { font-size: 13px; padding: 4px 14px; line-height: 1.35; }
   .flavor {
     margin: 16px 0 0; font-size: 15.5px; line-height: 1.75; font-weight: 500;
     background: var(--surface-2); border-radius: 15px; padding: 14px 16px;
