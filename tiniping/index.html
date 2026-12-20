@@ -349,7 +349,6 @@ en:{
 };
 
 var state = {season:"all", grade:"all", q:"", lang:"ko"};
-var current = null;
 
 function L(){ return STR[state.lang]; }
 function nameOf(x){ return state.lang === "en" ? x.en : x.kr; }
@@ -429,7 +428,6 @@ function render(){
     L().count(label, state.grade !== "all" ? gradeOf(state.grade) : "", list.length);
 }
 function openDetail(x){
-  current = x;
   var s = seasonOf(x.season);
   var note = state.lang === "en" ? (NOTE_EN[x.id] || "") : x.note;
   var desc = note || L().descDefault(x);
@@ -525,7 +523,7 @@ function openReport(x){
   document.getElementById("reportMsg").textContent = "";
   document.getElementById("reportDlg").showModal();
 }
-document.getElementById("reportBtn").addEventListener("click", function(){ openReport(current); });
+document.getElementById("reportBtn").addEventListener("click", function(){ openReport(null); });
 document.getElementById("reportSend").addEventListener("click", function(){
   var text = document.getElementById("reportText").value.trim();
   var msg = document.getElementById("reportMsg");
@@ -539,7 +537,7 @@ document.getElementById("reportSend").addEventListener("click", function(){
     "대상": reportTarget ? reportTarget.kr + " / " + reportTarget.en + " (No." + reportTarget.id + ", " +
       SEASONS[reportTarget.season].ko.label + ", " + reportTarget.grade + ")" : "도감 전체",
     "언어": state.lang,
-    "앱 버전": "tiniping-dex-v2"
+    "앱 버전": "tiniping-dex-v3"
   };
   fetch("https://api.web3forms.com/submit", {
     method: "POST",
