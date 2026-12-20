@@ -1,5 +1,5 @@
 /* beyblade service worker */
-var CACHE="bey-dex-v5";
+var CACHE="bey-dex-v6";
 var CORE=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE).then(function(c){return Promise.all(CORE.map(function(u){return c.add(u).catch(function(){});}));}).then(function(){return self.skipWaiting();}));});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.map(function(x){return x===CACHE?null:caches.delete(x);}));}).then(function(){return self.clients.claim();}));});
