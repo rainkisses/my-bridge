@@ -1,5 +1,5 @@
 {
-  "_comment": "보컬 연습 아카이브 v2.3.1 — 새 곡 초안 템플릿. songs/<영문id>.js 로 저장할 때는 (window.VocalArchive=window.VocalArchive||{songs:[],registerSong:function(s){this.songs.push(s);}}).registerSong( <이 JSON> ); 로 감싸세요. '_'로 시작하는 필드는 안내용이므로 넣어도 앱은 무시합니다. 곡을 추가하면 ① songs/ 파일 ② index.html의 SONG_FILES ③ sw.js의 ASSETS·CACHE(버전)를 함께 갱신합니다. order는 새 곡을 등록할 때 기존 곡과 겹치지 않는 다음 번호로 맞추세요(현재 6곡 다음 = 7).",
+  "_comment": "보컬 연습 아카이브 v2.3.2 — 새 곡 초안 템플릿. songs/<영문id>.js 로 저장할 때는 (window.VocalArchive=window.VocalArchive||{songs:[],registerSong:function(s){this.songs.push(s);}}).registerSong( <이 JSON> ); 로 감싸세요. '_'로 시작하는 필드는 안내용이므로 넣어도 앱은 무시합니다. 곡을 추가하면 ① songs/ 파일 ② index.html의 SONG_FILES ③ sw.js의 ASSETS·CACHE(버전)를 함께 갱신합니다. order는 새 곡을 등록할 때 기존 곡과 겹치지 않는 다음 번호로 맞추세요(현재 6곡 다음 = 7).",
   "_tokenGuide": {
     "한글숫자": "한 음절 = 한 음 (예: 하56). 숫자는 MIDI 번호, C4 = 60 = 한국식 2옥도.",
     "~숫자": "같은 음을 길게 끄는 박자 칸. 반드시 앞 칸과 같은 MIDI (예: 다60 ~60 ~60).",

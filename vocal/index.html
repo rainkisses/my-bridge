@@ -106,7 +106,8 @@
   .toolbar{position:sticky;top:0;z-index:30;margin:14px -16px 0;padding:10px 16px;
     background:color-mix(in srgb, var(--bg) 82%, transparent);backdrop-filter:blur(14px);
     border-bottom:1px solid var(--line)}
-  .toolbar-inner{max-width:728px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .toolbar-inner{max-width:728px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .toolbar-inner .btn{padding:8px 10px}
   .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
   .seg button{border:0;background:transparent;color:var(--ink-dim);font:inherit;font-size:12.5px;font-weight:700;
     padding:7px 11px;border-radius:9px;cursor:pointer;min-height:34px;white-space:nowrap}
@@ -126,7 +127,7 @@
   .vol-group{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
     border-radius:12px;padding:4px 10px 4px 8px;min-height:36px}
   .vol-group .vol-ico{font-size:13px;line-height:1}
-  .vol-group input[type=range]{width:88px;accent-color:var(--accent);cursor:pointer;height:26px;margin:0}
+  .vol-group input[type=range]{width:76px;accent-color:var(--accent);cursor:pointer;height:26px;margin:0}
   .vol-group .vol-val{font-size:11px;color:var(--ink-dim);font-weight:800;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
   .search-wrap{flex:1 1 180px;min-width:150px;display:flex}
   .search-wrap input{width:100%;min-height:36px;border-radius:12px;border:1px solid var(--line);background:var(--panel);
@@ -369,13 +370,14 @@
 
 <script>
 /* =========================================================
-   보컬 연습 아카이브 v2.3.1 — 멀티곡 PWA
+   보컬 연습 아카이브 v2.3.2 — 멀티곡 PWA
    · 곡 데이터: songs/*.js (VocalArchive.registerSong)
    · 토큰 규격:  "한글MIDI"(한 칸=한 음) / ~MIDI(같은 음 길게) / -한글MIDI(모음 분리, 음 바뀜) / | 또는 || (호흡)
    · v2.2: 줄바꿈·반복 후렴 코드 통일, 마디 기준 코드 재타격, 고정 음역 보이싱,
            카운트인·진행 바·속도/일시정지 유지, localStorage 검증, audit 확장
    · v2.3.1: chords 없는 줄에서 앞 줄 코드 초기화, 속도 변경 시 카운트인 미재생,
               audit at 정수 검사·chords 누락 경고, 화면의 초안·추정 코드 안내 보강
+   · v2.3.2: 곡 화면 도구 모음 한 줄 정렬(간격·패딩·볼륨 슬라이더 폭 조정), 신규 3곡 호흡·섹션 조성·반복 구간 통일
    ========================================================= */
 window.VocalArchive = window.VocalArchive || { songs: [], registerSong: function (s) { this.songs.push(s); } };
 var VA = window.VocalArchive;
@@ -1012,7 +1014,7 @@ function renderHome(){
       '<li>곡 화면에서 <b>▶ 자동재생</b>(멜로디+피아노 코드), 속도·재생 모드, <b>🔥 고음만</b>, <b>한국식/영문 음계</b>, 글자 크기, 다크 모드를 바꿀 수 있습니다.</li>' +
       '<li><b>📲 앱 설치</b>를 누르면 휴대폰 홈 화면에 앱처럼 설치할 수 있습니다(안드로이드 크롬은 설치 창, 아이폰은 공유 → 홈 화면에 추가).</li>' +
     '</ul></section>' +
-    '<footer>보컬 연습 아카이브 v2.3.1 · 6곡(야생화·첫눈동화·이별하러 가는 길·생각을 멈추다 보면·Love wins all·외톨이) · 곡 데이터는 songs/*.js 로 분리되어 있고, 곡을 추가할 때는 songs/ 파일과 index.html의 SONG_FILES, sw.js의 ASSETS·CACHE를 함께 갱신합니다. ' +
+    '<footer>보컬 연습 아카이브 v2.3.2 · 6곡(야생화·첫눈동화·이별하러 가는 길·생각을 멈추다 보면·Love wins all·외톨이) · 곡 데이터는 songs/*.js 로 분리되어 있고, 곡을 추가할 때는 songs/ 파일과 index.html의 SONG_FILES, sw.js의 ASSETS·CACHE를 함께 갱신합니다. ' +
       '새 곡 초안 작성 규격은 <b>SONG_TEMPLATE.json</b> · <b>GUIDE_FOR_DANDI_YAMU.md</b> 참고. ' +
       '가사 저작권은 각 원저작권자에게 있습니다.</footer>';
 }
