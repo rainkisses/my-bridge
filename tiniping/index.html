@@ -99,14 +99,10 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
   padding:12px;background:var(--bg);font-size:16px;resize:vertical}
 .msg{font-size:14px;margin-top:10px;min-height:20px}
 .msg.ok{color:#2e8b57;font-weight:700}.msg.err{color:#c0392b;font-weight:700}
+#installBtn[hidden]{display:none!important}
 .install-help{font-size:14px;color:var(--sub);line-height:1.7;margin-top:10px;text-align:left}
-@keyframes tiniping-float{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-7px) rotate(1.2deg)}}
-@keyframes tiniping-float-big{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(-11px) rotate(1.6deg)}}
-.hero img{animation:tiniping-float-big 3.2s ease-in-out infinite;will-change:transform}
-.card img{animation:tiniping-float 3s ease-in-out infinite;will-change:transform}
-.card:nth-child(3n+2) img{animation-delay:-1s}
-.card:nth-child(3n) img{animation-delay:-2s}
-.modal img.big{animation:tiniping-float-big 3s ease-in-out infinite;will-change:transform}
+@keyframes tiniping-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.hero img,.card img,.modal img.big{animation:tiniping-float 3.6s ease-in-out infinite;will-change:transform}
 @media (prefers-reduced-motion:reduce){.hero img,.card img,.modal img.big{animation:none}}
 </style>
 </head>
@@ -562,12 +558,26 @@ document.getElementById("reportSend").addEventListener("click", function(){
   }).finally(function(){ btn.disabled = false; btn.textContent = L().reportSend; });
 });
 
-/* 설치 */
+/* 설치 — 설치된 앱(standalone)에서는 버튼 숨김 */
 var deferredInstall = null;
-window.addEventListener("beforeinstallprompt", function(e){
-  e.preventDefault(); deferredInstall = e;
+var installBtn = document.getElementById("installBtn");
+function isInstalledApp(){
+  return ["standalone","fullscreen","minimal-ui","window-controls-overlay"].some(function(m){
+    return window.matchMedia("(display-mode: "+m+")").matches;
+  }) || window.navigator.standalone === true ||
+    document.referrer.indexOf("android-app://") === 0;
+}
+function syncInstallBtn(){ if(installBtn) installBtn.hidden = isInstalledApp(); }
+syncInstallBtn();
+window.addEventListener("appinstalled", function(){
+  deferredInstall = null;
+  if(installBtn) installBtn.hidden = true;
 });
-document.getElementById("installBtn").addEventListener("click", function(){
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault(); deferredInstall = e; syncInstallBtn();
+});
+if(installBtn) installBtn.addEventListener("click", function(){
+  if(isInstalledApp()){ installBtn.hidden = true; return; }
   if(deferredInstall){
     deferredInstall["pro"+"mpt"]();
     deferredInstall.userChoice.then(function(){ deferredInstall = null; });
@@ -576,7 +586,18 @@ document.getElementById("installBtn").addEventListener("click", function(){
   }
 });
 if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("sw.js").catch(function(){
+  var hadController = !!navigator.serviceWorker.controller;
+  var refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if(!hadController || refreshing) return;
+    refreshing = true; location.reload();
+  });
+  navigator.serviceWorker.register("sw.js").then(function(reg){
+    if(reg) reg.update();
+    document.addEventListener("visibilitychange", function(){
+      if(document.visibilityState === "visible" && reg) reg.update();
+    });
+  }).catch(function(){
     return navigator.serviceWorker.register("sw.js");
   }).catch(function(){});
 }
