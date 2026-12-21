@@ -378,7 +378,7 @@ window.VocalArchive = window.VocalArchive || { songs: [], registerSong: function
 var VA = window.VocalArchive;
 
 /* 새 곡을 추가할 때: ① songs/ 에 곡 파일 추가 ② index.html의 SONG_FILES 배열에 파일 경로 추가 ③ sw.js의 ASSETS·CACHE 갱신 */
-var SONG_FILES = ['songs/wildflower.js', 'songs/firstsnow.js', 'songs/byeol.js'];
+var SONG_FILES = ['songs/wildflower.js', 'songs/firstsnow.js', 'songs/byeol.js', 'songs/saenggak.js', 'songs/lovewinsall.js', 'songs/oetori.js'];
 
 var WEB3FORMS_KEY = '7b524016-a8b5-4f3c-8647-ce917a2230b6'; // 기존 도감 앱과 동일한 공개 키
 var OWNER_MAIL = 'blueforest.note@gmail.com';
@@ -1003,7 +1003,7 @@ function renderHome(){
       '<li>곡 화면에서 <b>▶ 자동재생</b>(멜로디+피아노 코드), 속도·재생 모드, <b>🔥 고음만</b>, <b>한국식/영문 음계</b>, 글자 크기, 다크 모드를 바꿀 수 있습니다.</li>' +
       '<li><b>📲 앱 설치</b>를 누르면 휴대폰 홈 화면에 앱처럼 설치할 수 있습니다(안드로이드 크롬은 설치 창, 아이폰은 공유 → 홈 화면에 추가).</li>' +
     '</ul></section>' +
-    '<footer>보컬 연습 아카이브 v2.2 · 줄바꿈·코드 반주 엔진 개선 · 곡 데이터는 songs/*.js 로 분리되어 있고, 곡을 추가할 때는 songs/ 파일과 index.html의 SONG_FILES, sw.js의 ASSETS·CACHE를 함께 갱신합니다. ' +
+    '<footer>보컬 연습 아카이브 v2.3 · 3곡 추가(최유리·아이유·아웃사이더) · 곡 데이터는 songs/*.js 로 분리되어 있고, 곡을 추가할 때는 songs/ 파일과 index.html의 SONG_FILES, sw.js의 ASSETS·CACHE를 함께 갱신합니다. ' +
       '새 곡 초안 작성 규격은 <b>SONG_TEMPLATE.json</b> · <b>GUIDE_FOR_DANDI_YAMU.md</b> 참고. ' +
       '가사 저작권은 각 원저작권자에게 있습니다.</footer>';
 }
