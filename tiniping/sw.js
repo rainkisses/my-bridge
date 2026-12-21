@@ -1,7 +1,7 @@
 /* 티니핑 도감 서비스 워커 — 오프라인 캐시
    페이지(index.html) 옆에 두면 페이지 전체를 제어한다.
    assets/ 안에 있을 때는 페이지 주소가 한 단계 위(../)다. */
-var CACHE = "tiniping-dex-v4-chorus";
+var CACHE = "tiniping-dex-v5-float";
 var SCOPE = self.registration.scope;
 var BASE = /\/assets\/$/.test(SCOPE) ? new URL("../", SCOPE).href : SCOPE;
 var CORE = ["", "index.html", "manifest.webmanifest", "icon.svg"].map(function (p) { return BASE + p; });

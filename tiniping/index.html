@@ -100,6 +100,14 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 .msg{font-size:14px;margin-top:10px;min-height:20px}
 .msg.ok{color:#2e8b57;font-weight:700}.msg.err{color:#c0392b;font-weight:700}
 .install-help{font-size:14px;color:var(--sub);line-height:1.7;margin-top:10px;text-align:left}
+@keyframes tiniping-float{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-7px) rotate(1.2deg)}}
+@keyframes tiniping-float-big{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(-11px) rotate(1.6deg)}}
+.hero img{animation:tiniping-float-big 3.2s ease-in-out infinite;will-change:transform}
+.card img{animation:tiniping-float 3s ease-in-out infinite;will-change:transform}
+.card:nth-child(3n+2) img{animation-delay:-1s}
+.card:nth-child(3n) img{animation-delay:-2s}
+.modal img.big{animation:tiniping-float-big 3s ease-in-out infinite;will-change:transform}
+@media (prefers-reduced-motion:reduce){.hero img,.card img,.modal img.big{animation:none}}
 </style>
 </head>
 <body>
