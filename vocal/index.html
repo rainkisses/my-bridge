@@ -82,6 +82,7 @@
   .wrap{width:100%;max-width:760px;margin:0 auto;padding:20px 16px 0}
   /* ---------- header ---------- */
   header.hero{padding:10px 2px 6px}
+  .hero-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
   .kicker{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.08em;
     color:var(--accent);background:rgba(124,140,255,.14);border:1px solid rgba(124,140,255,.28);
     padding:5px 10px;border-radius:999px}
@@ -368,11 +369,13 @@
 
 <script>
 /* =========================================================
-   보컬 연습 아카이브 v2.2 — 멀티곡 PWA
+   보컬 연습 아카이브 v2.3.1 — 멀티곡 PWA
    · 곡 데이터: songs/*.js (VocalArchive.registerSong)
    · 토큰 규격:  "한글MIDI"(한 칸=한 음) / ~MIDI(같은 음 길게) / -한글MIDI(모음 분리, 음 바뀜) / | 또는 || (호흡)
    · v2.2: 줄바꿈·반복 후렴 코드 통일, 마디 기준 코드 재타격, 고정 음역 보이싱,
            카운트인·진행 바·속도/일시정지 유지, localStorage 검증, audit 확장
+   · v2.3.1: chords 없는 줄에서 앞 줄 코드 초기화, 속도 변경 시 카운트인 미재생,
+              audit at 정수 검사·chords 누락 경고, 화면의 초안·추정 코드 안내 보강
    ========================================================= */
 window.VocalArchive = window.VocalArchive || { songs: [], registerSong: function (s) { this.songs.push(s); } };
 var VA = window.VocalArchive;
@@ -550,6 +553,7 @@ VA.audit = function(){
           else if (Array.isArray(raw)) arr = raw.map(function(x){ return typeof x === 'string' ? { at: null, ch: x } : (x && x.ch != null ? { at: x.at, ch: x.ch } : null); });
           if (!arr) bad(where + ':chords-format');
           else {
+            if (!arr.length) report.warnings.push(where + ':chords-missing');
             var lastAt = -1;
             arr.forEach(function(mk, k){
               if (!mk){ bad(where + ':chords-item'); return; }
@@ -557,6 +561,8 @@ VA.audit = function(){
               if (typeof mk.at === 'string' && mk.at !== '' && isNaN(Number(mk.at))) bad(where + ':chord-at:' + mk.at);
               var at = (mk.at == null) ? null : Number(mk.at);
               if (at != null){
+                // v2.3.1: at은 정수여야 한다 (at: 0.5 같은 값 거부)
+                if (!Number.isInteger(at)) bad(where + ':chord-at-not-integer:' + mk.at);
                 if (!(at >= 0 && at < ncell)) bad(where + ':chord-at-range:' + at + '/' + ncell);
                 if (k === 0 && at !== 0) bad(where + ':chord-first-at:' + at);
                 if (at <= lastAt) bad(where + ':chord-at-order:' + at);
@@ -564,6 +570,9 @@ VA.audit = function(){
               }
             });
           }
+        } else {
+          // v2.3.1: chords 누락은 오류가 아니라 경고로 안내 (chords 없는 줄은 코드 없이 재생)
+          report.warnings.push(where + ':chords-missing');
         }
       });
     });
@@ -1003,7 +1012,7 @@ function renderHome(){
       '<li>곡 화면에서 <b>▶ 자동재생</b>(멜로디+피아노 코드), 속도·재생 모드, <b>🔥 고음만</b>, <b>한국식/영문 음계</b>, 글자 크기, 다크 모드를 바꿀 수 있습니다.</li>' +
       '<li><b>📲 앱 설치</b>를 누르면 휴대폰 홈 화면에 앱처럼 설치할 수 있습니다(안드로이드 크롬은 설치 창, 아이폰은 공유 → 홈 화면에 추가).</li>' +
     '</ul></section>' +
-    '<footer>보컬 연습 아카이브 v2.3 · 3곡 추가(최유리·아이유·아웃사이더) · 곡 데이터는 songs/*.js 로 분리되어 있고, 곡을 추가할 때는 songs/ 파일과 index.html의 SONG_FILES, sw.js의 ASSETS·CACHE를 함께 갱신합니다. ' +
+    '<footer>보컬 연습 아카이브 v2.3.1 · 6곡(야생화·첫눈동화·이별하러 가는 길·생각을 멈추다 보면·Love wins all·외톨이) · 곡 데이터는 songs/*.js 로 분리되어 있고, 곡을 추가할 때는 songs/ 파일과 index.html의 SONG_FILES, sw.js의 ASSETS·CACHE를 함께 갱신합니다. ' +
       '새 곡 초안 작성 규격은 <b>SONG_TEMPLATE.json</b> · <b>GUIDE_FOR_DANDI_YAMU.md</b> 참고. ' +
       '가사 저작권은 각 원저작권자에게 있습니다.</footer>';
 }
@@ -1063,12 +1072,14 @@ function renderSong(song){
 
   viewHead.innerHTML =
     '<header class="hero">' +
-      '<span class="kicker">🎤 ' + esc(song.artist) + '</span>' +
+      '<div class="hero-top"><span class="kicker">🎤 ' + esc(song.artist) + '</span>' +
+        (song.status ? '<span class="status-chip ' + esc(song.statusClass || 'ok') + '">' + esc(song.status) + '</span>' : '') + '</div>' +
       '<h1>' + esc(song.artist) + ' <span class="song">〈' + esc(song.title) + '〉</span></h1>' +
       '<p class="sub">' + esc(song.titleEn || '') + ' — ' + esc(song.keyNote ? '원곡 ' + song.key + ' (' + song.keyNote + ')' : '원곡 ' + (song.key || '')) +
         (song.meter ? ' · ' + esc(song.meter) : '') + (song.bpm ? ' · ' + esc(song.bpm) + ' BPM' : '') +
         (song.released ? ' · 발매 ' + esc(song.released) : '') + '</p>' +
       (song.requestAliasNote ? '<div class="callout"><span>ℹ️</span><span>' + esc(song.requestAliasNote) + '</span></div>' : '') +
+      (song.statusClass === 'draft' ? '<div class="callout"><span>📝</span><span><b>' + esc(song.status || '자동 전사 초안') + '</b> — 음정과 코드 반주는 원곡 음원·공개 악보에서 자동으로 추출·배치한 초안이라 일부 구간(특히 코드 추정 구간)이 실제와 다를 수 있습니다. 화면 맨 아래 <b>데이터 기준</b>과 줄 옆 메모를 확인하고, 틀린 곳은 <b>오류·개선 신고</b>로 알려 주세요.</span></div>' : '') +
       '<div class="stat-row">' +
         '<div class="stat"><div class="k">원곡 키 / 조성</div><div class="v">' + esc(song.key || '-') + (song.keyNote ? ' <small>' + esc(song.keyNote) + '</small>' : '') + '</div></div>' +
         '<div class="stat"><div class="k">원곡 최고음</div><div class="v peak">' + esc(r.high || '-') + '</div></div>' +
@@ -1448,6 +1459,10 @@ function buildQueue(opts){
     var ln = song.sections[g.secIdx].lines[g.li];
     var toks = lineTimingTokens(ln, unit, speed);
     var marks = lineChordStore[g.secIdx + ':' + g.li] || normalizeChords(ln.chords, g.cells.length);
+    // v2.3.1: chords 없는 줄은 앞 줄 코드를 이어 울리지 않고 코드 없이 재생한다 (오디오·가이드 일치)
+    var hasChords = marks.length > 0;
+    if (!hasChords){ activeChord = null; activeChordEl = null; }
+    var lineFirst = true;
     var ci = -1, ptr = 0;
     var skipping = g.firstCi > 0, skip = 0, startItemN = items.length;
     toks.forEach(function(tk){
@@ -1467,7 +1482,9 @@ function buildQueue(opts){
       }
       items.push({ gi: gi2, t: t, dur: tk.dur, note: c2.note, kind: c2.kind, el: c2.el,
         chord: chg ? chg.ch : null, chordEl: chg ? chg.el : null,
+        lineStart: lineFirst, lineHasChords: hasChords,
         secIdx: g.secIdx, li: g.li, ci: ci, lineEl: c2.el.closest ? c2.el.closest('.line') : null });
+      lineFirst = false;
       t += tk.dur;
     });
     if (skip > 0){
@@ -1477,9 +1494,10 @@ function buildQueue(opts){
     }
     t += 0.5 * unit / speed;   // 줄 간 여유
   });
-  // 현재 코드 정보 부여
+  // 현재 코드 정보 부여 (v2.3.1: chords 없는 줄 시작에서 활성 코드를 비운다)
   var curCh = null, curEl = null;
   items.forEach(function(it){
+    if (it.lineStart && !it.lineHasChords){ curCh = null; curEl = null; }
     if (it.chord){ curCh = it.chord; curEl = it.chordEl; }
     it.activeChord = curCh; it.activeChordEl = curEl;
   });
@@ -1687,6 +1705,7 @@ function setSpeed(s){
       opts = { startIdx: curGi, endIdx: (player.baseOpts ? player.baseOpts.endIdx : null) };
     }
     if (wasPaused) opts.startPaused = true;   // v2.2: 일시정지 중 속도 변경은 일시정지를 유지
+    opts.noCountIn = true;                    // v2.3.1: 속도 변경 재시작에는 카운트인을 다시 넣지 않는다
     startPlayback(opts);
   }
   showToast('재생 속도 ' + s + '×');
