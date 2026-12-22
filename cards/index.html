@@ -212,8 +212,8 @@
       <div class="field"><label for="cfAmount" id="cfAmountLabel">현재 금액 (원) *</label><input type="text" id="cfAmount" inputmode="numeric" placeholder="0" /></div>
 
       <div class="switch-row">
-        <div><strong>예정 충족</strong><span>결제 전이지만 채워질 예정인 카드 — 부족액 계산에서 빼요</span></div>
-        <button class="switch" type="button" id="cfExpected" role="switch" aria-checked="false" aria-label="예정 충족"><span></span></button>
+        <div><strong>충족 예정</strong><span>결제 전이지만 채워질 예정인 카드 — 부족액 계산에서 빼요</span></div>
+        <button class="switch" type="button" id="cfExpected" role="switch" aria-checked="false" aria-label="충족 예정"><span></span></button>
       </div>
 
       <div class="field">
@@ -235,8 +235,10 @@
           <button class="chip-btn" type="button" id="btnAddExclude">+ 제외 항목</button>
         </div>
         <div id="cfExcludes"></div>
-        <p class="field-hint">결제예정금액에는 전달 실적 할인이 반영된 구독료가 들어있어요 — 전달 달성 구간을 고르면 차감액이 자동 계산됩니다.</p>
+        <p class="field-hint">결제예정금액에는 전달 실적 할인이 반영된 구독료가 들어있어요 — 전달 달성 구간을 고르면 차감액이 자동 계산돼요. 월 초기화 때 지난달 실적 구간으로 할인액이 자동 반영되고, 직접 고르면 ‘수동 지정’으로 바뀝니다.</p>
       </div>
+
+      <div class="field" id="cfChargeField" hidden><label>매월 정기 결제 (실적 포함)</label><p class="field-hint" id="cfChargeHint"></p></div>
 
       <div class="field"><label for="cfMemo">메모 (제외·포함·주의)</label><textarea id="cfMemo" rows="2" placeholder="예: ❌ LG전자 구독료 36,000원 실적 제외"></textarea></div>
       <div class="field"><label for="cfRecent">최근 참고 메모 (선택)</label><input type="text" id="cfRecent" placeholder="예: 12/22 코웨이 51,700원 · 12/19 사미헌 579,500원" /></div>
@@ -273,6 +275,7 @@
     </div>
     <div class="sheet-body">
       <p class="confirm-msg" id="confirmMsg"></p>
+      <div class="confirm-preview" id="confirmPreview" hidden></div>
       <div class="share-actions">
         <button class="btn indigo" id="btnConfirmOk" type="button">확인</button>
         <button class="btn soft" type="button" data-close>취소</button>

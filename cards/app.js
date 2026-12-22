@@ -1,4 +1,4 @@
-/* 카드 실적 체크 v1.0 — 이번 달 카드 실적을 기록하고 이미지·텍스트로 공유 */
+/* 카드 실적 체크 v1.1 — 이번 달 카드 실적을 기록하고 이미지·텍스트로 공유 · 전달 실적→다음 달 구독료 할인 자동 연동 */
 (function () {
   'use strict';
 
@@ -71,10 +71,22 @@
         { target: 500000, benefit: 15000, note: '' },
         { target: 1000000, benefit: 20000, note: '추가 혜택 +5,000원뿐 → 스톱 추천' }
       ],
+      charge: { label: '코웨이 렌탈료', amount: 51700, day: 22 },
       memo: '✅ 코웨이 렌탈료·아파트관리비·세금·무이자할부 실적 포함 (공식 기준)',
       recentNote: '12/22 코웨이 51,700원 · 12/19 사미헌 579,500원'
     }
   ];
+
+  function normalizeCharge(ch) {
+    if (!ch || typeof ch !== 'object') return null;
+    const amount = Math.max(0, Number(ch.amount) || 0);
+    if (!amount) return null;
+    return {
+      label: String(ch.label || '정기 결제'),
+      amount,
+      day: Math.max(1, Math.min(31, Number(ch.day) || 1))
+    };
+  }
 
   /* ───────── utilities ───────── */
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -128,9 +140,14 @@
           ? x.presets.map((p) => ({ label: String(p.label || ''), amount: Math.max(0, Number(p.amount) || 0) }))
           : [{ label: '미달 0원', amount: 0 }],
         day: Math.max(1, Math.min(31, Number(x.day) || 1)),
-        enabled: x.enabled !== false
+        enabled: x.enabled !== false,
+        lastMonthDiscount: (x.lastMonthDiscount == null || x.lastMonthDiscount === '') ? null : Math.max(0, Number(x.lastMonthDiscount) || 0),
+        autoSource: String(x.autoSource || '')
       })) : [],
       expected: !!c.expected,
+      charge: normalizeCharge(c.charge),
+      lastMonthDiscount: (c.lastMonthDiscount == null || c.lastMonthDiscount === '') ? null : Math.max(0, Number(c.lastMonthDiscount) || 0),
+      autoSource: String(c.autoSource || ''),
       goalIndex: Math.max(0, Math.min(Number(c.goalIndex) || 0, (c.tiers && c.tiers.length ? c.tiers.length : 1) - 1)),
       tiers: Array.isArray(c.tiers) && c.tiers.length
         ? c.tiers.map((t) => ({ target: Math.max(0, Number(t.target) || 0), benefit: (t.benefit == null || t.benefit === '') ? null : Number(t.benefit), note: String(t.note || '') }))
@@ -138,6 +155,14 @@
       memo: String(c.memo || ''),
       recentNote: String(c.recentNote || '')
     }));
+    if (!(s.schemaVersion >= 2)) {
+      s.cards.forEach((c) => {
+        if ((c.id === 'hyundai' || /coway/i.test(c.sub || '')) && !c.charge) {
+          c.charge = { label: '코웨이 렌탈료', amount: 51700, day: 22 };
+        }
+      });
+      s.schemaVersion = 2;
+    }
     return s;
   }
 
@@ -146,7 +171,7 @@
     return {
       date: today, datePinned: false,
       cards: deepCopy(INITIAL_CARDS),
-      snapshots: [], archives: [],
+      snapshots: [], archives: [], schemaVersion: 2,
       updatedAt: new Date().toISOString()
     };
   }
@@ -163,7 +188,7 @@
         }
       }
     } catch (err) { /* fall through */ }
-    return freshState();
+    return normalizeState(freshState());
   }
   function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) { /* ignore */ } }
   function touch() { state.updatedAt = new Date().toISOString(); save(); }
@@ -203,6 +228,46 @@
     return { mode, input: card.amount, recognized: Math.max(0, card.amount - deducted), applied, pending, day, deducted };
   }
   function appliedDeductible(card, dateStr) { return resolveAmount(Object.assign({}, card, { inputMode: 'total' }), dateStr).deducted; }
+
+  /* ───────── 전달 실적 → 다음 달 구독료 할인 자동 연동 ───────── */
+  function primaryExcludeItem(card) {
+    const items = Array.isArray(card.excludeItems) ? card.excludeItems : [];
+    return items.find((x) => x.enabled !== false && (Number(x.principal) || 0) > 0) || null;
+  }
+
+  function computeAutoDiscount(card, dateStr) {
+    const item = primaryExcludeItem(card);
+    if (!item) return null;
+    const resolved = resolveAmount(card, dateStr);
+    const recognized = resolved.recognized;
+    const tiers = Array.isArray(card.tiers) ? card.tiers : [];
+    const achieved = [];
+    tiers.forEach((t, i) => { if (t.target > 0 && recognized >= t.target) achieved.push(i); });
+    const highestIdx = achieved.length ? achieved[achieved.length - 1] : -1;
+    let benefit = 0;
+    for (let i = achieved.length - 1; i >= 0; i--) {
+      const b = tiers[achieved[i]].benefit;
+      if (b != null) { benefit = Math.max(0, Number(b) || 0); break; }
+    }
+    const principal = Number(item.principal) || 0;
+    const discount = Math.min(principal, benefit);
+    const deduct = Math.max(0, principal - discount);
+    const prevM = parseDate(dateStr).getMonth() + 1;
+    const nextM = prevM % 12 + 1;
+    const tierText = highestIdx >= 0 ? `(${highestIdx + 1}구간 달성)` : '(미달)';
+    const autoSource = highestIdx >= 0
+      ? `${prevM}월 실적 ${fmt(recognized)}원${tierText} → 할인 ${fmt(discount)}원 자동 반영`
+      : `${prevM}월 실적 ${fmt(recognized)}원(미달) → 할인 0원 자동 반영`;
+    return {
+      card, item, recognized, highestIdx, benefit: discount, principal, discount, deduct,
+      prevM, nextM, tierText, autoSource,
+      previewLine: `${card.name}: ${prevM}월 ${fmt(recognized)}원${tierText} → ${nextM}월 구독료 차감 ${fmt(deduct)}원(할인 ${fmt(discount)}원)`
+    };
+  }
+
+  function buildResetPlan() {
+    return (state.cards || []).map((c) => computeAutoDiscount(c, state.date)).filter(Boolean);
+  }
 
   /* ───────── analysis ───────── */
   function analyzeCard(card, dateStr) {
@@ -261,7 +326,7 @@
     }
     if (a.counts.expected) {
       const e = a.items.find((i) => i.status === 'expected');
-      return `${e.card.name} ${fmt(e.short)}원 남음 — 예정 충족`;
+      return `${e.card.name} ${fmt(e.short)}원 남음 — 충족 예정`;
     }
     return '이번 달 실적 목표를 모두 달성했어요';
   }
@@ -281,7 +346,7 @@
     $('#updatedAt').textContent = '최근 수정 ' + stampOf(state.updatedAt);
 
     $('#sumShort').textContent = won(a.totalShort);
-    $('#sumCounts').textContent = `${a.counts.short}장 부족 · ${a.counts.expected}장 예정 충족 · ${a.counts.done}장 달성`;
+    $('#sumCounts').textContent = `${a.counts.short}장 부족 · ${a.counts.expected}장 충족 예정 · ${a.counts.done}장 달성`;
     $('#sumDiscount').textContent = won(a.expectedDiscount);
     const benParts = a.items.filter((i) => i.status !== 'done' && i.benefit).map((i) => `${i.card.name} ${fmt(i.benefit)}`);
     $('#sumDiscountSub').textContent = benParts.length ? benParts.join(' + ') : '달성 시 받는 혜택';
@@ -298,7 +363,7 @@
       tip.innerHTML = `<span class="tip-ico" aria-hidden="true">💡</span><span>${tipTxt}</span>`;
     } else if (a.counts.expected) {
       const e = a.items.find((i) => i.status === 'expected');
-      tip.innerHTML = `<span class="tip-ico" aria-hidden="true">✅</span><span>부족한 카드 없음 — <b>${esc(e.card.name)}</b> ${fmt(e.short)}원 남았지만 <b>예정 충족</b>이에요</span>`;
+      tip.innerHTML = `<span class="tip-ico" aria-hidden="true">✅</span><span>부족한 카드 없음 — <b>${esc(e.card.name)}</b> ${fmt(e.short)}원 남았지만 <b>충족 예정</b>이에요</span>`;
     } else if (a.items.length) {
       tip.innerHTML = `<span class="tip-ico" aria-hidden="true">🎉</span><span>이번 달 실적 목표를 모두 달성했어요</span>`;
     } else {
@@ -323,9 +388,28 @@
     return `<div class="calc-line">${line}</div>`;
   }
 
+  function autoSourceHTML(c) {
+    if (!c.autoSource) return '';
+    const manual = c.autoSource === '수동 지정';
+    return `<div class="auto-source${manual ? ' manual' : ''}">${manual ? '✏️ 구독료 할인 출처 · 수동 지정' : '🔁 ' + esc(c.autoSource)}</div>`;
+  }
+
+  function chargeLineHTML(c) {
+    const ch = c.charge;
+    if (!ch || !(Number(ch.amount) > 0)) return '';
+    const day = parseDate(state.date).getDate();
+    const due = Math.max(1, Math.min(31, Number(ch.day) || 1));
+    const upcoming = day < due;
+    const main = `매월 ${due}일 ${ch.label} ${fmt(ch.amount)}원 결제 (실적 포함)`;
+    const badge = upcoming
+      ? `${due}일 결제 예정 (+${fmt(ch.amount)}원)`
+      : (day === due ? `${due}일 결제일 (오늘)` : `${due}일 결제일`);
+    return `<div class="charge-line ${upcoming ? 'upcoming' : 'done'}"><span class="ch-main">📅 ${esc(main)}</span><span class="ch-badge">${esc(badge)}</span></div>`;
+  }
+
   function cardHTML(it) {
     const c = it.card;
-    const statusText = it.status === 'short' ? `${won(it.short)} 부족` : it.status === 'expected' ? '예정 충족' : '달성';
+    const statusText = it.status === 'short' ? `${won(it.short)} 부족` : it.status === 'expected' ? '충족 예정' : '달성';
     const isTotal = c.inputMode === 'total';
 
     let badge = '';
@@ -392,6 +476,8 @@
         </div>
       </div>
       ${calcLineHTML(it)}
+      ${chargeLineHTML(c)}
+      ${autoSourceHTML(c)}
       <div class="amt-line">
         <button class="amt" type="button" data-act="amount" aria-label="${escAttr(c.name)} ${isTotal ? '결제예정금액' : '인정 실적'} 직접 입력">${isTotal ? '<span class="amt-cap">인정</span>' : ''}${fmt(it.amount)}<small>원</small></button>
         <span class="target">목표 ${won(it.target)}</span>
@@ -411,7 +497,7 @@
       </div>
       ${notesHTML}
       <div class="card-foot">
-        <button type="button" class="exp-toggle ${c.expected ? 'on' : ''}" data-act="toggle-expected" role="switch" aria-checked="${c.expected}">예정 충족</button>
+        <button type="button" class="exp-toggle ${c.expected ? 'on' : ''}" data-act="toggle-expected" role="switch" aria-checked="${c.expected}">충족 예정</button>
         <div class="foot-actions">
           <button type="button" class="link-btn" data-act="edit">편집</button>
           <button type="button" class="link-btn danger" data-act="delete">삭제</button>
@@ -464,9 +550,11 @@
 
   /* ───────── confirm ───────── */
   let confirmCb = null;
-  function confirmAsk(title, msg, okLabel, cb) {
+  function confirmAsk(title, msg, okLabel, cb, previewHTML) {
     $('#confirmTitle').textContent = title;
     $('#confirmMsg').textContent = msg;
+    const pv = $('#confirmPreview');
+    if (pv) { pv.innerHTML = previewHTML || ''; pv.hidden = !previewHTML; }
     $('#btnConfirmOk').textContent = okLabel;
     confirmCb = cb;
     openModal('#confirmModal');
@@ -596,7 +684,8 @@
         + `<option value="__custom" ${isCustom ? 'selected' : ''}>직접 입력</option>`;
       const principalStr = (x.principal === '' || x.principal == null) ? '' : fmt(parseNum(String(x.principal)));
       const deduct = excludeDeduct({ principal: x.principal, discount: disc });
-      return `<div class="ex-edit" data-i="${i}">
+      const autoTxt = x.autoSource ? (x.autoSource === '수동 지정' ? '✏️ 구독료 할인 출처 · 수동 지정' : '🔁 ' + x.autoSource) : '';
+      return `<div class="ex-edit" data-i="${i}"${x.autoSource === '수동 지정' ? ' data-manual="1"' : ''}>
         <div class="ex-top">
           <label class="ex-en"><input type="checkbox" class="e-enabled" ${x.enabled !== false ? 'checked' : ''}> 사용</label>
           <button type="button" class="rm" data-rmex="${i}">삭제</button>
@@ -609,6 +698,7 @@
           <label class="tf full e-custom"${isCustom ? '' : ' hidden'}><span>직접 입력 할인액 (원)</span><input class="e-discount" inputmode="numeric" value="${disc ? fmt(disc) : ''}" placeholder="예: 15000"></label>
         </div>
         <div class="ex-calc">${excludeCalcText(x.principal, disc)}</div>
+        ${autoTxt ? `<div class="ex-auto">${esc(autoTxt)}</div>` : ''}
       </div>`;
     }).join('');
   }
@@ -659,7 +749,9 @@
         presets: Array.isArray(prev.presets) && prev.presets.length ? prev.presets : [{ label: '미달 0원', amount: 0 }],
         custom,
         day: r.querySelector('.e-day').value,
-        enabled: r.querySelector('.e-enabled').checked
+        enabled: r.querySelector('.e-enabled').checked,
+        lastMonthDiscount: prev.lastMonthDiscount == null ? null : Number(prev.lastMonthDiscount),
+        autoSource: r.dataset.manual === '1' ? '수동 지정' : (prev.autoSource || '')
       };
     });
     const checked = $('#cfTiers input[name="goalTier"]:checked');
@@ -679,17 +771,20 @@
             name: x.name || '', principal: String(x.principal != null ? x.principal : ''),
             discount: String(disc), presets,
             custom: !presets.some((p) => Number(p.amount) === disc),
-            day: String(x.day != null ? x.day : 10), enabled: x.enabled !== false
+            day: String(x.day != null ? x.day : 10), enabled: x.enabled !== false,
+            lastMonthDiscount: x.lastMonthDiscount == null ? null : Number(x.lastMonthDiscount),
+            autoSource: x.autoSource || ''
           };
         }),
         expected: !!card.expected, memo: card.memo || '', recentNote: card.recentNote || '',
+        charge: card.charge ? Object.assign({}, card.charge) : null,
         goalIndex: Math.max(0, Math.min(card.goalIndex || 0, card.tiers.length - 1)),
         tiers: card.tiers.map((t) => ({ target: String(t.target || ''), benefit: t.benefit == null ? '' : String(t.benefit), note: t.note || '' }))
       };
     } else {
       cardDraft = {
         id: null, name: '', sub: '', last4: '', accent: PALETTE[0], amount: '', inputMode: 'recognized', excludeItems: [],
-        expected: false, memo: '', recentNote: '', goalIndex: 0,
+        expected: false, memo: '', recentNote: '', charge: null, goalIndex: 0,
         tiers: [{ target: '', benefit: '', note: '' }]
       };
     }
@@ -701,6 +796,12 @@
     $('#cfMemo').value = cardDraft.memo;
     $('#cfRecent').value = cardDraft.recentNote;
     $('#cfExpected').setAttribute('aria-checked', cardDraft.expected ? 'true' : 'false');
+    const cfChargeField = $('#cfChargeField');
+    if (cfChargeField) {
+      const ch = cardDraft.charge;
+      cfChargeField.hidden = !ch;
+      if (ch) $('#cfChargeHint').textContent = `📅 매월 ${ch.day}일 ${ch.label} ${fmt(ch.amount)}원 결제 (실적 포함) — 제외 항목이 아니라 차감하지 않아요.`;
+    }
     $('#btnCardDelete').hidden = !card;
     renderPalette();
     renderModeEditor();
@@ -736,6 +837,8 @@
       const it = cardDraft.excludeItems[i]; if (!it) return;
       if (e.target.value === '__custom') { it.custom = true; if (!it.discount) it.discount = '0'; }
       else { it.custom = false; it.discount = String(Number(e.target.value) || 0); }
+      it.autoSource = '수동 지정';
+      it.lastMonthDiscount = Number(it.discount) || 0;
       renderExcludeEditor();
     } else {
       updateExcludeCalc(e.target.closest('.ex-edit'));
@@ -745,7 +848,9 @@
     if (e.target.classList.contains('e-principal') || e.target.classList.contains('e-discount')) {
       const digits = e.target.value.replace(/[^0-9]/g, '').slice(0, 12);
       e.target.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
-      updateExcludeCalc(e.target.closest('.ex-edit'));
+      const row = e.target.closest('.ex-edit');
+      if (row && e.target.classList.contains('e-discount')) row.dataset.manual = '1';
+      updateExcludeCalc(row);
     }
   });
 
@@ -799,15 +904,22 @@
     const excludeItems = (cardDraft.excludeItems || []).map((x) => {
       const principal = parseNum(x.principal);
       const discount = Math.min(principal, parseNum(x.discount));
+      const autoSource = String(x.autoSource || '');
       return {
         name: String(x.name || '').trim() || '제외 항목',
         principal, discount,
         presets: (Array.isArray(x.presets) && x.presets.length ? x.presets : [{ label: '미달 0원', amount: 0 }])
           .map((p) => ({ label: String(p.label || ''), amount: Math.max(0, Number(p.amount) || 0) })),
         day: Math.max(1, Math.min(31, Number(x.day) || 10)),
-        enabled: x.enabled !== false
+        enabled: x.enabled !== false,
+        lastMonthDiscount: autoSource === '수동 지정' ? discount : (x.lastMonthDiscount == null ? discount : Math.min(principal, Number(x.lastMonthDiscount) || 0)),
+        autoSource
       };
     }).filter((x) => x.principal > 0);
+    const autoItems = excludeItems.filter((x) => x.autoSource);
+    const cardAutoSource = autoItems.length
+      ? (autoItems.some((x) => x.autoSource === '수동 지정') ? '수동 지정' : autoItems.map((x) => x.autoSource).join(' · '))
+      : '';
     const payload = {
       id: editingId || uid(),
       name, sub: cardDraft.sub || '', last4: cardDraft.last4 || '',
@@ -816,6 +928,9 @@
       inputMode: cardDraft.inputMode === 'total' ? 'total' : 'recognized',
       excludeItems,
       expected: !!cardDraft.expected,
+      charge: cardDraft.charge ? Object.assign({}, cardDraft.charge) : null,
+      lastMonthDiscount: excludeItems.length ? excludeItems.reduce((sum, x) => sum + (x.lastMonthDiscount == null ? 0 : x.lastMonthDiscount), 0) : null,
+      autoSource: cardAutoSource,
       memo: cardDraft.memo || '', recentNote: cardDraft.recentNote || '',
       goalIndex: gi, tiers: tierVals
     };
@@ -855,16 +970,40 @@
   function askResetMonth() {
     const cur = monthTitle(state.date);
     const nd = nextMonthFirst(state.date);
-    confirmAsk('월 초기화', `${cur} 기록을 히스토리에 보관하고 ${monthTitle(nd)}을 새로 시작할까요?\n카드 금액은 0원으로 초기화되고, 카드 설정과 메모는 그대로 남아요.`, '새 달 시작', () => {
+    const plan = buildResetPlan();
+    let preview;
+    if (plan.length) {
+      preview = '<div class="cp-title">📅 다음 달 자동 적용 미리보기 — 전달 실적 → 구독료 할인</div>'
+        + plan.map((p) => `<div class="cp-line">${esc(p.previewLine)}</div>`).join('');
+    } else {
+      preview = '<div class="cp-title">📅 다음 달 자동 적용 미리보기</div><div class="cp-line">전달 실적과 연동할 구독료 제외 항목이 없어요.</div>';
+    }
+    confirmAsk('월 초기화', `${cur} 기록을 히스토리에 보관하고 ${monthTitle(nd)}을 새로 시작할까요?\n카드 금액은 0원으로 초기화되고, 카드 설정과 메모는 그대로 남아요.\n지난달 최종 인정실적으로 다음 달 구독료 할인(차감액)이 자동 반영돼요.`, '새 달 시작', () => {
+      const doPlan = buildResetPlan();
+      const byId = {};
+      doPlan.forEach((p) => { byId[p.card.id] = p; });
       state.archives.unshift({
         id: uid(), month: monthKey(state.date), date: fmtDate(lastDayOfMonth(state.date)),
         archivedAt: new Date().toISOString(), cards: deepCopy(state.cards)
       });
+      state.cards.forEach((c) => {
+        const p = byId[c.id];
+        if (p) {
+          const it = primaryExcludeItem(c);
+          if (it) {
+            it.discount = p.discount;
+            it.lastMonthDiscount = p.discount;
+            it.autoSource = p.autoSource;
+          }
+          c.lastMonthDiscount = p.discount;
+          c.autoSource = p.autoSource;
+        }
+        c.amount = 0; c.expected = false;
+      });
       state.date = nd; state.datePinned = true;
-      state.cards.forEach((c) => { c.amount = 0; c.expected = false; });
       touch(); render();
-      toast('새 달을 시작했어요 · 이전 기록은 히스토리에 보관했어요');
-    });
+      toast(`새 달을 시작했어요 · ${doPlan.length ? '구독료 할인 ' + doPlan.length + '건 자동 반영' : '이전 기록은 히스토리에 보관했어요'}`);
+    }, preview);
   }
 
   /* ───────── history ───────── */
@@ -954,7 +1093,7 @@
     if (variant === 'short') {
       lines.push('지금 채우면 좋은 카드만 정리했어요.');
       if (!a.shorts.length) {
-        lines.push(a.counts.expected ? '• 부족한 카드는 없고, 예정 충족인 카드가 있어요.' : '• 부족한 카드 없이 모두 채웠어요.');
+        lines.push(a.counts.expected ? '• 부족한 카드는 없고, 충족 예정인 카드가 있어요.' : '• 부족한 카드 없이 모두 채웠어요.');
       }
       a.shorts.forEach((it) => {
         const ben = it.benefit ? ` → ${fmt(it.benefit)}원 혜택` : (it.goal.note ? ` → ${it.goal.note}` : '');
@@ -980,7 +1119,7 @@
           st = `달성${it.benefit ? ` (${fmt(it.benefit)}원 혜택)` : ''}`;
           if (it.nextInfo && it.nextInfo.stop) st += ` · 다음 구간은 추가 혜택 ${it.nextInfo.addBenefit != null ? '+' + fmt(it.nextInfo.addBenefit) + '원' : '없음'}뿐이라 스톱 추천`;
         } else if (it.status === 'expected') {
-          st = `${fmt(it.short)}원 남음 (예정 충족)`;
+          st = `${fmt(it.short)}원 남음 (충족 예정)`;
         } else {
           st = `${fmt(it.short)}원 남음${it.benefit ? ` (${fmt(it.benefit)}원 혜택)` : ''}`;
         }
@@ -1115,7 +1254,7 @@
     ctx.font = F(62, 800); ctx.fillStyle = '#ffffff';
     ctx.fillText(won(a.totalShort), sx, y + 126);
     ctx.font = F(24, 500); ctx.fillStyle = 'rgba(255,255,255,.55)';
-    ctx.fillText(`${a.counts.short}장 부족 · ${a.counts.expected}장 예정 충족 · ${a.counts.done}장 달성`, sx, y + 170);
+    ctx.fillText(`${a.counts.short}장 부족 · ${a.counts.expected}장 충족 예정 · ${a.counts.done}장 달성`, sx, y + 170);
     const divX = PAD + CW * 0.60;
     ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(divX, y + 34); ctx.lineTo(divX, y + sumH - 34); ctx.stroke();
@@ -1153,7 +1292,7 @@
         ctx.fillStyle = 'rgba(255,255,255,.76)';
         ctx.fillText(c.last4, ix + 34 + nameW + 14 + 14, cy + 1);
       }
-      const stTxt = it.status === 'short' ? `${won(it.short)} 부족` : it.status === 'expected' ? '예정 충족' : '달성';
+      const stTxt = it.status === 'short' ? `${won(it.short)} 부족` : it.status === 'expected' ? '충족 예정' : '달성';
       ctx.font = F(26, 800);
       const bw = ctx.measureText(stTxt).width + 40;
       const bx = ir - bw;
@@ -1399,7 +1538,7 @@
     else if (act === 'toggle-expected') {
       card.expected = !card.expected;
       touch(); render();
-      toast(`${card.name} 예정 충족 ${card.expected ? '켬' : '끔'}`);
+      toast(`${card.name} 충족 예정 ${card.expected ? '켬' : '끔'}`);
     } else if (act === 'edit') openCardModal(card);
     else if (act === 'delete') {
       confirmAsk('카드 삭제', `${card.name} 카드를 삭제할까요?\n이 카드의 현재 금액 기록도 함께 사라져요.`, '삭제', () => {

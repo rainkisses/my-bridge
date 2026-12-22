@@ -1,4 +1,4 @@
-/* 카드 실적 체크 v1.0 */
+/* 카드 실적 체크 v1.1 */
 :root {
   --bg: #f1f4fb;
   --bg-2: #e7ecf8;
@@ -303,6 +303,35 @@ h2, h3, p, pre { margin: 0; }
   font-variant-numeric: tabular-nums;
 }
 .calc-line b { color: var(--text); font-weight: 800; white-space: nowrap; }
+.auto-source {
+  margin-top: 6px; padding: 6px 9px; border-radius: 10px;
+  font-size: 10.8px; line-height: 1.45; color: var(--muted);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface-2));
+  border: 1px dashed var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.auto-source.manual { border-style: solid; }
+.charge-line {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap;
+  margin-top: 8px; padding: 7px 9px; border-radius: 10px;
+  font-size: 11.5px; line-height: 1.45; color: var(--text);
+  background: rgba(37, 99, 235, .07); border: 1px solid rgba(37, 99, 235, .22);
+  font-variant-numeric: tabular-nums;
+}
+.charge-line .ch-main { font-weight: 700; min-width: 0; }
+.charge-line .ch-badge {
+  flex: 0 0 auto; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 8px;
+  white-space: nowrap; background: rgba(37, 99, 235, .12); color: #1d4ed8;
+}
+.charge-line.done .ch-badge { background: rgba(16, 185, 129, .12); color: #047857; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .charge-line .ch-main { color: #dbeafe; }
+  :root:not([data-theme="light"]) .charge-line .ch-badge { color: #93c5fd; background: rgba(96, 165, 250, .16); }
+  :root:not([data-theme="light"]) .charge-line.done .ch-badge { color: #6ee7b7; background: rgba(52, 211, 153, .14); }
+}
+:root[data-theme="dark"] .charge-line .ch-main { color: #dbeafe; }
+:root[data-theme="dark"] .charge-line .ch-badge { color: #93c5fd; background: rgba(96, 165, 250, .16); }
+:root[data-theme="dark"] .charge-line.done .ch-badge { color: #6ee7b7; background: rgba(52, 211, 153, .14); }
 .amt-cap { font-size: 11px; font-weight: 800; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; margin-right: 4px; letter-spacing: 0; align-self: center; }
 
 .amt-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 10px; }
@@ -435,6 +464,17 @@ h2, h3, p, pre { margin: 0; }
   max-height: 40dvh; overflow: auto; color: var(--text);
 }
 .confirm-msg { font-size: 14px; line-height: 1.6; color: var(--text); white-space: pre-wrap; }
+.confirm-preview {
+  margin-top: 10px; padding: 10px 11px; border-radius: 13px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.confirm-preview .cp-title { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+.confirm-preview .cp-line {
+  padding: 7px 9px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line);
+  font-size: 12px; line-height: 1.5; color: var(--text); font-variant-numeric: tabular-nums;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
 
 /* ── Forms ── */
 .field { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; min-width: 0; }
@@ -471,6 +511,7 @@ h2, h3, p, pre { margin: 0; }
 .ex-edit input:focus, .ex-edit select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
 .ex-calc { margin-top: 8px; padding: 7px 9px; border-radius: 9px; background: var(--surface-2); border: 1px dashed var(--line-strong); font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ex-calc b { color: var(--text); font-weight: 800; }
+.ex-auto { margin-top: 6px; font-size: 11px; line-height: 1.45; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ex-edit .rm { border: 0; background: none; color: var(--faint); font-size: 12px; cursor: pointer; padding: 3px 5px; }
 .ex-empty { margin-top: 8px; padding: 10px; border-radius: 10px; border: 1px dashed var(--line-strong); font-size: 11.5px; color: var(--faint); text-align: center; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

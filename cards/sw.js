@@ -1,5 +1,5 @@
-/* 카드 실적 체크 v1.0 서비스 워커 — 오프라인 앱 셸 캐시 */
-const CACHE = 'cards-tracker-v1.0';
+/* 카드 실적 체크 v1.1 서비스 워커 — 오프라인 앱 셸 캐시 */
+const CACHE = 'cards-tracker-v1.1';
 const ASSETS = [
   './',
   './index.html',
