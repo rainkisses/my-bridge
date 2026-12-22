@@ -429,5 +429,80 @@ h2{font-size:1.35rem;font-weight:900;margin:0 0 4px}
   <p class="foot">예약이 확정되거나 일정이 바뀌면 이 페이지에 반영합니다.</p>
 
 </main>
+
+<script>
+(function () {
+  var form = document.getElementById('reportForm');
+  if (!form) return;
+  var typeEl = document.getElementById('reportType');
+  var bodyEl = document.getElementById('reportBody');
+  var btn = document.getElementById('reportSubmit');
+  var status = document.getElementById('reportStatus');
+
+  function showStatus(kind, msg) {
+    status.hidden = false;
+    status.className = 'report-status ' + kind;
+    status.textContent = msg;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var content = bodyEl.value.trim();
+    if (!content) {
+      showStatus('err', '내용을 입력해 주세요.');
+      bodyEl.focus();
+      return;
+    }
+    var origLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '접수 중…';
+    status.hidden = true;
+
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: '7b524016-a8b5-4f3c-8647-ce917a2230b6',
+        subject: '[단디 소관업무] 오류·개선 신고 - 미국여행 계획',
+        from_name: '미국여행 계획 페이지',
+        '신고 유형': typeEl.value,
+        '내용': content,
+        '페이지': '미국여행 계획'
+      })
+    }).then(function (res) {
+      return res.json().catch(function () { return null; })
+        .then(function (data) { return { ok: res.ok, data: data }; });
+    }).then(function (r) {
+      if (r.ok && r.data && r.data.success) {
+        form.reset();
+        showStatus('ok', '신고가 접수되었습니다. 확인하고 반영하겠습니다. 감사합니다.');
+      } else {
+        showStatus('err', '접수에 실패했습니다. 입력하신 내용은 그대로 남아 있으니, 잠시 후 다시 눌러 주세요.');
+      }
+    }).catch(function () {
+      showStatus('err', '접수에 실패했습니다. 입력하신 내용은 그대로 남아 있으니, 연결 상태를 확인하고 다시 눌러 주세요.');
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = origLabel;
+    });
+  });
+})();
+</script>
+
+<button id="installBtn" type="button" hidden style="position:fixed;right:16px;bottom:16px;z-index:50;padding:14px 18px;border:0;border-radius:999px;background:#f59e0b;color:#17203a;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer;font-family:inherit;word-break:keep-all">앱으로 설치하기</button>
+<script>
+(function(){
+  var deferred=null,btn=document.getElementById('installBtn');
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(!standalone)btn.hidden=false});
+  btn.addEventListener('click',function(){
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;btn.hidden=true})}
+    else{alert('브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 눌러주세요.')}
+  });
+  window.addEventListener('appinstalled',function(){btn.hidden=true});
+  if(!standalone&&/iPhone|iPad/.test(navigator.userAgent))btn.hidden=false;
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){r.update()}).catch(function(){})}
+})();
+</script>
 </body>
 </html>
