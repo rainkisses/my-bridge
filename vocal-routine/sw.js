@@ -1,5 +1,5 @@
-/* 보컬루틴 v1.0 서비스 워커 — 오프라인 앱 셸 캐시 */
-const CACHE = 'vocal-routine-v1.0';
+/* 보컬루틴 v1.0.1 서비스 워커 — 오프라인 앱 셸 캐시 (network-first) */
+const CACHE = 'vocal-routine-v1.0.1';
 const ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      // 이 앱의 이전 캐시(vocal-routine-*)만 정리 — 같은 도메인의 다른 앱(보컬 악보 등) 캐시는 건드리지 않음
+      // 이 앱의 이전 캐시(vocal-routine-*)만 정리 — 같은 도메인의 다른 앱(보컬 악보 vocal-archive-*) 캐시는 건드리지 않음
       .then((keys) => Promise.all(keys.filter((k) => k.indexOf('vocal-routine-') === 0 && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
@@ -48,30 +48,21 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // Pretendard CDN·유튜브 링크 등 외부 요청은 그대로 통과
 
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./index.html', copy));
-          ensureShell();
-        }
-        return res;
-      }).catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-
+  // network-first: 새 배포가 있으면 즉시 새 파일을 쓰고, 캐시에도 갱신해 둔다
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
-      if (hit) return hit;
-      return fetch(req).then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      }).catch(() => new Response('offline', { status: 503, statusText: 'offline' }));
-    })
+    fetch(req).then((res) => {
+      if (res && res.status === 200) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req.mode === 'navigate' ? './index.html' : req, copy));
+        if (req.mode === 'navigate') ensureShell();
+      }
+      return res;
+    }).catch(() =>
+      caches.match(req, { ignoreSearch: true }).then((hit) => {
+        if (hit) return hit;
+        if (req.mode === 'navigate') return caches.match('./index.html');
+        return new Response('offline', { status: 503, statusText: 'offline' });
+      })
+    )
   );
 });

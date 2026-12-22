@@ -79,6 +79,7 @@
     min-height:100vh;
     padding:0 0 calc(96px + env(safe-area-inset-bottom));
     word-break:keep-all;
+    overflow-wrap:break-word;
   }
   .wrap{width:100%;max-width:760px;margin:0 auto;padding:20px 16px 0}
   /* ---------- header ---------- */
@@ -101,8 +102,19 @@
   .toolbar{position:sticky;top:0;z-index:30;margin:14px -16px 0;padding:10px 16px;
     background:color-mix(in srgb, var(--bg) 82%, transparent);backdrop-filter:blur(14px);
     border-bottom:1px solid var(--line)}
-  .toolbar-inner{max-width:728px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .toolbar-inner{max-width:728px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+  .tb-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+  .tb-row-search .search-wrap{flex:1 1 180px}
   .toolbar-inner .btn{padding:8px 10px}
+  /* ---------- range banner (first visit) ---------- */
+  .range-banner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 0;padding:10px 12px;
+    background:linear-gradient(135deg, rgba(124,140,255,.16), rgba(251,94,126,.10));
+    border:1px solid rgba(124,140,255,.35);border-radius:14px;font-size:12.5px;line-height:1.45}
+  .range-banner .rb-ic{font-size:16px;line-height:1;flex:0 0 auto}
+  .range-banner .rb-text{flex:1 1 160px;min-width:0;color:var(--ink-dim)}
+  .range-banner .rb-text b{color:var(--ink)}
+  .range-banner .btn{flex:0 0 auto;padding:6px 10px;min-height:32px;border-radius:10px}
+  .range-banner .btn.icon{padding:6px 9px}
   .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
   .seg button{border:0;background:transparent;color:var(--ink-dim);font:inherit;font-size:12.5px;font-weight:700;
     padding:7px 11px;border-radius:9px;cursor:pointer;min-height:34px;white-space:nowrap}
@@ -329,6 +341,7 @@
   @media (max-width:520px){
     .toolbar{padding:6px 12px}
     .toolbar-inner{gap:6px}
+    .tb-row{gap:5px}
     .toolbar-inner .btn{padding:6px 9px;font-size:11.5px;min-height:32px;border-radius:10px}
     .toolbar-inner .seg{padding:2px}
     .toolbar-inner .seg button{padding:6px 8px;font-size:11.5px;min-height:30px}
@@ -382,7 +395,7 @@
 
 <script>
 /* =========================================================
-   보컬 연습 아카이브 v3.0 — 멀티곡 PWA
+   보컬 연습 아카이브 v3.0.1 — 멀티곡 PWA
    · 곡 데이터: songs/*.js (VocalArchive.registerSong)
    · 표기: "한글MIDI" 또는 "한글MIDI>MIDI>..." (한 글자에서 음이 꺾이면 음을 이어 적음)
            | 짧은 호흡, || 긴 호흡
@@ -1095,6 +1108,16 @@ function rangeBadgeLabel(){
   return rng ? '🎤 내 음역 ' + rangeBadgeShort(rng) : '🎤 내 음역 등록';
 }
 
+function rangeBannerHTML(){
+  if (getSharedRange() || lsGet('va_range_banner_closed_v1', '') === '1') return '';
+  return '<section class="range-banner" id="rangeBanner" aria-label="내 음역 등록 안내">' +
+    '<span class="rb-ic" aria-hidden="true">🎤</span>' +
+    '<span class="rb-text"><b>내 음역을 한 번만 등록하면</b> 곡마다 맞는 키를 추천해 드려요.</span>' +
+    '<button type="button" class="btn primary" id="btnBannerRange">음역 등록</button>' +
+    '<button type="button" class="btn icon" id="btnBannerClose" aria-label="음역 등록 안내 닫기" title="닫기">✕</button>' +
+  '</section>';
+}
+
 function renderHome(){
   stopPlayer(true);
   currentSong = null;
@@ -1120,20 +1143,23 @@ function renderHome(){
     '</header>';
 
   toolbarInner.innerHTML =
-    '<div class="search-wrap"><input id="searchInput" type="search" placeholder="가수 · 곡명 · 별칭 · 가사 검색" aria-label="곡 검색" value="' + esc(state.q) + '" autocomplete="off" /></div>' +
-    '<select id="sortSel" class="sort-sel" aria-label="정렬">' +
-      '<option value="added">수록순</option>' +
-      '<option value="artist">가수 가나다순</option>' +
-      '<option value="title">곡명 가나다순</option>' +
-      '<option value="released">최근 발매순</option>' +
-      '<option value="high">최고음 높은 순</option>' +
-    '</select>' +
-    '<button type="button" class="btn" id="btnRange">' + esc(rangeBadgeLabel()) + '</button>' +
-    '<button type="button" class="btn" id="btnInstall">📲 앱 설치</button>' +
-    '<button type="button" class="btn" id="btnRequest">🎵 신청곡</button>' +
-    '<button type="button" class="btn" id="btnReport">🛠 오류 신고</button>' +
-    '<span class="grow"></span>' +
-    '<button type="button" class="btn icon" id="btnTheme" aria-label="다크/라이트 모드 전환" title="다크/라이트 전환">🌗</button>';
+    '<div class="tb-row tb-row-search">' +
+      '<div class="search-wrap"><input id="searchInput" type="search" placeholder="가수 · 곡명 · 별칭 · 가사 검색" aria-label="곡 검색" value="' + esc(state.q) + '" autocomplete="off" /></div>' +
+      '<select id="sortSel" class="sort-sel" aria-label="정렬">' +
+        '<option value="added">수록순</option>' +
+        '<option value="artist">가수 가나다순</option>' +
+        '<option value="title">곡명 가나다순</option>' +
+        '<option value="released">최근 발매순</option>' +
+        '<option value="high">최고음 높은 순</option>' +
+      '</select>' +
+      '<button type="button" class="btn icon" id="btnTheme" aria-label="다크/라이트 모드 전환" title="다크/라이트 전환">🌗</button>' +
+    '</div>' +
+    '<div class="tb-row tb-row-actions">' +
+      '<button type="button" class="btn" id="btnRange">' + esc(rangeBadgeLabel()) + '</button>' +
+      '<button type="button" class="btn" id="btnInstall">📲 앱 설치</button>' +
+      '<button type="button" class="btn" id="btnRequest">🎵 신청곡</button>' +
+      '<button type="button" class="btn" id="btnReport">🛠 오류 신고</button>' +
+    '</div>';
 
   var sortSel = document.getElementById('sortSel');
   sortSel.value = state.sort;
@@ -1146,7 +1172,11 @@ function renderHome(){
   bindToolbarCommon();
   applyTheme(state.theme || null);
 
-  app.innerHTML = '<div class="cards" id="cards"></div>';
+  app.innerHTML = rangeBannerHTML() + '<div class="cards" id="cards"></div>';
+  var bBannerRange = document.getElementById('btnBannerRange');
+  if (bBannerRange) bBannerRange.addEventListener('click', function(){ openRangeModal(); });
+  var bBannerClose = document.getElementById('btnBannerClose');
+  if (bBannerClose) bBannerClose.addEventListener('click', function(){ lsSet('va_range_banner_closed_v1', '1'); var bn = document.getElementById('rangeBanner'); if (bn) bn.remove(); });
   renderCards();
 
   viewFooter.innerHTML =
@@ -1156,7 +1186,7 @@ function renderHome(){
       '<li><b>🎤 내 음역</b>을 등록하면 곡마다 딱 맞는 키를 추천해 드려요(이 기기에만 저장).</li>' +
       '<li><b>🔥 고음만</b>, 한국식/영문 음계, 글자 크기, 다크 모드를 바꿀 수 있고 <b>📲 앱 설치</b>로 홈 화면에 앱처럼 설치합니다.</li>' +
     '</ul></section>' +
-    '<footer>보컬 연습 아카이브 v3.0 · 6곡 · 가사·음원 권리는 원저작권자에게 있습니다.</footer>';
+    '<footer>보컬 연습 아카이브 v3.0.1 · 6곡 · 가사·음원 권리는 원저작권자에게 있습니다.</footer>';
 }
 
 function renderCards(){
@@ -1290,13 +1320,13 @@ function renderSong(song){
   updatePlayerUI();
 
   var tip = '<section class="tips"><h2>읽는 법</h2><ul>' +
-    '<li><b>한 글자 = 한 음</b> — 글자 위 배지가 그 글자의 음정입니다. 한 글자에서 음이 꺾이면 <b>2옥도·레·미</b>처럼 이어 붙여 보여 줍니다.</li>' +
-    '<li><b>∨ 숨</b>은 들이쉬는 자리, <b>∨∨</b>는 길게 채우는 호흡 자리입니다.</li>' +
+    '<li><b>한 글자 = 한 음절</b> — 글자 위 배지가 그 글자의 음정입니다. 한 글자에서 음이 꺾이면 <b>2옥도·레·미</b>처럼 이어 붙여 보여 줍니다.</li>' +
+    '<li><b>∨ 숨</b> 표시는 들이쉬는 자리, <b>∨∨</b> 표시는 길게 채우는 호흡 자리입니다.</li>' +
     '<li>글자(음정 배지)를 누르면 피아노 소리가 울립니다. 소리 크기는 위 <b>🔊 슬라이더</b>로 조절해요.</li>' +
     '<li><b>▶ 전체 자동재생</b>은 곡의 BPM·박자에 맞춰 멜로디와 피아노 코드를 연주합니다. 속도(0.7×·0.85×·1.0×)와 재생 모드(멜로디+코드 / 멜로디만 / 코드만)를 고를 수 있어요.</li>' +
     '<li><b>🔥 고음만</b>을 누르면 2옥솔# 이상 고음만 진하게 보입니다.</li>' +
     '<li><b>장단 힌트</b> — 짧은 막대는 한 음(♪), 두 줄 막대는 한 글자에서 빠르게 꺾는 두 음(♬), <b>3</b> 표시 막대는 셋잇단 꺾기(³)예요. 글자 옆 세로 눈금은 박 경계, 굵은 눈금은 마디 시작입니다.</li>' +
-    '<li>줄 위 <b>코드 이름</b>은 피아노 반주 코드이고, 섹션 헤더의 <b>▶ 재생</b>·줄의 <b>▶</b>로 그곳부터 재생하거나 한 줄만 반복할 수 있어요.</li>' +
+    '<li>줄 위의 <b>코드 이름</b>은 피아노 반주 코드예요. 섹션 제목 옆 <b>▶ 재생</b> 버튼이나 줄 앞의 <b>▶</b> 버튼을 누르면 그곳부터 재생하거나 한 줄만 반복할 수 있어요.</li>' +
     '</ul></section>';
   viewFooter.innerHTML = tip +
     '<div class="foot-actions">' +
@@ -2603,11 +2633,7 @@ window.addEventListener('storage', function(e){
     window.addEventListener('hashchange', route);
     route();
     registerSW();
-    // 첫 이용: 음역을 아직 등록하지 않았으면 간편 등록 모달을 한 번 띄운다
-    if (!getSharedRange() && lsGet('va_range_prompted_v1', '') !== '1'){
-      lsSet('va_range_prompted_v1', '1');
-      if (!modalEl.classList.contains('on')) openRangeModal();
-    }
+    // 첫 이용 안내는 홈 상단 배너(rangeBannerHTML)로 보여 준다 — 곡 목록을 가리지 않는다
   });
 })();
 </script>

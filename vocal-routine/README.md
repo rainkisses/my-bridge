@@ -1,4 +1,4 @@
-# 보컬루틴 v1.0 (`vocal-routine/`)
+# 보컬루틴 v1.0.1 (`vocal-routine/`)
 
 가족·지인 테스트용 **보컬 트레이닝 루틴 PWA** 1차 기본 틀입니다. 배포 주소는 `https://rainkisses.github.io/my-bridge/vocal-routine/`이며, 저장소 `rainkisses/my-bridge`의 `vocal-routine/` 폴더가 그대로 배포됩니다. 같은 도메인의 연습 악보(`../vocal/`)와 `localStorage`로 내 음역을 공유합니다.
 
@@ -17,7 +17,7 @@
 | **가이드 사운드(Web Audio)** | 스케일 업다운 반음 상승(5음계·아르페지오·8음계~1.5옥타브, 내 음역이 있으면 그 아래쪽에서 시작해 편한 상한에서 상승 멈춤), 호흡 카운트 비프(4-6 / 4-8), 메트로놈(56/66/72 BPM), 사이렌 글라이드(상행/하행), 볼륨 슬라이더(0~100%, 저장) |
 | **내 음역** | ① 마이크 피치 측정(YIN, 실시간 음명·Hz·센트·안정도, 1.5초 안정 시 자동 캡처, 권한 거부/미지원 시 안전 폴백) ② 드롭다운 + 피아노 건반(C2~C6, 옥타브 이동, 소리 미리듣기) → `가까운 유형`(참고용) 계산 → 저장 |
 | **영상** | 추천 유튜브 검색 12종(워밍업·복식호흡·립트릴·텅트릴·허밍·빨대·5음계·아르페지오·고음·쿨다운·노래방 전·남자 키), 내 유튜브 즐겨찾기 추가/삭제(`youtu.be`·`watch`·`shorts`·`live`·ID 인식), 단계 화면의 `유튜브로 보기` 검색 링크 |
-| **PWA** | `manifest.webmanifest`(standalone·아이콘 192/512/maskable·share_target), `sw.js`(`vocal-routine-v1.0`, 앱 셸 프리캐시·오프라인 내비게이션 폴백·셸 자가 복구), `icons/` |
+| **PWA** | `manifest.webmanifest`(standalone·아이콘 192/512/maskable·share_target), `sw.js`(`vocal-routine-v1.0.1`, network-first·오프라인 폴백·셸 자가 복구), 앱 설치 버튼·iOS 홈 화면 추가 안내(standalone에서는 자동 숨김), `icons/` |
 
 ## 공용 `localStorage` 명세
 
@@ -38,7 +38,7 @@ vocal-routine/
   style.css             디자인 시스템(다크 기본 · OS 라이트 자동 · 384/390 모바일 최적화 · 가로 넘침 0)
   app.js                데이터(운동 18종·프리셋 5종)·렌더·Web Audio·YIN 피치·타이머·저장
   manifest.webmanifest  PWA 매니페스트(share_target 포함)
-  sw.js                 서비스 워커(CACHE vocal-routine-v1.0)
+  sw.js                 서비스 워커(CACHE vocal-routine-v1.0.1)
   icons/                icon-192.png · icon-512.png · icon-maskable-512.png · apple-touch-icon.png
   README.md             이 문서
 ```

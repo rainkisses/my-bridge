@@ -10,7 +10,7 @@ const BRAND_CONFIG = {
   appName: '보컬루틴',
   tagline: '매일의 목소리 연습',
   studio: 'Blue Forest Studio',
-  version: '1.0',
+  version: '1.0.1',
 };
 
 /* ===== localStorage 키 ===== */
@@ -171,31 +171,31 @@ ITEMS.forEach((it) => { ITEM_MAP[it.id] = it; });
 
 /* ===== 프리셋 5종 ===== */
 const PRESETS = [
-  { id: 'commute5', name: '출근 전 5분 목풀기', sub: '아침에 목을 가볍게 깨우는 짧은 루틴', level: '초급', emoji: '🌅', tint: 'mint',
+  { id: 'commute5', name: '출근 전 5분 목풀기', sub: '아침에 목을 가볍게 깨우는 짧은 루틴', flow: '호흡·허밍 중심 짧은 목풀기', level: '초급', emoji: '🌅', tint: 'mint',
     blocks: [
       { item: 'relax-breath', sec: 60 }, { item: 'hum-m', sec: 45 }, { item: 'hum-mn', sec: 45 },
       { item: 'lip-trill', sec: 60 }, { item: 'scale5-mum', sec: 60 }, { item: 'cooldown-hum', sec: 30 },
     ] },
-  { id: 'basic15', name: '기본기 15분', sub: '호흡부터 스케일·쿨다운까지 5단계 균형', level: '초급~중급', emoji: '🎯', tint: 'accent',
+  { id: 'basic15', name: '기본기 15분', sub: '호흡부터 스케일·쿨다운까지 5가지 구성을 고르게', flow: '5가지 구성 고르게', level: '초급~중급', emoji: '🎯', tint: 'accent',
     blocks: [
       { item: 'relax-breath', sec: 90 }, { item: 's-hold', sec: 60 }, { item: 'hum-m', sec: 60 }, { item: 'hum-mn', sec: 60 },
       { item: 'lip-trill', sec: 75 }, { item: 'tongue-trill', sec: 60 }, { item: 'scale5-mum', sec: 120 }, { item: 'scale5-mee', sec: 90 },
       { item: 'arp-nay', sec: 105 }, { item: 'cooldown-hum', sec: 60 }, { item: 'cooldown-glide', sec: 60 }, { item: 'cooldown-talk', sec: 60 },
     ] },
-  { id: 'karaoke10', name: '노래방 전 워밍업 10분', sub: '노래 부르기 직전, 몸 → 호흡 → 소리 순서로', level: '초급', emoji: '🎤', tint: 'amber',
+  { id: 'karaoke10', name: '노래방 전 워밍업 10분', sub: '노래 부르기 직전, 몸 → 호흡 → 소리 순서로', flow: '호흡·발성 → 스케일 워밍업', level: '초급', emoji: '🎤', tint: 'amber',
     blocks: [
       { item: 'relax-breath', sec: 60 }, { item: 'breath-4-8', sec: 60 }, { item: 'hum-m', sec: 60 }, { item: 'ng-siren', sec: 45 },
       { item: 'lip-trill', sec: 60 }, { item: 'straw', sec: 60 }, { item: 'scale5-mum', sec: 120 }, { item: 'arp-nay', sec: 90 },
       { item: 'cooldown-hum', sec: 45 },
     ] },
-  { id: 'high20', name: '고음 준비 20분', sub: 'SOVT·아르페지오로 편한 고음의 문턱을 넓혀요', level: '중급~고급', emoji: '🚀', tint: 'coral',
+  { id: 'high20', name: '고음 준비 20분', sub: '빨대·립트릴 같은 가벼운 발성(SOVT)과 아르페지오로 고음의 문턱을 넓혀요', flow: '트릴·스케일 중심 고음 준비', level: '중급~고급', emoji: '🚀', tint: 'coral',
     blocks: [
       { item: 'relax-breath', sec: 90 }, { item: 's-hold', sec: 60 }, { item: 'hum-m', sec: 60 }, { item: 'hum-mn', sec: 60 },
       { item: 'lip-trill', sec: 75 }, { item: 'straw', sec: 75 }, { item: 'ng-siren', sec: 75 }, { item: 'arp-nay8', sec: 150 },
       { item: 'scale5-mee', sec: 120 }, { item: 'scale5-mum', sec: 120 }, { item: 'scale-octave', sec: 135 },
       { item: 'cooldown-hum', sec: 60 }, { item: 'cooldown-glide', sec: 60 }, { item: 'cooldown-talk', sec: 60 },
     ] },
-  { id: 'cooldown5', name: '쿨다운 5분', sub: '노래·연습 후 목을 부드럽게 회복', level: '회복', emoji: '🌿', tint: 'sky',
+  { id: 'cooldown5', name: '쿨다운 5분', sub: '노래·연습 후 목을 부드럽게 마무리', flow: '쿨다운 → 복식호흡 마무리', level: '회복', emoji: '🌿', tint: 'sky',
     blocks: [
       { item: 'cooldown-massage', sec: 60 }, { item: 'cooldown-glide', sec: 75 }, { item: 'cooldown-hum', sec: 60 },
       { item: 'cooldown-talk', sec: 45 }, { item: 'relax-breath', sec: 60 },
@@ -660,6 +660,61 @@ function getFavRoutines() {
   return out;
 }
 
+/* ===== PWA 앱 설치 (이미 설치된 standalone 모드에서는 자동 숨김) ===== */
+const Install = {
+  deferred: null,
+  dismissed: false,
+  isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  },
+  isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  },
+  canPrompt() { return !!this.deferred; },
+  showBanner() { return !this.isStandalone() && !this.dismissed && (!!this.deferred || this.isIOS()); },
+  async prompt() {
+    if (this.isStandalone()) { toast('이미 앱으로 설치되어 실행 중이에요'); return; }
+    if (this.deferred) {
+      const ev = this.deferred; this.deferred = null;
+      try {
+        ev.prompt();
+        const choice = await ev.userChoice;
+        if (choice && choice.outcome === 'accepted') toast('앱을 설치했어요');
+      } catch (e) { /* noop */ }
+      if (state.tab === 'home') renderView();
+      return;
+    }
+    if (this.isIOS()) {
+      openSheet(
+        '<div class="sheet-grip"></div>' +
+        '<div class="sheet-head"><h3>홈 화면에 추가하기</h3><button class="icon-btn" type="button" data-act="sheet-close" aria-label="닫기">✕</button></div>' +
+        '<div class="sheet-body">' +
+          '<p class="small muted" style="line-height:1.6">아이폰·아이패드는 브라우저의 공유 버튼으로 홈 화면에 앱처럼 추가할 수 있어요.</p>' +
+          '<ol class="install-steps">' +
+            '<li>사파리 아래쪽 <b>공유 버튼</b>(⬆)을 누릅니다.</li>' +
+            '<li>목록을 내려 <b>홈 화면에 추가</b>를 고릅니다.</li>' +
+            '<li>오른쪽 위 <b>추가</b>를 누르면 홈 화면에 보컬루틴 아이콘이 생겨요.</li>' +
+          '</ol>' +
+        '</div>' +
+        '<div class="sheet-foot"><button class="btn primary block" type="button" data-act="sheet-close">알겠어요</button></div>'
+      );
+      return;
+    }
+    toast('브라우저 메뉴(⋮) → 앱 설치 / 홈 화면에 추가를 눌러 주세요');
+  },
+};
+function installBannerHTML() {
+  if (!Install.showBanner()) return '';
+  const viaPrompt = Install.canPrompt();
+  return '<section class="install-banner" aria-label="앱 설치 안내">' +
+    '<span class="ib-ic" aria-hidden="true">📲</span>' +
+    '<span class="ib-text"><b>' + (viaPrompt ? '앱으로 설치해 바로 열기' : '홈 화면에 추가해 앱처럼 쓰기') + '</b> ' +
+      (viaPrompt ? '홈 화면에 아이콘을 만들면 주소를 찾지 않고 한 번에 열려요.' : '사파리 공유(⬆) → 홈 화면에 추가를 누르면 돼요.') + '</span>' +
+    '<button class="btn sm primary" type="button" data-act="install-app">' + (viaPrompt ? '앱 설치' : '방법 보기') + '</button>' +
+    '<button class="btn sm ghost ib-close" type="button" data-act="install-dismiss" aria-label="설치 안내 닫기">✕</button>' +
+  '</section>';
+}
+
 function pageHome() {
   const now = new Date();
   const rec = PRESET_MAP[ROTATION[now.getDay()]] || PRESETS[1];
@@ -718,7 +773,7 @@ function pageHome() {
       '<div class="quick-stack">' +
         '<a class="quick-card" href="../vocal/">' +
           '<span class="quick-ic">🎼</span>' +
-          '<span class="quick-body"><strong>보컬 연습 악보 열기</strong><span>가사·음정·호흡 악보 · 내 음역이 자동으로 공유돼요</span></span>' +
+          '<span class="quick-body"><strong>보컬 연습 악보 열기</strong><span>가사·음정·호흡 악보 · 이 기기에서 같은 값으로 이어져요</span></span>' +
           '<span class="quick-arrow">→</span>' +
         '</a>' +
         '<button type="button" class="quick-card" data-tab="range">' +
@@ -731,6 +786,7 @@ function pageHome() {
     '</div>' +
 
     favHTML +
+    installBannerHTML() +
     '<div class="section-head"><h3>루틴 프리셋 5종</h3><button class="more" data-tab="routines">모두 보기 →</button></div>' +
     '<div class="preset-list">' + PRESETS.map(presetCardHTML).join('') + '</div>' +
     '<footer class="foot">' + esc(BRAND_CONFIG.appName) + ' v' + esc(BRAND_CONFIG.version) + ' · ' + esc(BRAND_CONFIG.studio) + '<br>연습 도구예요. 통증이나 쉰 목소리가 2주 이상 이어지면 진료를 받으세요.</footer>' +
@@ -748,12 +804,12 @@ function presetCardHTML(p) {
     '<div class="preset-head">' +
       '<div class="preset-ic ' + p.tint + '">' + p.emoji + '</div>' +
       '<div style="min-width:0;flex:1"><div class="preset-name">' + esc(p.name) + '</div><div class="preset-sub">' + esc(p.sub) + '</div></div>' +
-      '<button type="button" class="preset-star' + (fav ? ' on' : '') + '" data-act="toggle-fav" data-key="' + key + '" aria-label="즐겨찾기" aria-pressed="' + fav + '">' + (fav ? '★' : '☆') + '</button>' +
+      '<button type="button" class="preset-star' + (fav ? ' on' : '') + '" data-act="toggle-fav" data-key="' + key + '" aria-label="' + esc(p.name) + ' 즐겨찾기" aria-pressed="' + fav + '">' + (fav ? '★' : '☆') + '</button>' +
     '</div>' +
     '<div class="preset-meta"><span class="chip">⏱ ' + durText(total) + '</span><span class="chip">' + p.blocks.length + '단계</span><span class="chip">' + esc(p.level) + '</span></div>' +
     '<div class="preset-stages" title="단계 구성">' + p.blocks.map((b) => '<i style="background:' + blockAccent(ITEM_MAP[b.item].stage) + '"></i>').join('') + '</div>' +
     '<div class="preset-foot">' +
-      '<span class="preset-steps">' + stageSummary(p.blocks) + '</span>' +
+      '<span class="preset-steps">' + stageSummary(p) + '</span>' +
       '<div style="display:flex;gap:6px">' +
         '<button class="btn sm ghost" type="button" data-act="open-preset" data-id="' + p.id + '">보기</button>' +
         '<button class="preset-play" type="button" data-act="start-preset" data-id="' + p.id + '">▶ 시작</button>' +
@@ -761,7 +817,9 @@ function presetCardHTML(p) {
     '</div>' +
   '</article>';
 }
-function stageSummary(blocks) {
+function stageSummary(p) {
+  if (p && p.flow) return p.flow;
+  const blocks = (p && p.blocks) || [];
   const first = blocks.length && ITEM_MAP[blocks[0].item] ? ITEM_MAP[blocks[0].item].stage : null;
   const last = blocks.length && ITEM_MAP[blocks[blocks.length - 1].item] ? ITEM_MAP[blocks[blocks.length - 1].item].stage : null;
   if (!first || !last) return '';
@@ -793,7 +851,7 @@ function customCardHTML(c) {
 function pageRoutines() {
   const seg = state.routineSeg;
   const presets = '<div class="preset-list">' + PRESETS.map(presetCardHTML).join('') + '</div>' +
-    '<p class="tiny" style="margin-top:12px;line-height:1.55">프리셋은 5단계(복식호흡 → 허밍 → 립·텅트릴 → 스케일 → 쿨다운) 순서로 짜여 있어요. 카드를 누르면 단계별 안내를 미리 볼 수 있어요.</p>';
+    '<p class="tiny" style="margin-top:12px;line-height:1.55">대부분 프리셋은 복식호흡 → 허밍 → 립·텅트릴 → 스케일 → 쿨다운 5가지 구성 순서로 짜여 있어요. 쿨다운 프리셋은 쿨다운 항목으로 시작해 복식호흡으로 마무리해요. 카드를 누르면 단계별 안내를 미리 볼 수 있어요.</p>';
   const customs = '<div class="custom-toolbar">' +
       '<span class="small muted">마이크 안내를 원하는 항목만 골라 내 루틴을 만들어 보세요.</span>' +
       '<button class="btn primary sm" type="button" data-act="new-custom">＋ 새 루틴</button>' +
@@ -1496,6 +1554,8 @@ function flashKey(el) {
 function handleAction(act, el) {
   switch (act) {
     case 'routine-seg': state.routineSeg = el.dataset.seg; renderView(); break;
+    case 'install-app': Install.prompt(); break;
+    case 'install-dismiss': Install.dismissed = true; renderView(); break;
     case 'open-preset': openPresetSheet(el.dataset.id); break;
     case 'start-preset': { const p = PRESET_MAP[el.dataset.id]; if (p) startRoutine(p.name, p.blocks, 'preset:' + p.id); break; }
     case 'start-fav': {
@@ -1671,6 +1731,16 @@ function handleShareParams() {
 }
 
 function init() {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    Install.deferred = e;
+    if (state.tab === 'home') renderView();
+  });
+  window.addEventListener('appinstalled', () => {
+    Install.deferred = null;
+    toast('앱을 설치했어요');
+    if (state.tab === 'home') renderView();
+  });
   renderAppbar();
   handleShareParams();
   renderView();
@@ -1689,7 +1759,7 @@ window.VocalRoutine = {
   brand: BRAND_CONFIG,
   state: state,
   PRESETS: PRESETS, ITEMS: ITEMS, STAGES: STAGES, AUDIO_CFG: AUDIO_CFG,
-  Sess: Sess, Sound: Sound, Meas: Meas,
+  Sess: Sess, Sound: Sound, Meas: Meas, Install: Install,
   classifyVoice: classifyVoice, midiToName: midiToName, nameToMidi: nameToMidi,
   weekStats: weekStats, presetSec: presetSec,
   saveRange: saveRange, startRoutine: startRoutine,

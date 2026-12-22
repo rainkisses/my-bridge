@@ -45,6 +45,7 @@ body{
   min-height:100dvh;
   overflow-x:hidden;
   word-break:keep-all;
+  overflow-wrap:break-word;
   -webkit-font-smoothing:antialiased;
   padding-bottom:calc(var(--tabbar-h) + 38px + env(safe-area-inset-bottom));
 }
@@ -233,6 +234,20 @@ h1,h2,h3,h4,p{margin:0}
 .quick-body span{display:block;font-size:12.5px;color:var(--ink-dim);font-weight:600;margin-top:2px}
 .quick-arrow{color:var(--ink-faint);flex:0 0 auto}
 .quick-stack{display:flex;flex-direction:column;gap:10px}
+
+/* 앱 설치 안내 */
+.install-banner{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0;padding:11px 13px;border-radius:16px;
+  background:linear-gradient(135deg, rgba(124,140,255,.14), rgba(52,211,153,.10));
+  border:1px solid rgba(124,140,255,.32);
+}
+.install-banner .ib-ic{font-size:18px;line-height:1;flex:0 0 auto}
+.install-banner .ib-text{flex:1 1 160px;min-width:0;font-size:12.5px;color:var(--ink-dim);font-weight:600;line-height:1.5}
+.install-banner .ib-text b{color:var(--ink);font-weight:800}
+.install-banner .btn{flex:0 0 auto}
+.install-steps{margin:12px 0 0;padding-left:20px;font-size:13px;color:var(--ink-dim);line-height:1.7}
+.install-steps li{margin:4px 0}
+.install-steps b{color:var(--ink)}
 
 /* ---------- 루틴 탭 ---------- */
 .seg{

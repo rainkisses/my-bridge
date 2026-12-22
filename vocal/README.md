@@ -1,4 +1,4 @@
-# 보컬 연습 아카이브 v3.0 (`vocal/`)
+# 보컬 연습 아카이브 v3.0.1 (`vocal/`)
 
 개인용 가사·음정·호흡 연습 악보 PWA입니다. 배포 주소는 `https://rainkisses.github.io/my-bridge/vocal/`이며, 저장소 `rainkisses/my-bridge`의 `vocal/` 폴더가 그대로 배포됩니다.
 
@@ -32,14 +32,14 @@
 - **자동재생**: 곡별 BPM·박자에 맞춘 멜로디+피아노 코드 반주, 2박 카운트인, 속도(0.7×·0.85×·1.0×), 재생 모드(멜로디+코드 / 멜로디만 / 코드만), 섹션·줄 반복, 진행 바.
 - **읽기 편의**: 한국식 2옥도 ↔ 영문 C4, 🔥 고음만(2옥솔# 이상), 글자 크기, 🔊 볼륨(0~100%, 컴프레서·리미터), 다크/라이트, 가수·곡명·별칭·가사 검색·정렬.
 - **오류·개선 신고 · 신청곡**: web3forms + mailto/복사 폴백.
-- **PWA**: `manifest.webmanifest`, `sw.js`(CACHE `vocal-archive-v3.0`), 192/512 아이콘(+maskable, apple-touch), 오프라인 캐시.
+- **PWA**: `manifest.webmanifest`, `sw.js`(CACHE `vocal-archive-v3.0.1`), 192/512 아이콘(+maskable, apple-touch), 오프라인 캐시(network-first).
 
 ## 폴더 구조 (`vocal/`)
 ```
 vocal/
   index.html            앱 본체(SPA 한 파일)
   manifest.webmanifest  PWA 매니페스트
-  sw.js                 서비스워커(오프라인 캐시, CACHE vocal-archive-v3.0)
+  sw.js                 서비스워커(오프라인 캐시, CACHE vocal-archive-v3.0.1)
   icons/                icon-192.png · icon-512.png · icon-maskable-512.png · apple-touch-icon.png
   songs/                wildflower.js · firstsnow.js · byeol.js · saenggak.js · lovewinsall.js · oetori.js
   README.md             이 문서
