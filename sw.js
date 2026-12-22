@@ -2,7 +2,7 @@
  * 목적: 안드로이드 Chrome / 삼성 인터넷에서 '앱 설치'(독립 창 실행)가 가능하도록 등록.
  * 원칙: 캐시로 인한 구버전 고착을 만들지 않는다 → 네트워크 우선, 오프라인일 때만 최소 껍데기 사용.
  */
-const VERSION = 'bridge-v1';
+const VERSION = 'bridge-v2';
 const SHELL = new URL('./index.html', self.location.href).href;
 
 self.addEventListener('install', (event) => {
@@ -20,7 +20,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter((n) => n !== VERSION).map((n) => caches.delete(n)));
+    await Promise.all(names.filter((n) => n.startsWith('bridge-') && n !== VERSION).map((n) => caches.delete(n)));
     await self.clients.claim();
   })());
 });
