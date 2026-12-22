@@ -1,4 +1,4 @@
-/* 카드 실적 체크 v1.1 — 이번 달 카드 실적을 기록하고 이미지·텍스트로 공유 · 전달 실적→다음 달 구독료 할인 자동 연동 */
+/* 카드 실적 체크 v1.2 — 이번 달 카드 실적을 기록하고 이미지·텍스트로 공유 · 구간 칩 원탭 목표 전환 · 현대카드 기본 목표 100만 원 */
 (function () {
   'use strict';
 
@@ -66,7 +66,7 @@
     },
     {
       id: 'hyundai', name: '현대카드', sub: 'coway-M Edition3', last4: '012*', accent: '#2563eb',
-      amount: 681803, inputMode: 'recognized', excludeItems: [], expected: false, goalIndex: 0,
+      amount: 681803, inputMode: 'recognized', excludeItems: [], expected: false, goalIndex: 1,
       tiers: [
         { target: 500000, benefit: 15000, note: '' },
         { target: 1000000, benefit: 20000, note: '추가 혜택 +5,000원뿐 → 스톱 추천' }
@@ -113,6 +113,7 @@
   function timeOf(iso) { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
   function stampOf(iso) { const d = new Date(iso); return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
   function shortWon(n) { return n % 10000 === 0 ? (n / 10000) + '만' : fmt(n); }
+  function tierWonText(n) { const s = shortWon(n); return /만$/.test(s) ? s + ' 원' : s + '원'; }
   function cardLabel(c) { return c.last4 ? `${c.name}(${c.last4})` : c.name; }
 
   /* ───────── state ───────── */
@@ -163,6 +164,15 @@
       });
       s.schemaVersion = 2;
     }
+    if (!(s.schemaVersion >= 3)) {
+      /* v1.2: 현대카드 초기 기본 목표를 2구간 100만 원으로 한 번 올림 — 그 뒤 사용자가 1구간으로 바꾼 선택은 유지 */
+      s.cards.forEach((c) => {
+        if ((c.id === 'hyundai' || /coway/i.test(c.sub || '')) && Array.isArray(c.tiers) && c.tiers.length > 1 && (Number(c.goalIndex) || 0) === 0) {
+          c.goalIndex = 1;
+        }
+      });
+      s.schemaVersion = 3;
+    }
     return s;
   }
 
@@ -171,7 +181,7 @@
     return {
       date: today, datePinned: false,
       cards: deepCopy(INITIAL_CARDS),
-      snapshots: [], archives: [], schemaVersion: 2,
+      snapshots: [], archives: [], schemaVersion: 3,
       updatedAt: new Date().toISOString()
     };
   }
@@ -281,7 +291,16 @@
     const achieved = target > 0 && amount >= target;
     const status = achieved ? 'done' : (card.expected ? 'expected' : 'short');
     const benefit = goal.benefit != null ? goal.benefit : null;
-    const roi = (!achieved && short > 0 && benefit) ? (benefit / short * 100) : null;
+    /* 이미 달성한 아래 구간이 있으면 그 혜택은 확보된 것으로 보고, 목표 구간의 '추가 혜택'으로 수익률 계산 */
+    let lowerIdx = -1;
+    for (let i = 0; i < gi; i++) {
+      const t = tiers[i];
+      if (t && t.target > 0 && amount >= t.target) lowerIdx = i;
+    }
+    const lowerTier = lowerIdx >= 0 ? tiers[lowerIdx] : null;
+    const lowerBenefit = (lowerTier && lowerTier.benefit != null) ? Math.max(0, Number(lowerTier.benefit) || 0) : 0;
+    const addBenefit = benefit != null ? Math.max(0, benefit - lowerBenefit) : null;
+    const roi = (!achieved && short > 0 && addBenefit) ? (addBenefit / short * 100) : null;
     let next = null;
     for (let i = gi + 1; i < tiers.length; i++) {
       if (tiers[i].target > target) { next = { index: i, target: tiers[i].target, benefit: tiers[i].benefit, note: tiers[i].note || '' }; break; }
@@ -295,7 +314,7 @@
       nextInfo = { index: next.index, target: next.target, benefit: next.benefit, note: next.note, addShort, addBenefit, addRoi, stop };
     }
     return {
-      card, gi, goal, target, short, achieved, status, benefit, roi, nextInfo, resolved,
+      card, gi, goal, target, short, achieved, status, benefit, addBenefit, roi, lowerIdx, lowerTier, lowerBenefit, nextInfo, resolved,
       amount, inputAmount: card.amount,
       pct: target > 0 ? Math.max(0, Math.min(100, amount / target * 100)) : 0
     };
@@ -350,6 +369,30 @@
     $('#sumDiscount').textContent = won(a.expectedDiscount);
     const benParts = a.items.filter((i) => i.status !== 'done' && i.benefit).map((i) => `${i.card.name} ${fmt(i.benefit)}`);
     $('#sumDiscountSub').textContent = benParts.length ? benParts.join(' + ') : '달성 시 받는 혜택';
+
+    // 부족액 구성 한 줄 — 필수 목표와 선택 구간(이미 아래 구간을 달성한 목표)을 갈라서 표시
+    const breakEl = $('#heroBreak');
+    if (breakEl) {
+      const base = [], extra = [];
+      a.shorts.forEach((it) => {
+        const shortName = it.card.name.replace(/카드$/, '');
+        if (it.gi > 0 && it.lowerTier) extra.push({ text: `${shortName} ${shortWon(it.target)} 선택 시 +${fmt(it.short)}원`, opt: true });
+        else base.push(it);
+      });
+      const parts = [];
+      if (base.length) {
+        const baseSum = base.reduce((s, it) => s + it.short, 0);
+        parts.push({ text: `${base.map((it) => it.card.name.replace(/카드$/, '')).join('·')} 필수 ${fmt(baseSum)}원`, opt: false });
+      }
+      extra.forEach((p) => parts.push(p));
+      if (parts.length) {
+        breakEl.innerHTML = parts.map((p) => `<span class="hb-item${p.opt ? ' opt' : ''}">${esc(p.text)}</span>`).join('<span class="hb-sep" aria-hidden="true">·</span>');
+        breakEl.hidden = false;
+      } else {
+        breakEl.hidden = true;
+        breakEl.innerHTML = '';
+      }
+    }
 
     const tip = $('#heroTip');
     let tipTxt;
@@ -414,8 +457,10 @@
 
     let badge = '';
     if (it.status === 'short' && it.rank) {
+      const roiUnit = (it.gi > 0 && it.lowerTier) ? '추가 혜택' : '혜택';
+      const roiBase = it.addBenefit != null ? it.addBenefit : it.benefit;
       badge = `<span class="rank-pill ${it.rank === 1 ? 'top' : ''}">${it.rank === 1 ? '다음 결제 추천 · ' : ''}최우선 ${it.rank}순위</span>
-        <span class="roi" title="추가 혜택 ${fmt(it.benefit)}원 ÷ 부족액 ${fmt(it.short)}원 = ${it.roi.toFixed(1)}%">수익률 <b>${it.roi.toFixed(1)}%</b></span>`;
+        <span class="roi" title="부족액 대비 혜택 — ${roiUnit} ${fmt(roiBase)}원 ÷ 부족액 ${fmt(it.short)}원 = ${it.roi.toFixed(1)}%"><span class="roi-k">수익률</span> <b>${it.roi.toFixed(1)}%</b></span>`;
     } else if (it.status === 'short') {
       badge = `<span class="rank-pill req">필수 목표</span><span class="roi muted">${esc(it.goal.note || '감면금리 조건')}</span>`;
     } else if (it.status === 'expected') {
@@ -435,13 +480,24 @@
     }
 
     const tiers = c.tiers.map((t, i) => {
-      const reached = c.amount >= t.target;
+      const reached = it.amount >= t.target;
+      const isGoal = i === it.gi;
       const cls = ['tier'];
-      if (i === it.gi) cls.push('goal');
+      if (isGoal) cls.push('goal');
       else if (reached) cls.push('reached');
-      const title = `${fmt(t.target)}원${t.benefit != null ? ` · 혜택 ${fmt(t.benefit)}원` : ''}${t.note ? ` · ${t.note}` : ''}`;
-      return `<span class="${cls.join(' ')}" title="${escAttr(title)}">${reached ? '✓ ' : ''}${i + 1}구간 ${shortWon(t.target)}${i === it.gi ? '·목표' : ''}</span>`;
+      const title = `${fmt(t.target)}원${t.benefit != null ? ` · 혜택 ${fmt(t.benefit)}원` : ''}${t.note ? ` · ${t.note}` : ''} · ${isGoal ? '현재 목표' : '탭해서 목표로 전환'}`;
+      return `<button type="button" class="${cls.join(' ')}" data-act="goal" data-goal="${i}" aria-pressed="${isGoal}" title="${escAttr(title)}">${reached ? '✓ ' : ''}${i + 1}구간 ${shortWon(t.target)}${isGoal ? '·목표' : ''}</button>`;
     }).join('');
+
+    // 이미 달성한 아래 구간이 목표를 받쳐 주는 카드(예: 현대 100만)는 상태에 함께 표시하고 안내 한 줄을 붙임
+    const lowerDone = (it.gi > 0 && it.lowerTier && it.status !== 'done') ? it.lowerTier : null;
+    const lowerBadge = lowerDone ? `<span class="lower-badge">✓ ${it.lowerIdx + 1}구간 달성</span>` : '';
+    let guideHTML = '';
+    if (lowerDone && it.goal.benefit != null && it.addBenefit != null) {
+      const lowBen = lowerDone.benefit != null ? ` · ${fmt(lowerDone.benefit)}원` : '';
+      const backHint = (it.status === 'short' && it.short > 0) ? ` (월말 포기 시 ${it.lowerIdx + 1}구간 칩 탭)` : '';
+      guideHTML = `<div class="goal-guide">${it.lowerIdx + 1}구간(${shortWon(lowerDone.target)}${lowBen}) 달성 완료 · ${shortWon(it.goal.target)} 추가 혜택 +${fmt(it.addBenefit)}원${backHint}</div>`;
+    }
 
     const remainHTML = it.status === 'done'
       ? '<span class="remain done">✓ 목표 달성</span>'
@@ -466,7 +522,10 @@
             ${c.sub ? `<div class="card-sub">${esc(c.sub)}</div>` : ''}
           </div>
         </div>
-        <span class="status">${statusText}</span>
+        <div class="status-wrap">
+          ${lowerBadge}
+          <span class="status">${statusText}</span>
+        </div>
       </div>
       <div class="badge-line">${badge}</div>
       <div class="mode-row">
@@ -487,7 +546,8 @@
         <span class="pct">${Math.round(it.pct)}%</span>
         ${remainHTML}
       </div>
-      <div class="tiers">${tiers}</div>
+      <div class="tiers" role="group" aria-label="${escAttr(c.name)} 목표 구간 — 칩을 탭하면 목표 전환">${tiers}</div>
+      ${guideHTML}
       <div class="quick" role="group" aria-label="${escAttr(c.name)} 금액 빠른 조정">
         <button type="button" data-delta="-10000">−1만</button>
         <button type="button" data-delta="10000">+1만</button>
@@ -1519,6 +1579,20 @@
     if (!card) return;
     if (btn.dataset.delta) { adjustAmount(card, Number(btn.dataset.delta)); return; }
     const act = btn.dataset.act;
+    if (act === 'goal') {
+      const gi = Number(btn.dataset.goal);
+      if (Number.isInteger(gi) && gi >= 0 && gi < card.tiers.length) {
+        const pick = card.tiers[gi];
+        if (gi === card.goalIndex) {
+          toast(`${card.name} 목표는 이미 ${gi + 1}구간 ${tierWonText(pick.target)}이에요`);
+        } else {
+          card.goalIndex = gi;
+          touch(); render();
+          toast(`${card.name} 목표를 ${gi + 1}구간 ${tierWonText(pick.target)}으로 바꿨어요`);
+        }
+      }
+      return;
+    }
     if (act === 'amount') openAmountModal(card);
     else if (act === 'mode') {
       const mode = btn.dataset.mode === 'total' ? 'total' : 'recognized';
