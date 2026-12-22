@@ -370,28 +370,31 @@ var reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',f
 })();
 </script>
 
-<button id="reportBtn" type="button" style="position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;background:#fff;color:#231a00;border:2px solid #ffd23f;border-radius:999px;padding:12px 18px;font-weight:800;box-shadow:0 6px 24px rgba(0,0,0,.45);word-break:keep-all">오류·개선 신고</button>
+<button id="reportBtn" type="button" style="position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;background:#fff;color:#231a00;border:2px solid #ffd23f;border-radius:999px;padding:12px 18px;font-weight:800;box-shadow:0 6px 24px rgba(0,0,0,.45);word-break:keep-all" data-ko="오류·개선 신고" data-en="Report an issue">오류·개선 신고</button>
 <dialog id="reportDialog" style="border:0;border-radius:18px;padding:0;max-width:min(92vw,440px);width:92vw;word-break:keep-all">
 <form id="reportForm" method="dialog" style="padding:22px;display:grid;gap:12px;font-family:inherit">
-<h2 style="margin:0;font-size:20px">오류·개선 신고</h2>
-<p style="margin:0;line-height:1.5">잘못된 정보나 불편한 점을 알려 주세요. 바로 접수됩니다.<br><span style="color:#555">Tell us about wrong info or anything inconvenient. It is sent right away.</span></p>
-<label style="display:grid;gap:6px;font-weight:700">유형 · Type
+<h2 style="margin:0;font-size:20px" data-ko="오류·개선 신고" data-en="Report an issue">오류·개선 신고</h2>
+<p style="margin:0;line-height:1.5" data-ko="잘못된 정보나 불편한 점을 알려 주세요. 바로 접수됩니다." data-en="Tell us about wrong info or anything inconvenient. It is sent right away.">잘못된 정보나 불편한 점을 알려 주세요. 바로 접수됩니다.</p>
+<label style="display:grid;gap:6px;font-weight:700"><span data-ko="유형" data-en="Type">유형</span>
 <select id="reportType" style="padding:10px;border:1px solid #ccc;border-radius:10px;font:inherit">
-<option>정보 오류 · Wrong information</option>
-<option>개선 제안 · Suggestion</option>
-<option>기타 · Other</option>
+<option data-ko="정보 오류" data-en="Wrong information">정보 오류</option>
+<option data-ko="개선 제안" data-en="Suggestion">개선 제안</option>
+<option data-ko="기타" data-en="Other">기타</option>
 </select></label>
-<label style="display:grid;gap:6px;font-weight:700">내용 · Details
-<textarea id="reportDetail" rows="5" required placeholder="어디가 어떻게 잘못됐는지 적어 주세요." style="padding:10px;border:1px solid #ccc;border-radius:10px;font:inherit;resize:vertical"></textarea></label>
+<label style="display:grid;gap:6px;font-weight:700"><span data-ko="내용" data-en="Details">내용</span>
+<textarea id="reportDetail" rows="5" required placeholder="어디가 어떻게 잘못됐는지 적어 주세요." data-ph-ko="어디가 어떻게 잘못됐는지 적어 주세요." data-ph-en="Tell us what is wrong and where." style="padding:10px;border:1px solid #ccc;border-radius:10px;font:inherit;resize:vertical"></textarea></label>
 <p id="reportStatus" role="status" style="margin:0;min-height:1.4em;line-height:1.4"></p>
 <div style="display:flex;gap:10px;justify-content:flex-end">
-<button id="reportCancel" type="button" style="padding:11px 18px;border:1px solid #ccc;background:#fff;border-radius:999px;font-weight:700;word-break:keep-all">취소</button>
-<button id="reportSubmit" type="submit" style="padding:11px 18px;border:0;background:#ffd23f;color:#231a00;border-radius:999px;font-weight:800;word-break:keep-all">신고 보내기</button>
+<button id="reportCancel" type="button" style="padding:11px 18px;border:1px solid #ccc;background:#fff;border-radius:999px;font-weight:700;word-break:keep-all" data-ko="취소" data-en="Cancel">취소</button>
+<button id="reportSubmit" type="submit" style="padding:11px 18px;border:0;background:#ffd23f;color:#231a00;border-radius:999px;font-weight:800;word-break:keep-all" data-ko="신고 보내기" data-en="Send report">신고 보내기</button>
 </div>
 </form>
 </dialog>
 <script>
 (function(){
+function reportLang(l){var t=document.getElementById('reportDetail');if(t)t.placeholder=t.getAttribute('data-ph-'+l)||t.placeholder;}
+if(typeof setLang==='function'){var _origSetLang=setLang;setLang=function(l){_origSetLang(l);reportLang(l);};}
+reportLang(typeof LANG!=='undefined'?LANG:'ko');
 var btn=document.getElementById('reportBtn'),dlg=document.getElementById('reportDialog'),
 form=document.getElementById('reportForm'),status=document.getElementById('reportStatus'),
 submit=document.getElementById('reportSubmit'),sending=false;
@@ -400,7 +403,7 @@ document.getElementById('reportCancel').addEventListener('click',function(){if(!
 dlg.addEventListener('click',function(e){if(e.target===dlg&&!sending)dlg.close();});
 form.addEventListener('submit',function(e){
 e.preventDefault();if(sending)return;sending=true;submit.disabled=true;
-status.textContent='보내는 중… · Sending…';
+status.textContent=(typeof LANG!=='undefined'&&LANG==='en')?'Sending…':'보내는 중…';
 var detail=document.getElementById('reportDetail').value.trim();
 fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
 body:JSON.stringify({
@@ -414,11 +417,11 @@ from_name:'포켓몬 트리 빌리지 일정',
 '언어':(typeof LANG!=='undefined'?LANG:'ko'),
 '신고 일시':new Date().toLocaleString('ko-KR')
 })}).then(function(r){return r.json();}).then(function(j){
-if(j&&j.success){status.textContent='접수됐어요. 고맙습니다! · Received. Thank you!';
+if(j&&j.success){status.textContent=(typeof LANG!=='undefined'&&LANG==='en')?'Received. Thank you!':'접수됐어요. 고맙습니다!';
 document.getElementById('reportDetail').value='';
 setTimeout(function(){dlg.close();},1200);}
-else{status.textContent='전송에 실패했어요. 잠시 후 다시 눌러 주세요. · Sending failed, please retry.';}
-}).catch(function(){status.textContent='전송에 실패했어요. 잠시 후 다시 눌러 주세요. · Sending failed, please retry.';})
+else{status.textContent=(typeof LANG!=='undefined'&&LANG==='en')?'Sending failed, please retry.':'전송에 실패했어요. 잠시 후 다시 눌러 주세요.';}
+}).catch(function(){status.textContent=(typeof LANG!=='undefined'&&LANG==='en')?'Sending failed, please retry.':'전송에 실패했어요. 잠시 후 다시 눌러 주세요.';})
 .then(function(){sending=false;submit.disabled=false;});
 });
 })();
