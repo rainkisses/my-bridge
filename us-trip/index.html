@@ -110,7 +110,7 @@ h2{font-size:1.38rem;font-weight:900;margin:0 0 4px}
 .day ul{margin:0;padding-left:1.15em}.day li{margin:6px 0}
 .day .note{margin:12px 0 0;background:var(--goldbg);border-radius:12px;padding:10px 14px;font-size:.95rem}
 .day .note b{color:var(--gold)}
-.day .duo{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:3px}
+.day .duo{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:3px}
 .day .duo img{position:static;width:100%;height:100%;min-height:0;object-fit:cover}
 @media(max-width:760px){.day{grid-template-columns:1fr}.day .pic{min-height:0;height:200px}}
 details.detail{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
@@ -124,7 +124,23 @@ details.detail[open] summary::after{content:"접기 ▴"}
 @media(max-width:820px){.opts{grid-template-columns:1fr}}
 .opt h3{margin:0 0 6px}.opt p{margin:6px 0;color:var(--sub);font-size:.95rem}
 .opt .pick{margin-top:10px;background:var(--greenbg);color:var(--green);font-weight:800;border-radius:10px;padding:8px 12px;font-size:.92rem}
-.checkgroup{margin-bottom:18px}.checkgroup h3{margin:0 0 8px}
+.checkgroup{margin:26px 0 18px}.checkgroup h3{margin:0 0 4px;font-size:1.12rem}
+.checkgroup .gsub{color:var(--sub);font-size:.92rem;margin:0 0 10px}
+.prio{flex:0 0 auto;background:var(--redbg);color:var(--red);font-weight:900;font-size:.78rem;border-radius:999px;padding:2px 9px;white-space:nowrap;margin-top:3px}
+.prio.mid{background:var(--goldbg);color:var(--gold)}
+.prio.low{background:var(--sky);color:var(--blue)}
+.checkitem .txt{flex:1;min-width:0}
+.checklinks{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.checklinks a{background:var(--sky);color:var(--blue);font-weight:900;text-decoration:none;border-radius:999px;padding:7px 13px;font-size:.88rem}
+.checkitem.done .checklinks a{opacity:.55}
+.checktools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.checktools button{font:inherit;font-weight:800;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:8px 15px;cursor:pointer;min-height:44px;word-break:keep-all}
+.checktools button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.hide-done .checkitem.done{display:none}
+.valetbox{background:var(--greenbg);border-radius:18px;padding:18px;margin-bottom:16px}
+.valetbox h3{margin:0 0 8px}
+.valetbox p{margin:7px 0}
+.valetbox .chips{margin-top:12px}
 .checkitem{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:8px;cursor:pointer;word-break:keep-all}
 .checkitem .box{flex:0 0 26px;width:26px;height:26px;border-radius:8px;border:2px solid var(--blue);display:grid;place-items:center;font-weight:900;color:#fff;margin-top:1px}
 .checkitem.done .box{background:var(--green);border-color:var(--green)}
@@ -244,7 +260,7 @@ details.detail[open] summary::after{content:"접기 ▴"}
     <button type="button" class="tabbtn" role="tab" id="tab-schedule" aria-controls="panel-schedule" aria-selected="true" data-tab="schedule">일정</button>
     <button type="button" class="tabbtn" role="tab" id="tab-move" aria-controls="panel-move" aria-selected="false" data-tab="move">이동 · 지도</button>
     <button type="button" class="tabbtn" role="tab" id="tab-airport" aria-controls="panel-airport" aria-selected="false" data-tab="airport">공항 안내</button>
-    <button type="button" class="tabbtn" role="tab" id="tab-prep" aria-controls="panel-prep" aria-selected="false" data-tab="prep">준비물</button>
+    <button type="button" class="tabbtn" role="tab" id="tab-prep" aria-controls="panel-prep" aria-selected="false" data-tab="prep">체크리스트</button>
     <button type="button" class="tabbtn" role="tab" id="tab-food" aria-controls="panel-food" aria-selected="false" data-tab="food">먹거리 · 쇼핑</button>
     <button type="button" class="tabbtn" role="tab" id="tab-vote" aria-controls="panel-vote" aria-selected="false" data-tab="vote">가고싶어요 투표</button>
   </div>
@@ -321,7 +337,7 @@ details.detail[open] summary::after{content:"접기 ▴"}
         </ol>
       </div>
     </div>
-  <div class="corechips"><span><b>확정</b> KE017·KE018 항공</span><span><b>확정</b> 디즈니 2일 · 그랜드캐년 투어</span><span><b>확정</b> 숙소 애너하임 3박 · 라스베이거스 2박 · 할리우드 3박</span><span><b>추천</b> 공항은 자차 · 다자녀 주차 반값</span><span><b>남은 결정</b> 주차 예약 · 렌터카 · 유니버설 티켓</span></div>
+  <div class="corechips"><span><b>확정</b> KE017·KE018 항공</span><span><b>확정</b> 디즈니 2일 · 그랜드캐년 투어</span><span><b>확정</b> 숙소 애너하임 3박 · 라스베이거스 2박 · 할리우드 3박</span><span><b>추천</b> 공항은 자차 · 다자녀 주차 반값</span><span><b>지금 예약 가능</b> 발렛·예약주차 · 렌터카 · 유니버설 티켓</span></div>
 </section><section>
     <h2>확정된 것과 아직인 것</h2>
     <p class="lede">예약 캡처로 확인된 것만 확정으로 적었습니다. 새로 확정된 건 아래 폼으로 캡처 이미지와 함께 보내 주세요.</p>
@@ -343,7 +359,7 @@ details.detail[open] summary::after{content:"접기 ▴"}
       <div class="card">
         <h3><span class="badge b-no">미확정</span> 정해야 할 것</h3>
         <ul>
-          <li><b>민기하우스 ↔ 인천공항 이동</b> — 자차로 정하는 게 가성비가 가장 좋습니다. 다자녀 주차 50% 감면 사전등록과 예약주차(또는 발렛) 예약만 남았습니다. 자세한 비교와 예약 방법은 이동·지도 탭에 있습니다.</li>
+          <li><b>민기하우스 ↔ 인천공항 이동</b> — 자차로 정하는 게 가성비가 가장 좋습니다. 다자녀 주차 50% 감면 사전등록과 예약주차(또는 발렛) 예약만 남았습니다. 발렛은 출발 60일 전부터 예약이 열려 1/22 출발분은 지금 바로 예약할 수 있습니다. 자세한 비교와 예약 방법은 이동·지도 탭에 있습니다.</li>
           <li><b>LAX → 애너하임 이동</b> — 1/22(금) 08:30 도착 후 호텔까지 이동 방법이 아직입니다.</li>
           <li><b>애너하임 → 라스베이거스 이동</b> — 1/25(월) 이동 수단이 비어 있습니다.</li>
           <li><b>렌터카</b> — 1/28 라스베이거스에서 빌려 LA로 가는 계획인데, 대여·반납 장소와 시간이 아직입니다.</li>
@@ -646,11 +662,12 @@ details.detail[open] summary::after{content:"접기 ▴"}
       <div class="timeline">
         <div><span class="t">1. 다자녀 등록</span><span><b>주차비 반값의 핵심입니다.</b> 2자녀 이상, 막내 만 18세 이하 가구가 대상이고, 현장에서는 감면이 안 되니 <b>출발 전에 사전등록 승인</b>을 받아야 합니다. 인천공항 주차 예약 사이트에서 다자녀감면 사전신청 → 본인 인증, 차량번호 입력, 자동차등록증과 주민등록등본(또는 가족관계증명서) 제출. 승인까지 며칠 걸릴 수 있어 <b>늦어도 1/15까지</b> 신청하세요. 놓쳤다면 출차 후 30일 이내 사후환불 신청도 가능합니다.</span></div>
         <div><span class="t">2-A. 예약주차</span><span>같은 사이트에서 제2터미널 예약주차장을 예약합니다. 입차 45일 전부터 4시간 전까지 가능해 <b>지금 바로 예약할 수 있습니다.</b> 보증금 10,000원은 카드로 결제하고, 정상 이용 후 출차하면 승인 취소됩니다. 입차는 예약 시각 4시간 전~후까지 가능합니다. 주의: 예약주차장과 장기주차장은 입구가 다릅니다. 예약했으면 반드시 예약주차장으로 들어가세요.</span></div>
-        <div><span class="t">2-B. 발렛 예약</span><span>셔틀 타는 게 번거로우면 공식 주차대행 아마노코리아에 예약합니다. <b>예약 필수, 현장접수 불가</b>입니다. 접수장은 제2터미널 단기주차장 지하 1층 서편, 대행료 20,000원은 차량을 찾을 때 결제합니다. 발렛을 예약하면 예약주차장은 따로 예약하지 않아도 됩니다. 제휴 카드가 있으면 대행료가 무료인 경우도 있으니 카드 혜택을 확인하세요. 비슷한 이름의 사설 업체와 헷갈리지 않게 공식 예약 경로로만 예약하세요.</span></div>
+        <div><span class="t">2-B. 발렛 예약</span><span><b>지금 예약 가능합니다.</b> 제2터미널 공식 주차대행 아마노코리아는 출발 60일 전부터 예약을 받아, 1/22 출발분은 이미 예약 창이 열려 있습니다(2026년 12월 22일 확인). <b>예약 필수, 현장접수 불가</b>이고 날짜별 잔여 대수는 실시간으로 마감될 수 있으니 오늘 바로 예약하는 게 좋습니다. 맡기는 곳은 단기주차장 지하 1층 서편 110~112번, 찾는 곳은 지하 1층 동편 210번 앞 정산실입니다. 대행료 20,000원은 차량을 찾을 때 결제하고 주차료는 별도입니다. 발렛을 예약하면 예약주차장은 따로 예약하지 않아도 됩니다. 제휴 프리미엄 카드가 있으면 대행료가 무료일 수 있으니 카드 혜택을 확인하세요. 비슷한 이름의 사설 업체와 헷갈리지 않게 공식 예약 경로로만 예약하세요.</span></div>
       </div>
       <div class="chips">
         <a href="https://parking.airport.kr/reserve/main" target="_blank" rel="noopener">인천공항 주차예약 · 다자녀 등록</a>
-        <a href="https://valet.amanopark.co.kr/" target="_blank" rel="noopener">아마노코리아 발렛 예약</a>
+        <a href="https://valet.amanopark.co.kr/" target="_blank" rel="noopener">아마노코리아 발렛 예약하기</a>
+        <a href="https://www.airport.kr/ap_ko/961/subview.do" target="_blank" rel="noopener">인천공항 공식 주차대행 안내</a>
         <a href="https://www.airport.kr/ap_ko/958/subview.do" target="_blank" rel="noopener">제2터미널 주차장 공식 안내</a>
       </div>
     </div>
@@ -855,57 +872,63 @@ details.detail[open] summary::after{content:"접기 ▴"}
   </section>
 </div>
 <div class="tabpanel" id="panel-prep" role="tabpanel" aria-labelledby="tab-prep" hidden><section id="prep">
-    <h2>출발 전 준비물 체크</h2>
-    <p class="lede">항목을 눌러 체크하면서 짐을 싸세요. 체크 상태는 이 기기에 저장되어 페이지를 다시 열어도 그대로 남아 있습니다.</p>
+    <h2>미리 챙길 것 체크리스트</h2>
+    <p class="lede">날짜 순서대로, 각 날짜 안에서는 <b>중요도 순</b>으로 적었습니다. 항목을 누르면 완료로 체크되고, 이 기기에 저장되어 페이지를 다시 열어도 그대로 남아 있습니다.</p>
+    <div class="valetbox">
+      <h3>발렛 예약, 지금 가능합니다 <span class="badge b-ok">확인 완료</span></h3>
+      <p>인천공항 제2터미널 공식 주차대행 <b>아마노코리아</b>는 <b>출발 60일 전부터</b> 예약을 받습니다. 1/22 출발분은 이미 예약 창이 열려 있어 지금 바로 예약할 수 있습니다(2026년 12월 22일 확인).</p>
+      <p><b>예약 필수, 현장접수 불가</b>입니다. 날짜별 잔여 대수는 실시간으로 마감될 수 있으니 오늘 예약하는 게 좋습니다. 대행료 <b>20,000원</b>은 차를 찾을 때 결제하고 주차료는 별도입니다(다자녀 감면 적용 시 주차료 약 49,000원). 맡기는 곳은 단기주차장 지하 1층 서편 110~112번, 찾는 곳은 지하 1층 동편 210번 앞 정산실입니다.</p>
+      <p>발렛을 예약하면 예약주차장은 따로 예약하지 않아도 됩니다. 더 싸게 가려면 대행료 없는 예약주차장(셔틀 이동)도 같은 시기부터 예약할 수 있습니다.</p>
+      <div class="chips">
+        <a href="https://valet.amanopark.co.kr/" target="_blank" rel="noopener">아마노코리아 발렛 예약하기</a>
+        <a href="https://parking.airport.kr/reserve/main" target="_blank" rel="noopener">인천공항 주차예약 · 다자녀 등록</a>
+        <a href="https://www.airport.kr/ap_ko/961/subview.do" target="_blank" rel="noopener">인천공항 공식 주차대행 안내</a>
+      </div>
+    </div>
     <div class="card" style="margin-bottom:14px">
       <b id="prepCount">0개 완료</b> <span class="mut" id="prepTotal"></span>
       <div class="progress"><i id="prepBar"></i></div>
+      <div class="checktools">
+        <button type="button" id="prepHideDone" aria-pressed="false">남은 것만 보기</button>
+        <button type="button" id="prepReset">체크 모두 해제</button>
+      </div>
     </div>
-
-    <div class="checkgroup"><h3>서류와 예약</h3>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>여권 4개</b> · 전자여권인지, 체류 기간 동안 유효한지 확인. 찢어지거나 낙서가 있으면 안 됩니다.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>ESTA 승인</b> · 공식 사이트 esta.cbp.dhs.gov에서 신청, 1인 40.62달러, 승인 후 2년 유효. 출발 72시간 전까지 신청하고, 수수료를 더 받는 대행사이트를 조심하세요. 아이도 각자 받아야 합니다.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>예약 캡처 오프라인 저장</b> · 항공·호텔·디즈니·투어 예약 화면을 캡처해 인터넷 없이도 열리게 저장.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>국제운전면허증</b> · 렌터카 운전자용. 한국 운전면허증도 함께 챙기세요.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>여행자보험</b> · 가입 여부 결정하고 증권을 캡처로 저장.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>유니버설 티켓</b> · 아직 미확정입니다. 구매하면 캡처를 아래 폼으로 보내 주세요.</span></button>
-    </div>
-
-    <div class="checkgroup"><h3>돈과 통신</h3>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>해외결제 카드</b> · 호텔 보증금과 렌터카 보증에 쓸 운전자 본인 명의 카드 포함.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>현금 소액</b> · 팁과 소액 결제용 달러. 10,000달러를 넘으면 신고 대상입니다.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>eSIM 또는 로밍</b> · 출발 전에 개통 방법까지 확인. 디즈니 앱과 내비게이션을 계속 씁니다.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>돼지코 어댑터</b> · 미국은 A타입 110V입니다. 충전기 여러 개를 쓸 멀티탭도 있으면 편합니다.</span></button>
-    </div>
-
-    <div class="checkgroup"><h3>기내 가방 (몸에 지니는 짐)</h3>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>보조배터리</b> · 2026년 4월 20일부터 1인 최대 2개, 각 160Wh 이하. <b>위탁수하물에 절대 넣지 마세요.</b> 기내에서 사용·충전 금지, 머리위 선반 보관 금지, 몸에 지니거나 앞좌석 주머니에 둡니다. 단자는 파우치나 지퍼백으로 감싸세요.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>액체류 100ml</b> · 화장품·치약 등은 용기당 100ml 이하로 1L 투명 지퍼백 1개에 모읍니다.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>상비약</b> · 평소 먹는 약은 처방전이나 약 봉투와 함께 기내 가방에. 해열제·소화제·밴드도 챙기세요.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>목베개·안대·귀마개</b> · 장거리 비행 수면용.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>아이 간식과 헤드폰</b> · 기내에서 조용히 놀 거리와 함께. 단, 생과일·육포 등 음식물은 미국 입국 때 신고·금지 대상이라 남은 간식은 기내에서 다 먹거나 버리세요.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>갈아입을 옷 한 벌</b> · 수하물이 늦어질 때를 대비해 기내 가방에 넣습니다.</span></button>
-    </div>
-
-    <div class="checkgroup"><h3>캐리어 짐</h3>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>방한복</b> · 1월 말 그랜드캐년 새벽은 영하입니다. 패딩, 장갑, 모자, 핫팩. 민기야, 따뜻하게 입고 가야 해.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>편한 운동화</b> · 디즈니 이틀과 유니버설 하루, 하루 2만 보를 각오하세요.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>1박용 작은 가방</b> · 그랜드캐년 투어용. 캐리어는 벨데스크에 맡기니 세면도구와 갈아입을 옷을 따로 챙깁니다.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>지퍼백과 비닐봉투</b> · 젖은 옷, 간식, 액체류 분리용으로 넉넉히.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>캐리어 무게 확인</b> · 위탁수하물 허용량은 항공권 운임 조건을 확인하고, 쇼핑 공간을 남겨 두세요.</span></button>
-    </div>
-
-    <div class="checkgroup"><h3>현지에서 쓸 것</h3>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>디즈니 앱</b> · 티켓 연결과 Lightning Lane 예약 방법 익히기.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>투어 단톡방</b> · 그랜드캐년 투어 출발 이틀 전 개설, 픽업 시간 확인.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>오프라인 지도</b> · 사막 구간은 신호가 약할 수 있어 LA·라스베이거스 지도를 미리 내려받으세요.</span></button>
-    </div>
-    <div class="checkgroup"><h3>공항 이동과 면세 예약</h3>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>다자녀 주차 감면 사전등록</b> · 늦어도 1/15까지. 자동차등록증과 주민등록등본 준비, 승인 확인까지 마쳐야 주차비가 반값이 됩니다.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>예약주차장 또는 발렛 예약</b> · 둘 중 하나만. 예약주차장은 지금 바로 예약 가능, 발렛은 예약 필수·현장접수 불가입니다.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>인터넷면세점 주문</b> · 일반 상품은 1/21 저녁 6시 전까지 주문 완료. 교환권을 캡처해 두고 인도장 위치(동편·서편)를 확인하세요.</span></button>
-      <button type="button" class="checkitem"><span class="box"></span><span class="txt"><b>차량 점검과 주유</b> · 출발 전날 타이어·배터리 확인하고 기름을 채워 두세요. 귀국일 밤 운전까지 생각하면 넉넉히.</span></button>
-    </div>
+<div class="checkgroup"><h3>지금 바로 · 12월 안에</h3><p class="gsub">마감되거나 승인에 시간이 걸리는 것부터, 중요도 순입니다.</p><div class="checkitem" data-id="valet" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>발렛 또는 예약주차 중 하나 예약</b> · 발렛은 지금 예약 가능합니다(아래 안내 참고). 예약주차가 2만 원 싸고, 발렛은 셔틀 없이 차를 맡기고 찾습니다. 둘 중 하나만 예약하세요.<span class="checklinks"><a href="https://valet.amanopark.co.kr/" target="_blank" rel="noopener">발렛 예약하기</a><a href="https://parking.airport.kr/reserve/main" target="_blank" rel="noopener">예약주차·다자녀 등록</a></span></span><span class="prio ">1순위</span></div>
+<div class="checkitem" data-id="multichild" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>다자녀 주차 50% 감면 사전등록 신청</b> · 자동차등록증과 주민등록등본(또는 가족관계증명서) 준비. 현장에서는 감면이 안 되고 승인까지 며칠 걸릴 수 있어 지금 신청하세요.<span class="checklinks"><a href="https://parking.airport.kr/reserve/main" target="_blank" rel="noopener">다자녀 사전등록</a></span></span><span class="prio ">2순위</span></div>
+<div class="checkitem" data-id="esta" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>ESTA 4명 신청</b> · 공식 사이트에서 1인 40.62달러, 아이도 각자 받아야 합니다. 승인 후 2년 유효, 수수료를 더 받는 대행사이트를 조심하세요.<span class="checklinks"><a href="https://esta.cbp.dhs.gov/" target="_blank" rel="noopener">ESTA 공식 신청</a></span></span><span class="prio ">3순위</span></div>
+<div class="checkitem" data-id="license" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>국제운전면허증 발급</b> · 새 영문 운전면허증은 국제운전면허증이 아닙니다. 캘리포니아·네바다 렌터카용으로 따로 발급받고, 한국 운전면허증도 함께 챙기세요.</span><span class="prio mid">4순위</span></div>
+<div class="checkitem" data-id="universal" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>유니버설 스튜디오 티켓 구매</b> · 1/29(금) 일정입니다. 구매하면 캡처를 아래 폼으로 보내 주세요.</span><span class="prio mid">5순위</span></div>
+<div class="checkitem" data-id="moves" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>남은 이동 확정</b> · LAX → 애너하임, 애너하임 → 라스베이거스, 렌터카(1/28 라스베이거스 대여 → 1/31 LAX 반납) 예약까지 확정하세요.</span><span class="prio mid">6순위</span></div>
+<div class="checkitem" data-id="insurance" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>여행자보험 가입</b> · 가입하고 증권을 캡처로 저장해 두세요.</span><span class="prio low">7순위</span></div>
+<div class="checkitem" data-id="card-benefit" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>발렛 무료 제휴카드 확인</b> · 프리미엄 제휴카드가 있으면 대행료 20,000원이 무료일 수 있습니다. 소지 카드 혜택을 확인하세요.</span><span class="prio low">8순위</span></div></div>
+<div class="checkgroup"><h3>1/15(금)까지</h3><p class="gsub">출발 일주일 전 점검입니다.</p><div class="checkitem" data-id="multichild-ok" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>다자녀 감면 승인 확인</b> · 승인이 안 됐으면 서류를 보완해 다시 신청하세요. 놓치면 출차 후 30일 이내 사후환불 신청도 가능합니다.</span><span class="prio ">1순위</span></div>
+<div class="checkitem" data-id="passport" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>여권 4개 확인</b> · 전자여권인지, 체류 기간 동안 유효한지, 찢어지거나 낙서가 없는지 확인하세요.</span><span class="prio ">2순위</span></div>
+<div class="checkitem" data-id="cards" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>해외결제 카드 준비</b> · 해외사용 설정과 한도 확인. 호텔·렌터카 보증용으로 운전자 본인 명의 카드가 꼭 필요합니다.</span><span class="prio mid">3순위</span></div>
+<div class="checkitem" data-id="cash" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>달러 현금 소액</b> · 팁과 소액 결제용입니다. 10,000달러를 넘으면 신고 대상입니다.</span><span class="prio mid">4순위</span></div>
+<div class="checkitem" data-id="esim" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>eSIM 또는 로밍 준비</b> · 디즈니 앱과 내비게이션을 계속 쓰니 개통 방법까지 미리 확인하세요.</span><span class="prio low">5순위</span></div></div>
+<div class="checkgroup"><h3>1/19(화)까지 · 출발 72시간 전</h3><p class="gsub">ESTA 신청 마감선입니다.</p><div class="checkitem" data-id="esta-ok" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>ESTA 승인 최종 확인</b> · 4명 모두 승인됐는지 확인하세요. 출발 72시간 전까지가 신청 기준입니다.</span><span class="prio ">1순위</span></div>
+<div class="checkitem" data-id="captures" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>예약 캡처 오프라인 저장</b> · 항공·호텔·디즈니·투어·발렛 예약 화면을 인터넷 없이도 열리게 저장하세요.</span><span class="prio ">2순위</span></div>
+<div class="checkitem" data-id="disney-app" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>디즈니 앱 준비</b> · 티켓 연결과 Lightning Lane 예약 방법을 익혀 두세요.</span><span class="prio mid">3순위</span></div>
+<div class="checkitem" data-id="offline-map" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>오프라인 지도 내려받기</b> · 사막 구간은 신호가 약할 수 있어 LA·라스베이거스 지도를 미리 받으세요.</span><span class="prio low">4순위</span></div></div>
+<div class="checkgroup"><h3>1/21(목) · 출발 전날</h3><p class="gsub">짐 싸기와 면세 주문 마감일입니다.</p><div class="checkitem" data-id="dutyfree" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>인터넷면세점 주문 완료</b> · 일반 상품은 이날 저녁 6시 전까지 주문을 끝내고, 교환권 캡처와 인도장 위치(동편·서편)를 확인하세요.</span><span class="prio ">1순위</span></div>
+<div class="checkitem" data-id="packing" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>캐리어 싸기와 무게 확인</b> · 방한복(패딩·장갑·모자·핫팩), 편한 운동화, 그랜드캐년 1박용 작은 가방을 따로 분리하세요. 쇼핑 공간도 남겨 두세요.</span><span class="prio ">2순위</span></div>
+<div class="checkitem" data-id="cabin" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>기내 가방 챙기기</b> · 보조배터리는 위탁수하물에 절대 넣지 말고 몸에 지니세요(1인 최대 2개). 액체류 100ml 지퍼백, 상비약, 목베개·안대, 아이 간식·헤드폰, 갈아입을 옷 한 벌.</span><span class="prio mid">3순위</span></div>
+<div class="checkitem" data-id="car" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>차량 점검과 주유</b> · 타이어·배터리 확인하고 기름을 채워 두세요. 발렛 예약 확인 문자도 캡처해 두세요.</span><span class="prio mid">4순위</span></div>
+<div class="checkitem" data-id="adapter" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>돼지코 어댑터와 충전기</b> · 미국은 A타입 110V입니다. 멀티탭이 있으면 편합니다.</span><span class="prio low">5순위</span></div></div>
+<div class="checkgroup"><h3>1/22(금) · 출발일</h3><p class="gsub">집 나서기 전 마지막 확인입니다.</p><div class="checkitem" data-id="passport-out" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>여권 4개 챙겨 출발</b> · 09:00 전후 민기하우스 출발, 10:30 전후 공항 도착이 목표입니다.</span><span class="prio ">1순위</span></div>
+<div class="checkitem" data-id="valet-drop" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>발렛 접수 또는 예약주차</b> · 발렛은 제2터미널 단기주차장 지하 1층 서편 110~112번에서 차를 맡깁니다. 11:30까지 터미널 도착.</span><span class="prio ">2순위</span></div>
+<div class="checkitem" data-id="battery-out" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>보조배터리 몸에 지니기</b> · 기내 사용·충전 금지, 머리위 선반 보관 금지입니다.</span><span class="prio mid">3순위</span></div>
+<div class="checkitem" data-id="lax-in" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>LAX 도착 후 확인</b> · 음식물은 신고 대상이니 기내 간식은 다 먹거나 버리세요. 호텔 얼리 체크인이나 짐 보관을 확인하세요.</span><span class="prio mid">4순위</span></div></div>
+<div class="checkgroup"><h3>현지에서 · 날짜별</h3><p class="gsub">여행 중 그날 챙길 것만 모았습니다.</p><div class="checkitem" data-id="d-disney" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>디즈니 이틀</b> · 입장 직후 Lightning Lane부터 잡고, 편한 운동화와 얇은 겉옷, 보조배터리를 챙기세요.</span><span class="prio ">1/23~24</span></div>
+<div class="checkitem" data-id="d-tourchat" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>투어 단톡방 확인</b> · 그랜드캐년 투어 출발 이틀 전 단톡방이 개설됩니다. 픽업 시간을 확인하세요.</span><span class="prio ">1/24</span></div>
+<div class="checkitem" data-id="d-125" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>라스베이거스 이동일</b> · 11:00 이전 체크아웃, 캐리어와 1박용 가방 분리, 다음 날 새벽 픽업이라 일찍 취침하세요.</span><span class="prio ">1/25</span></div>
+<div class="checkitem" data-id="d-126" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>그랜드캐년 새벽 픽업</b> · 오전 4:00~4:40 사이 Paris Las Vegas 픽업. 방한복을 입고, 큰 캐리어는 벨데스크에 팁과 함께 맡기세요.</span><span class="prio ">1/26</span></div>
+<div class="checkitem" data-id="d-127" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>투어 복귀일</b> · 벨데스크 캐리어 찾기, 다음 날 렌터카 대여 장소·시간 최종 확인.</span><span class="prio ">1/27</span></div>
+<div class="checkitem" data-id="d-128" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>렌터카로 LA 이동</b> · 국제운전면허증·한국면허증·운전자 명의 카드, 차량 사진과 연료 상태 기록, 물과 간식 준비.</span><span class="prio ">1/28</span></div>
+<div class="checkitem" data-id="d-129" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>유니버설 스튜디오</b> · 티켓을 앱에 등록하고 슈퍼 닌텐도 월드부터 가세요.</span><span class="prio ">1/29</span></div>
+<div class="checkitem" data-id="d-130" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>해변·쇼핑과 짐 정리</b> · 이날 밤 캐리어를 미리 싸고, 렌터카 연료를 반납 조건에 맞추고, 쇼핑 영수증을 모아 두세요.</span><span class="prio ">1/30</span></div>
+<div class="checkitem" data-id="d-131" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>귀국일</b> · 07:00 전후 호텔 출발, 렌터카 LAX 반납, 보조배터리는 다시 몸에 지니세요. KE018 11:00 출발.</span><span class="prio ">1/31</span></div>
+<div class="checkitem" data-id="d-201" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>인천 도착과 귀가</b> · 발렛 차량은 단기주차장 지하 1층 동편 210번 앞 정산실에서 찾고, 출차할 때 다자녀 감면이 적용됐는지 확인하세요.</span><span class="prio ">2/1</span></div></div>
   </section></div><div class="tabpanel" id="panel-food" role="tabpanel" aria-labelledby="tab-food" hidden>
   <section id="food">
     <h2>추천 식당 11곳</h2>
@@ -2412,41 +2435,61 @@ var MapHelpers = (() => {
     el.textContent = msg;
   }
 
-  /* 준비물 체크 (이 화면에서만 유지) */
+  /* 체크리스트 (날짜·우선순위 순, 체크 상태는 이 기기에 저장) */
   var items = Array.prototype.slice.call(document.querySelectorAll('.checkitem'));
   var countEl = document.getElementById('prepCount');
   var totalEl = document.getElementById('prepTotal');
   var barEl = document.getElementById('prepBar');
+  var PREP_KEY = 'migugyeohaeng-checklist-v2';
+  function paint(item) {
+    var done = item.classList.contains('done');
+    item.querySelector('.box').textContent = done ? '✓' : '';
+    item.setAttribute('aria-checked', done ? 'true' : 'false');
+  }
   function updatePrep() {
     var done = items.filter(function (i) { return i.classList.contains('done'); }).length;
     countEl.textContent = done + '개 완료';
-    totalEl.textContent = '/ 전체 ' + items.length + '개';
+    totalEl.textContent = '/ 전체 ' + items.length + '개' + (done === items.length && items.length ? ' · 전부 챙겼습니다' : '');
     barEl.style.width = (items.length ? Math.round(done / items.length * 100) : 0) + '%';
   }
-  var PREP_KEY = 'migugyeohaeng-prep-v1';
   function savePrep() {
     try {
-      var doneIdx = [];
-      items.forEach(function (item, i) { if (item.classList.contains('done')) doneIdx.push(i); });
-      localStorage.setItem(PREP_KEY, JSON.stringify(doneIdx));
+      var ids = items.filter(function (i) { return i.classList.contains('done'); })
+        .map(function (i) { return i.getAttribute('data-id'); });
+      localStorage.setItem(PREP_KEY, JSON.stringify(ids));
     } catch (e) {}
   }
   try {
-    var saved = JSON.parse(localStorage.getItem(PREP_KEY) || '[]');
-    saved.forEach(function (i) {
-      if (items[i]) {
-        items[i].classList.add('done');
-        items[i].querySelector('.box').textContent = '✓';
-      }
+    var savedIds = JSON.parse(localStorage.getItem(PREP_KEY) || '[]');
+    items.forEach(function (item) {
+      if (savedIds.indexOf(item.getAttribute('data-id')) >= 0) item.classList.add('done');
+      paint(item);
     });
-  } catch (e) {}
+  } catch (e) { items.forEach(paint); }
+  function toggleItem(item) {
+    item.classList.toggle('done');
+    paint(item);
+    savePrep();
+    updatePrep();
+  }
   items.forEach(function (item) {
-    item.addEventListener('click', function () {
-      item.classList.toggle('done');
-      item.querySelector('.box').textContent = item.classList.contains('done') ? '✓' : '';
-      savePrep();
-      updatePrep();
+    item.addEventListener('click', function (e) {
+      if (e.target.closest('a')) return;
+      toggleItem(item);
     });
+    item.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleItem(item); }
+    });
+  });
+  var hideBtn = document.getElementById('prepHideDone');
+  hideBtn.addEventListener('click', function () {
+    var on = document.getElementById('prep').classList.toggle('hide-done');
+    hideBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.getElementById('prepReset').addEventListener('click', function () {
+    items.forEach(function (item) { item.classList.remove('done'); paint(item); });
+    savePrep();
+    updatePrep();
   });
   updatePrep();
 
