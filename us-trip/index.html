@@ -18,15 +18,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Ap
 img{display:block;max-width:100%}[hidden]{display:none!important}a{color:var(--blue)}
 .wrap{max-width:1060px;margin:0 auto;padding:0 16px 48px}
 .hero{position:relative;border-radius:0 0 28px 28px;overflow:hidden;color:#fff;background:var(--navy)}
-.hero .photos{display:block;height:min(72vw,540px)}
+.hero .photos{display:block;height:min(62vw,460px)}
 .hero .photos img{width:100%;height:100%;object-fit:cover;object-position:center 36%}
-.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,55,.28) 0%,rgba(10,20,55,0) 34%,rgba(10,20,55,.18) 58%,rgba(10,20,55,.9) 100%)}
-.hero .inner{position:absolute;left:0;right:0;bottom:0;padding:20px}
+.hero .shade{display:none}
+.hero .inner{position:static;padding:22px 20px 26px;background:var(--navy)}
 .hero .route{font-size:.95rem;font-weight:700}
-.hero h1{margin:6px 0 8px;font-size:clamp(2.2rem,8.5vw,3.8rem);line-height:1.12;font-weight:900;letter-spacing:-.02em;text-shadow:0 4px 24px rgba(0,0,0,.45)}
-.hero .tagline{font-size:clamp(1.02rem,3.6vw,1.3rem);font-weight:800;margin:0 0 10px;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.hero h1{margin:6px 0 8px;font-size:clamp(2.2rem,8.5vw,3.8rem);line-height:1.12;font-weight:900;letter-spacing:-.02em;}
+.hero .tagline{font-size:clamp(1.02rem,3.6vw,1.3rem);font-weight:800;margin:0 0 10px;}
 .hero .meta{font-weight:600}.hero .meta span{white-space:nowrap}
-@media(max-width:640px){.hero .photos{height:460px}}
+@media(max-width:640px){.hero .photos{height:340px}}
 .nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .nav a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:800;font-size:.93rem;text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
 section{margin-top:32px;scroll-margin-top:14px}
@@ -203,7 +203,7 @@ details.detail[open] summary::after{content:"접기 ▴"}
 /* 식당 */
 .criteria{background:var(--goldbg);border-radius:14px;padding:12px 16px;font-size:.95rem;margin-bottom:14px}
 .criteria b{color:var(--gold)}
-.foodgroup{margin-top:22px}
+.foodgroup{margin-top:26px}.catsub{margin:16px 0 0;font-size:1rem;font-weight:900;color:var(--blue)}.catsub .badge{margin-left:4px}
 .foodgroup>h3{margin:0 0 4px;font-size:1.12rem}
 .foodgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px}
 @media(max-width:900px){.foodgrid{grid-template-columns:1fr}}
@@ -241,7 +241,7 @@ details.detail[open] summary::after{content:"접기 ▴"}
 .zonerow b{color:var(--blue)}
 @media(max-width:640px){.zonerow{grid-template-columns:1fr;gap:2px}}
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=14"><meta name="theme-color" content="#14265c"><link rel="apple-touch-icon" href="https://wsrv.nl/?url=rainkisses.github.io%2Fmy-bridge%2Fus-trip%2Ficon.svg&w=180&h=180&output=png"><!-- us-trip build v14 single-hero -->
+<link rel="manifest" href="manifest.webmanifest?v=15"><meta name="theme-color" content="#14265c"><link rel="apple-touch-icon" href="https://wsrv.nl/?url=rainkisses.github.io%2Fmy-bridge%2Fus-trip%2Ficon.svg&w=180&h=180&output=png"><!-- us-trip build v15 food-regions-korean-no-overlap -->
 </head>
 <body>
 <header class="hero">
@@ -932,12 +932,12 @@ details.detail[open] summary::after{content:"접기 ▴"}
 <div class="checkitem" data-id="d-201" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>인천 도착과 귀가</b> · 발렛 차량은 단기주차장 지하 1층 동편 210번 앞 정산실에서 찾고, 출차할 때 다자녀 감면이 적용됐는지 확인하세요.</span><span class="prio ">2/1</span></div></div>
   </section></div><div class="tabpanel" id="panel-food" role="tabpanel" aria-labelledby="tab-food" hidden>
   <section id="food">
-    <h2>추천 식당 11곳</h2>
-    <p class="lede">숙소 권역별로 나눴습니다. 애너하임 3곳 · 라스베이거스 3곳 · 할리우드 3곳 · 산타모니카 2곳. 미국 식당은 구글지도로 연결했습니다.</p>
-    <div class="criteria"><b>선정 기준</b> · 평점 4.4 이상, 리뷰 300개 이상인 곳만 예외 없이 골랐습니다. 평점은 소수 첫째 자리까지, 2026년 12월 22일 확인 기준입니다. 기준에 못 미친 유명한 곳(바카날 뷔페 4.3, 나폴리 4.2 등)은 뺐습니다.</div>
+    <h2>먹거리 · 쇼핑 — 지역별, 카테고리별</h2>
+    <p class="lede">지역(애너하임 · 라스베이거스 · 할리우드 · 산타모니카) 아래에 카테고리(식당 / 한식 · 만일 대비)로 나눴습니다. 쇼핑 · 꼭 가볼 곳 · 먹을 것도 지역별로 정리했습니다. 미국 식당은 구글지도로 연결했습니다.</p>
+    <div class="criteria"><b>선정 기준</b> · 식당은 평점 4.4 이상, 리뷰 300개 이상인 곳만 예외 없이 골랐습니다. 한식은 만일 대비라 숙소 가까운 곳을 평점·리뷰 수와 함께 따로 표시했습니다. 평점은 소수 첫째 자리까지, 2026년 12월 22일 확인 기준입니다.</div>
     <div class="chips" aria-label="미국 숙소와 관광지 구글지도">
 <a href="https://www.google.com/maps/search/?api=1&query=Fairfield%20by%20Marriott%20Anaheim%20Resort%201460%20S%20Harbor%20Blvd%20Anaheim" target="_blank" rel="noopener">Fairfield 호텔 · 구글지도</a><a href="https://www.google.com/maps/search/?api=1&query=Disneyland%20Park%20Anaheim" target="_blank" rel="noopener">디즈니랜드 · 구글지도</a><a href="https://www.google.com/maps/search/?api=1&query=Paris%20Las%20Vegas%20Hotel" target="_blank" rel="noopener">Paris Las Vegas · 구글지도</a><a href="https://www.google.com/maps/search/?api=1&query=Loews%20Hollywood%20Hotel%201755%20N%20Highland%20Ave" target="_blank" rel="noopener">Loews Hollywood 호텔 · 구글지도</a><a href="https://www.google.com/maps/search/?api=1&query=Universal%20Studios%20Hollywood" target="_blank" rel="noopener">유니버설 스튜디오 · 구글지도</a><a href="https://www.google.com/maps/search/?api=1&query=Santa%20Monica%20Pier" target="_blank" rel="noopener">산타모니카 피어 · 구글지도</a><a href="https://www.google.com/maps/search/?api=1&query=Los%20Angeles%20International%20Airport" target="_blank" rel="noopener">LAX 공항 · 구글지도</a></div>
-<div class="foodgroup"><h3>애너하임 · 디즈니랜드 인근 <span class="badge b-info">3곳</span></h3><p class="mut" style="margin:0">1/22(금)~1/25(월) · Fairfield 호텔 기준</p><div class="foodgrid">
+<div class="foodgroup"><h3>애너하임 · 디즈니랜드 인근 <span class="badge b-info">식당 3 · 한식 2</span></h3><p class="mut" style="margin:0">1/22(금)~1/25(월) · Fairfield 호텔 기준</p><h4 class="catsub">식당</h4><div class="foodgrid">
 <article class="card foodcard"><h4>애너하임 패킹 디스트릭트</h4><div class="en">Anaheim Packing District</div>
         <p><span class="stars">★ 4.6</span> <span class="meta2">리뷰 1,732개 · $$ · 푸드홀</span></p>
         <p><span class="walk drive">차 이동</span> 차 약 6분 · 2.9km (도보 42분)</p>
@@ -956,8 +956,19 @@ details.detail[open] summary::after{content:"접기 ▴"}
         <p class="meta2">영업 금·토·일 11:00~22:00</p><p>파크에서 걸어갈 수 있는 가족 저녁 후보. 새우 요리와 키즈 메뉴가 있습니다.</p>
         <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=33.80368469%2C-117.91184104&origin=33.8114544%2C-117.9136473&travelmode=walking" target="_blank" rel="noopener">구글지도 길찾기</a>
         <a class="mapbtn official" href="https://www.bubbagump.com/location/bubba-gump-anaheim-ca/" target="_blank" rel="noopener">공식 홈페이지</a></article>
+</div><h4 class="catsub">한식 <span class="badge b-plan">만일 대비</span></h4><div class="foodgrid">
+<article class="card foodcard"><h4>마마카츠</h4><div class="en">MAMA KATSU · 1650 S Harbor Blvd</div>
+        <p><span class="stars">★ 4.7</span> <span class="meta2">리뷰 200개 · 한식 · 분식</span></p>
+        <p><span class="walk">도보 가능</span> 호텔에서 도보 약 7분 · 0.5km</p>
+        <p class="meta2">영업 금·토 12:00~24:00</p><p>김밥·떡볶이·돈카츠. 파크 다녀온 밤, 한국 분식이 그리울 때 가장 가깝습니다.</p>
+        <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=MAMA%20KATSU%201650%20S%20Harbor%20Blvd%20Anaheim%20CA&origin=33.8114544,-117.9136473&travelmode=walking" target="_blank" rel="noopener">구글지도 길찾기</a></article>
+<article class="card foodcard"><h4>크래프트 볼</h4><div class="en">Craft Bowl · 2117 E Ball Rd</div>
+        <p><span class="stars">★ 4.8</span> <span class="meta2">리뷰 137개 · 한식 · 덮밥</span></p>
+        <p><span class="walk drive">차 이동</span> 차 약 8분 · 2.9km</p>
+        <p class="meta2">영업 금·토 10:30~20:30 · 일요일 휴무</p><p>불고기·삼겹살 덮밥에 김치까지. 일요일은 쉬니 금·토에만 가세요.</p>
+        <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=Craft%20Bowl%202117%20E%20Ball%20Rd%20Anaheim%20CA&origin=33.8114544,-117.9136473&travelmode=driving" target="_blank" rel="noopener">구글지도 길찾기</a></article>
 </div></div>
-<div class="foodgroup"><h3>라스베이거스 · Paris 호텔 인근 <span class="badge b-info">3곳</span></h3><p class="mut" style="margin:0">1/25(월) · 1/27(수) 저녁 · 전부 도보, 차 필요 없음</p><div class="foodgrid">
+<div class="foodgroup"><h3>라스베이거스 · Paris 호텔 인근 <span class="badge b-info">식당 3 · 한식 2</span></h3><p class="mut" style="margin:0">1/25(월) · 1/27(수) 저녁 · 전부 도보, 차 필요 없음</p><h4 class="catsub">식당</h4><div class="foodgrid">
 <article class="card foodcard"><h4>몽아미 가비</h4><div class="en">Mon Ami Gabi · Paris Las Vegas 안</div>
         <p><span class="stars">★ 4.6</span> <span class="meta2">리뷰 6,684개 · $$$ · 프랑스 · 스테이크</span></p>
         <p><span class="walk">도보 가능</span> 호텔 안 · 도보 약 2분</p>
@@ -976,8 +987,19 @@ details.detail[open] summary::after{content:"접기 ▴"}
         <p class="meta2">영업 매일 10:00~01:00</p><p>늦게까지 열어 투어에서 돌아온 1/27 저녁에도 부담이 없습니다.</p>
         <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=36.11055274%2C-115.17218911&origin=36.112334%2C-115.170523&travelmode=walking" target="_blank" rel="noopener">구글지도 길찾기</a>
         <a class="mapbtn official" href="https://www.caesars.com/planet-hollywood/restaurants/gordon-ramsay-burger" target="_blank" rel="noopener">공식 홈페이지</a></article>
+</div><h4 class="catsub">한식 <span class="badge b-plan">만일 대비</span></h4><div class="foodgrid">
+<article class="card foodcard"><h4>젠 코리안 바비큐 (미라클 마일)</h4><div class="en">Gen Korean BBQ · Miracle Mile Shops</div>
+        <p><span class="stars">★ 4.5</span> <span class="meta2">리뷰 692개(OpenTable) · 한식 · 고기 무한리필</span></p>
+        <p><span class="walk">도보 가능</span> 호텔에서 도보 약 5분</p>
+        <p class="meta2">영업시간은 구글지도에서 확인</p><p>스트립 한복판에서 고기 구워 먹는 만일 대비 1순위. Planet Hollywood 쪽입니다.</p>
+        <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=Gen%20Korean%20BBQ%20Miracle%20Mile%20Las%20Vegas&origin=36.112334,-115.170523&travelmode=walking" target="_blank" rel="noopener">구글지도 길찾기</a></article>
+<article class="card foodcard"><h4>강남 아시안 바비큐</h4><div class="en">Gangnam Asian BBQ Dining · 4480 Paradise Rd</div>
+        <p><span class="stars">★ 4.6</span> <span class="meta2">리뷰 2,188개 · 한식 · 바비큐</span></p>
+        <p><span class="walk drive">차 이동</span> 차 약 10분</p>
+        <p class="meta2">영업 매일 12:00~24:00</p><p>현지 평이 좋은 한식 바비큐. 차나 택시로 다녀오는 거리입니다.</p>
+        <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=Gangnam%20Asian%20BBQ%20Dining%204480%20Paradise%20Rd%20Las%20Vegas&origin=36.112334,-115.170523&travelmode=driving" target="_blank" rel="noopener">구글지도 길찾기</a></article>
 </div></div>
-<div class="foodgroup"><h3>할리우드 · Loews 호텔 인근 <span class="badge b-info">3곳</span></h3><p class="mut" style="margin:0">1/28(목)~1/30(토) · 전부 도보 가능, 차 다시 움직일 필요 없음</p><div class="foodgrid">
+<div class="foodgroup"><h3>할리우드 · Loews 호텔 인근 <span class="badge b-info">식당 3 · 한식 2</span></h3><p class="mut" style="margin:0">1/28(목)~1/30(토) · 전부 도보 가능, 차 다시 움직일 필요 없음</p><h4 class="catsub">식당</h4><div class="foodgrid">
 <article class="card foodcard"><h4>무소 앤 프랭크 그릴</h4><div class="en">Musso & Frank Grill · 6667 Hollywood Blvd</div>
         <p><span class="stars">★ 4.7</span> <span class="meta2">리뷰 1,783개 · $$$ · 스테이크 · 미국</span></p>
         <p><span class="walk">도보 가능</span> 호텔에서 도보 약 7분 · 0.5km</p>
@@ -996,8 +1018,19 @@ details.detail[open] summary::after{content:"접기 ▴"}
         <p class="meta2">영업 목 11:30~21:00 · 금·토 11:30~22:00</p><p>타코와 나초 중심이라 아이들과 나눠 먹기 좋습니다.</p>
         <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=34.09954373%2C-118.32906357&origin=34.1032882%2C-118.33924069&travelmode=walking" target="_blank" rel="noopener">구글지도 길찾기</a>
         <a class="mapbtn official" href="https://www.trejostacos.com/" target="_blank" rel="noopener">공식 홈페이지</a></article>
+</div><h4 class="catsub">한식 <span class="badge b-plan">만일 대비</span></h4><div class="foodgrid">
+<article class="card foodcard"><h4>바비큐 앤 라이스</h4><div class="en">BBQ+RICE Korean BBQ Bowl · 7363 Sunset Blvd</div>
+        <p><span class="stars">★ 4.7</span> <span class="meta2">리뷰 328개 · 한식 · 덮밥</span></p>
+        <p><span class="walk">도보 가능</span> 호텔에서 도보 약 15분 · 1.2km (차 5분)</p>
+        <p class="meta2">영업 목·금 11:00~16:00, 17:00~22:00 · 토 11:00~16:00, 17:00~21:00</p><p>불고기 덮밥 중심의 가벼운 한식. 유니버설 다녀온 날 저녁으로 좋습니다.</p>
+        <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=BBQ%2BRICE%20Korean%20BBQ%20Bowl%207363%20Sunset%20Blvd%20Los%20Angeles&origin=34.1032882,-118.33924069&travelmode=walking" target="_blank" rel="noopener">구글지도 길찾기</a></article>
+<article class="card foodcard"><h4>제시보이 치킨</h4><div class="en">Jesse Boy Korean Fried Chicken · 6254 Santa Monica Blvd</div>
+        <p><span class="stars">★ 4.7</span> <span class="meta2">리뷰 459개 · 한식 · 치킨</span></p>
+        <p><span class="walk drive">차 이동</span> 차 약 8분 · 1.9km</p>
+        <p class="meta2">영업 매일 11:00~22:00</p><p>한국식 프라이드치킨. 아이들이 치킨 먹고 싶어 할 때의 대비책입니다.</p>
+        <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=Jesse%20Boy%20Korean%20Fried%20Chicken%206254%20Santa%20Monica%20Blvd%20Los%20Angeles&origin=34.1032882,-118.33924069&travelmode=driving" target="_blank" rel="noopener">구글지도 길찾기</a></article>
 </div></div>
-<div class="foodgroup"><h3>산타모니카 피어 인근 <span class="badge b-info">2곳</span></h3><p class="mut" style="margin:0">1/30(토) 해변 일정 · 피어에서 도보</p><div class="foodgrid">
+<div class="foodgroup"><h3>산타모니카 피어 인근 <span class="badge b-info">식당 2</span></h3><p class="mut" style="margin:0">1/30(토) 해변 일정 · 피어에서 도보</p><h4 class="catsub">식당</h4><div class="foodgrid">
 <article class="card foodcard"><h4>블루 플레이트 타코</h4><div class="en">Blue Plate Taco · 1515 Ocean Ave</div>
         <p><span class="stars">★ 4.5</span> <span class="meta2">리뷰 386개 · $$ · 멕시코 · 타코</span></p>
         <p><span class="walk">도보 가능</span> 피어에서 도보 약 9분 · 0.7km</p>
@@ -1013,46 +1046,68 @@ details.detail[open] summary::after{content:"접기 ▴"}
 </div></div>
 </section>
 <section id="recs">
-    <h2>추천 쇼핑 · 꼭 가볼 곳 · 먹을 것</h2>
-    <p class="lede">일정에 이미 들어간 곳 위주로, 놓치면 아쉬운 것만 골랐습니다. 더 가고 싶은 곳이 있으면 아래 의견 폼이나 투표로 알려 주세요.</p>
+    <h2>쇼핑 · 꼭 가볼 곳 · 먹을 것 — 지역별</h2>
+    <p class="lede">일정에 이미 들어간 곳 위주로, 지역마다 카테고리로 나눠 정리했습니다. 더 가고 싶은 곳이 있으면 아래 의견 폼이나 투표로 알려 주세요.</p>
     <div class="recs">
       <div class="card rec">
         <img data-asset="disneyland.jpg" alt="디즈니랜드 성">
         <div class="in">
-          <h3>쇼핑리스트</h3>
+          <h3>애너하임 <span class="badge b-info">1/22~1/25</span></h3>
+          <h4 class="catsub">쇼핑</h4>
           <ul>
             <li><b>디즈니 굿즈</b> — 파크 한정 머리띠와 인형은 현지에서만 살 수 있습니다. 아이들 기념품은 1/24까지 마무리.</li>
-            <li><b>트레이더조 에코백과 간식</b> — 가볍고 선물하기 좋은 미국 마트 대표템.</li>
             <li><b>인앤아웃 굿즈</b> — 티셔츠와 모자가 의외로 인기입니다.</li>
-            <li><b>아울렛</b> — 1/30 시타델 아울렛을 고르면 브랜드 의류·신발 할인을 노려 보세요.</li>
-            <li><b>유니버설 굿즈</b> — 닌텐도 월드 파워업 밴드는 아이들이 좋아합니다.</li>
+          </ul>
+          <h4 class="catsub">꼭 가볼 곳</h4>
+          <ul>
+            <li><b>디즈니랜드</b> — 성 앞 사진, 퍼레이드, 불꽃놀이. 인기 어트랙션은 Lightning Lane으로.</li>
+            <li><b>캘리포니아 어드벤처</b> — 픽사 피어 관람차와 어벤져스 캠퍼스, 저녁 수상 쇼.</li>
+          </ul>
+          <h4 class="catsub">먹을 것</h4>
+          <ul>
+            <li><b>인앤아웃 버거</b> — 캘리포니아 대표 버거. 애니멀 스타일 프라이도 함께.</li>
+            <li><b>디즈니 츄러스와 돌휩</b> — 파크 간식의 기본입니다.</li>
           </ul>
         </div>
       </div>
       <div class="card rec">
         <img data-asset="grand-canyon.webp" alt="그랜드캐년">
         <div class="in">
-          <h3>꼭 가볼 곳</h3>
+          <h3>라스베이거스 · 그랜드캐년 <span class="badge b-info">1/25~1/28</span></h3>
+          <h4 class="catsub">쇼핑</h4>
           <ul>
-            <li><b>디즈니랜드</b> — 성 앞 사진, 퍼레이드, 불꽃놀이. 인기 어트랙션은 Lightning Lane으로.</li>
-            <li><b>캘리포니아 어드벤처</b> — 픽사 피어 관람차와 어벤져스 캠퍼스, 저녁 수상 쇼.</li>
+            <li><b>그랜드캐년 기념품</b> — 투어 중 비지터센터에서 엽서·자석 정도만 가볍게.</li>
+          </ul>
+          <h4 class="catsub">꼭 가볼 곳</h4>
+          <ul>
             <li><b>그랜드캐년</b> — 6대 포인트와 일출. 방한복 필수.</li>
-            <li><b>유니버설 닌텐도 월드</b> — 아침에 가장 먼저 가는 게 핵심입니다.</li>
-            <li><b>산타모니카 피어</b> — 관람차와 해변, 베니스 비치까지 이어서 산책.</li>
             <li><b>벨라지오 분수쇼</b> — Paris Las Vegas 호텔 앞에서 가볍게 볼 수 있습니다.</li>
+          </ul>
+          <h4 class="catsub">먹을 것</h4>
+          <ul>
+            <li><b>라스베이거스 뷔페</b> — 1/27 저녁 안건. 투어 피로와 상의해 정하세요.</li>
           </ul>
         </div>
       </div>
       <div class="card rec">
-        <img data-asset="paris-vegas.jpg" alt="Paris Las Vegas 호텔">
+        <img data-asset="hollywood.jpg" alt="할리우드 명예의 거리">
         <div class="in">
-          <h3>먹어야 할 것</h3>
+          <h3>할리우드 · LA <span class="badge b-info">1/28~1/31</span></h3>
+          <h4 class="catsub">쇼핑</h4>
           <ul>
-            <li><b>인앤아웃 버거</b> — 캘리포니아 대표 버거. 애니멀 스타일 프라이도 함께.</li>
-            <li><b>디즈니 츄러스와 돌휩</b> — 파크 간식의 기본입니다.</li>
-            <li><b>라스베이거스 뷔페</b> — 1/27 저녁 안건. 투어 피로와 상의해 정하세요.</li>
-            <li><b>할리우드 맛집</b> — 마지막 날 저녁은 명예의 거리 근처에서 가족 식사.</li>
+            <li><b>유니버설 굿즈</b> — 닌텐도 월드 파워업 밴드는 아이들이 좋아합니다.</li>
+            <li><b>트레이더조 에코백과 간식</b> — 가볍고 선물하기 좋은 미국 마트 대표템.</li>
+            <li><b>아울렛</b> — 1/30 시타델 아울렛을 고르면 브랜드 의류·신발 할인을 노려 보세요.</li>
+          </ul>
+          <h4 class="catsub">꼭 가볼 곳</h4>
+          <ul>
+            <li><b>유니버설 닌텐도 월드</b> — 아침에 가장 먼저 가는 게 핵심입니다.</li>
+            <li><b>산타모니카 피어</b> — 관람차와 해변, 베니스 비치까지 이어서 산책.</li>
+          </ul>
+          <h4 class="catsub">먹을 것</h4>
+          <ul>
             <li><b>버터비어</b> — 유니버설 해리포터 마법 세계에서 한 잔.</li>
+            <li><b>할리우드 맛집</b> — 마지막 날 저녁은 명예의 거리 근처에서 가족 식사.</li>
           </ul>
         </div>
       </div>
@@ -2782,7 +2837,7 @@ var MapHelpers = (() => {
   });
   window.addEventListener('appinstalled',function(){deferred=null;btn.hidden=true});
   if(!standalone&&/iPhone|iPad/.test(navigator.userAgent))btn.hidden=false;
-  if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('us-trip-sw-reloaded')){sessionStorage.setItem('us-trip-sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=14',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})}
+  if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('us-trip-sw-reloaded')){sessionStorage.setItem('us-trip-sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=15',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})}
 })();
 </script></body>
 </html>

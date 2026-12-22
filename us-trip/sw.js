@@ -1,4 +1,4 @@
-const CACHE='us-trip-v14';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll([new Request('./',{cache:'reload'}),new Request('./index.html',{cache:'reload'}),new Request('./manifest.webmanifest?v=14',{cache:'reload'}),new Request('./icon.svg',{cache:'reload'})])).then(()=>self.skipWaiting()))});
+const CACHE='us-trip-v15';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll([new Request('./',{cache:'reload'}),new Request('./index.html',{cache:'reload'}),new Request('./manifest.webmanifest?v=15',{cache:'reload'}),new Request('./icon.svg',{cache:'reload'})])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('us-trip-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const req=(e.request.mode==='navigate'||e.request.destination==='document')?new Request(e.request,{cache:'no-store'}):e.request;e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
