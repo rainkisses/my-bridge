@@ -102,7 +102,7 @@ h2{font-size:1.38rem;font-weight:900;margin:0 0 4px}
 .timeline .t{font-weight:900;color:var(--blue);white-space:nowrap}
 @media(max-width:480px){.timeline div{grid-template-columns:96px 1fr}}
 .day{display:grid;grid-template-columns:300px 1fr;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
-.day .pic{position:relative;min-height:210px}
+.day .pic{position:relative;min-height:210px;overflow:hidden}
 .day .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .day .datechip{position:absolute;left:12px;top:12px;background:rgba(10,20,55,.8);color:#fff;font-weight:900;border-radius:12px;padding:5px 12px;white-space:nowrap}
 .day .body{padding:18px 20px;min-width:0}
@@ -110,8 +110,8 @@ h2{font-size:1.38rem;font-weight:900;margin:0 0 4px}
 .day ul{margin:0;padding-left:1.15em}.day li{margin:6px 0}
 .day .note{margin:12px 0 0;background:var(--goldbg);border-radius:12px;padding:10px 14px;font-size:.95rem}
 .day .note b{color:var(--gold)}
-.day .duo{display:grid;grid-template-columns:1fr 1fr;gap:3px;height:100%}
-.day .duo img{position:static;height:100%}
+.day .duo{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:3px}
+.day .duo img{position:static;width:100%;height:100%;min-height:0;object-fit:cover}
 @media(max-width:760px){.day{grid-template-columns:1fr}.day .pic{min-height:0;height:200px}}
 details.detail{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 details.detail summary{cursor:pointer;font-weight:900;padding:13px 16px;list-style:none}
