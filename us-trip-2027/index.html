@@ -245,7 +245,7 @@ details.detail[open] summary::after{content:"접기 ▴"}
 .zonerow b{color:var(--blue)}
 @media(max-width:640px){.zonerow{grid-template-columns:1fr;gap:2px}}
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=1"><meta name="theme-color" content="#14265c"><link rel="apple-touch-icon" href="https://wsrv.nl/?url=rainkisses.github.io%2Fmy-bridge%2Fus-trip-2027%2Ficon.svg%3Fv%3D1&w=180&h=180&output=png"><!-- us-trip build v15 food-regions-korean-no-overlap -->
+<link rel="manifest" href="manifest.webmanifest?v=2"><meta name="theme-color" content="#14265c"><link rel="apple-touch-icon" href="https://wsrv.nl/?url=rainkisses.github.io%2Fmy-bridge%2Fus-trip-2027%2Ficon.svg%3Fv%3D1&w=180&h=180&output=png"><!-- us-trip build v15 food-regions-korean-no-overlap -->
 </head>
 <body>
 <header class="hero">
@@ -2864,7 +2864,7 @@ var MapHelpers = (() => {
   });
   window.addEventListener('appinstalled',function(){deferred=null;btn.hidden=true});
   if(!standalone&&/iPhone|iPad/.test(navigator.userAgent))btn.hidden=false;
-  if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('us-trip-sw-reloaded')){sessionStorage.setItem('us-trip-sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=1',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})}
+  if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('us-trip-sw-reloaded')){sessionStorage.setItem('us-trip-sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=2',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})}
 })();
 </script></body>
 </html>
