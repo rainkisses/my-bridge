@@ -18,14 +18,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Ap
 img{display:block;max-width:100%}[hidden]{display:none!important}a{color:var(--blue)}
 .wrap{max-width:1060px;margin:0 auto;padding:0 16px 48px}
 .hero{position:relative;border-radius:0 0 28px 28px;overflow:hidden;color:#fff;background:var(--navy)}
-.hero .photos{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:3px;height:min(52vw,380px)}
-.hero .photos img{width:100%;height:100%;object-fit:cover}
-.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,55,.05) 30%,rgba(10,20,55,.84) 100%)}
+.hero .photos{display:block;height:min(72vw,540px)}
+.hero .photos img{width:100%;height:100%;object-fit:cover;object-position:center 36%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,55,.28) 0%,rgba(10,20,55,0) 34%,rgba(10,20,55,.18) 58%,rgba(10,20,55,.9) 100%)}
 .hero .inner{position:absolute;left:0;right:0;bottom:0;padding:20px}
 .hero .route{font-size:.95rem;font-weight:700}
-.hero h1{margin:4px 0 6px;font-size:clamp(1.7rem,6vw,2.9rem);line-height:1.18;font-weight:900}
+.hero h1{margin:6px 0 8px;font-size:clamp(2.2rem,8.5vw,3.8rem);line-height:1.12;font-weight:900;letter-spacing:-.02em;text-shadow:0 4px 24px rgba(0,0,0,.45)}
+.hero .tagline{font-size:clamp(1.02rem,3.6vw,1.3rem);font-weight:800;margin:0 0 10px;text-shadow:0 2px 14px rgba(0,0,0,.5)}
 .hero .meta{font-weight:600}.hero .meta span{white-space:nowrap}
-@media(max-width:640px){.hero .photos{grid-template-columns:1.4fr 1fr;height:300px}.hero .photos img:nth-child(3){display:none}}
+@media(max-width:640px){.hero .photos{height:460px}}
 .nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .nav a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:800;font-size:.93rem;text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
 section{margin-top:32px;scroll-margin-top:14px}
@@ -240,19 +241,18 @@ details.detail[open] summary::after{content:"접기 ▴"}
 .zonerow b{color:var(--blue)}
 @media(max-width:640px){.zonerow{grid-template-columns:1fr;gap:2px}}
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=13"><meta name="theme-color" content="#14265c"><link rel="apple-touch-icon" href="https://wsrv.nl/?url=rainkisses.github.io%2Fmy-bridge%2Fus-trip%2Ficon.svg&w=180&h=180&output=png"><!-- us-trip build v12 cache-bust -->
+<link rel="manifest" href="manifest.webmanifest?v=14"><meta name="theme-color" content="#14265c"><link rel="apple-touch-icon" href="https://wsrv.nl/?url=rainkisses.github.io%2Fmy-bridge%2Fus-trip%2Ficon.svg&w=180&h=180&output=png"><!-- us-trip build v14 single-hero -->
 </head>
 <body>
 <header class="hero">
   <div class="photos">
     <img data-asset="disneyland.jpg" alt="밤하늘 불꽃놀이 아래 애너하임 디즈니랜드 잠자는 숲속의 공주 성">
-    <img data-asset="grand-canyon.webp" alt="그랜드캐년 사우스림 일출">
-    <img data-asset="las-vegas.jpg" alt="밤의 라스베이거스 스트립">
   </div>
   <div class="shade"></div>
   <div class="inner wrap" style="padding-left:20px;padding-right:20px">
     <div class="route">민기하우스 → 인천공항 → 미국 서부 → 인천공항 → 민기하우스</div>
     <h1>미국 서부 가족여행</h1>
+    <p class="tagline">디즈니의 불꽃 아래서 시작해, 그랜드캐년과 할리우드까지</p>
     <div class="meta"><span>2027년 1월 22일(금) ~ 2월 1일(월)</span> · <span>서창훈 · 이주향 · 서민영 · 서민기</span> · <span>4명</span></div>
   </div>
 </header>
@@ -2782,7 +2782,7 @@ var MapHelpers = (() => {
   });
   window.addEventListener('appinstalled',function(){deferred=null;btn.hidden=true});
   if(!standalone&&/iPhone|iPad/.test(navigator.userAgent))btn.hidden=false;
-  if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('us-trip-sw-reloaded')){sessionStorage.setItem('us-trip-sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=13',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})}
+  if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('us-trip-sw-reloaded')){sessionStorage.setItem('us-trip-sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=14',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})}
 })();
 </script></body>
 </html>
