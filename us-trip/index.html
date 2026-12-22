@@ -23,6 +23,10 @@ img{display:block;max-width:100%}[hidden]{display:none!important}a{color:var(--b
 .hero .shade{display:none}
 .hero .inner{position:static;padding:22px 20px 26px;background:var(--navy)}
 .hero .route{font-size:.95rem;font-weight:700}
+.hero .topline{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.hero .dday{background:#fbbf24;color:#3a2403;font-weight:900;font-size:.98rem;border-radius:999px;padding:6px 15px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.hero .spots{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hero .spots span{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 15px;font-weight:800;font-size:.94rem;white-space:nowrap}
 .hero h1{margin:6px 0 8px;font-size:clamp(2.2rem,8.5vw,3.8rem);line-height:1.12;font-weight:900;letter-spacing:-.02em;}
 .hero .tagline{font-size:clamp(1.02rem,3.6vw,1.3rem);font-weight:800;margin:0 0 10px;}
 .hero .meta{font-weight:600}.hero .meta span{white-space:nowrap}
@@ -241,7 +245,7 @@ details.detail[open] summary::after{content:"접기 ▴"}
 .zonerow b{color:var(--blue)}
 @media(max-width:640px){.zonerow{grid-template-columns:1fr;gap:2px}}
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=15"><meta name="theme-color" content="#14265c"><link rel="apple-touch-icon" href="https://wsrv.nl/?url=rainkisses.github.io%2Fmy-bridge%2Fus-trip%2Ficon.svg&w=180&h=180&output=png"><!-- us-trip build v15 food-regions-korean-no-overlap -->
+<link rel="manifest" href="manifest.webmanifest?v=17"><meta name="theme-color" content="#14265c"><link rel="apple-touch-icon" href="https://wsrv.nl/?url=rainkisses.github.io%2Fmy-bridge%2Fus-trip%2Ficon.svg&w=180&h=180&output=png"><!-- us-trip build v15 food-regions-korean-no-overlap -->
 </head>
 <body>
 <header class="hero">
@@ -250,11 +254,15 @@ details.detail[open] summary::after{content:"접기 ▴"}
   </div>
   <div class="shade"></div>
   <div class="inner wrap" style="padding-left:20px;padding-right:20px">
-    <div class="route">민기하우스 → 인천공항 → 미국 서부 → 인천공항 → 민기하우스</div>
+    <div class="topline"><span class="dday" id="dday">출발까지 D-31</span><span class="route">민기하우스 → 인천공항 → 미국 서부 → 인천공항 → 민기하우스</span></div>
     <h1>미국 서부 가족여행</h1>
     <p class="tagline">디즈니의 불꽃 아래서 시작해, 그랜드캐년과 할리우드까지</p>
     <div class="meta"><span>2027년 1월 22일(금) ~ 2월 1일(월)</span> · <span>서창훈 · 이주향 · 서민영 · 서민기</span> · <span>4명</span></div>
+    <div class="spots"><span>애너하임 디즈니</span><span>라스베이거스</span><span>그랜드캐년</span><span>할리우드 · LA</span></div>
   </div>
+  <script>
+  (function(){var el=document.getElementById('dday');if(!el)return;var now=new Date();var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());var depart=new Date(2027,0,22);var diff=Math.round((depart-today)/86400000);el.textContent=diff>0?'출발까지 D-'+diff:(diff===0?'오늘 출발!':'여행 중');})();
+  </script>
 </header>
 <main class="wrap">
   <div class="tabbar" role="tablist" aria-label="여행 계획 탭">
@@ -637,12 +645,12 @@ details.detail[open] summary::after{content:"접기 ▴"}
       <div class="costrow rec">
         <span><b>자차 + 장기·예약주차</b> <span class="badge b-ok">가성비 추천</span></span>
         <span class="amt">약 49,000원</span>
-        <span>1/22 입차 ~ 2/1 출차 약 10일 8시간, 일 최대 9,000원 기준 약 98,000원에서 <b>다자녀 50% 감면</b> 적용. 톨비·유류비 별도.</span>
+        <span>1/22 입차 ~ 2/1 출차 약 10일 8시간, 일 최대 9,000원 기준 약 98,000원에서 <b>다자녀 50% 감면</b>(사전등록 시) 적용. 제2터미널 예약주차장은 장기주차장 북서쪽이라 터미널까지 순환셔틀을 타야 하고 걸어갈 거리가 아닙니다. 가까운 단기주차장은 하루 최대 24,000원·예약 불가입니다. 톨비·유류비 별도.</span>
       </div>
       <div class="costrow">
         <span><b>자차 + 발렛(주차대행)</b></span>
-        <span class="amt">약 69,000원</span>
-        <span>위 주차비 약 49,000원 + 대행료 20,000원. 셔틀 없이 터미널 앞에서 차를 맡기고 찾습니다. 톨비·유류비 별도.</span>
+        <span class="amt">약 49,000원~69,000원</span>
+        <span>주차료 약 49,000원(장기주차장 요금, 하루 최대 9,000원, 다자녀 50% 감면 사전등록 시) + 대행료 20,000원. 신한 RPM+ Platinum# 공항발레파킹(월 3회, 전월 12월 이용금액 30만원 이상, 사전예약 필요) 조건을 채우면 무료인 것은 대행료 20,000원뿐이고 주차료는 별도라 약 49,000원입니다. 셔틀 없이 터미널 앞에서 차를 맡기고 찾습니다. 톨비·유류비 별도.</span>
       </div>
       <div class="costrow">
         <span><b>공항버스 8877</b> (광교 방면)</span>
@@ -654,7 +662,8 @@ details.detail[open] summary::after{content:"접기 ▴"}
         <span class="amt">131,200원</span>
         <span>성인 16,400원 × 4명 × 왕복. 자차보다 약 8만 원 비싸고 정류장 이동까지 해야 합니다.</span>
       </div>
-      <p class="notice"><b>결론</b> · 다자녀 감면을 등록하면 톨비·유류비를 더해도 자차가 가장 쌉니다. 집 앞에서 캐리어를 실으면 끝이라 아이들 이동도 가장 편하고, 귀국일 밤에도 버스 시간에 쫓기지 않습니다. 단기주차장(일 24,000원)에 세우면 10일에 24만 원이 넘으니 <b>장기·예약주차장</b>으로 가세요.</p>
+      <p class="notice"><b>결론</b> · 다자녀 감면을 등록하면 톨비·유류비를 더해도 자차가 가장 쌉니다. 집 앞에서 캐리어를 실으면 끝이라 아이들 이동도 가장 편하고, 귀국일 밤에도 버스 시간에 쫓기지 않습니다. 단기주차장(하루 최대 24,000원·예약 불가)에 세우면 10일에 24만 원이 넘으니 <b>장기·예약주차장</b>으로 가세요.</p>
+      <p class="notice"><b>발렛 vs 예약주차</b> · 아직 둘 중 선택 전입니다. 발렛은 터미널 앞에서 맡기고 찾고, RPM 조건을 채우면 대행료 20,000원만 무료이며 주차료는 별도입니다. 예약주차는 대행료가 없지만 장기주차장 북서쪽에서 순환셔틀을 타야 합니다. 발렛을 예약하면 예약주차장은 따로 예약하지 않습니다. 둘 중 하나만 예약하세요.</p>
     </div>
 
     <div class="card" style="margin-top:14px">
@@ -662,8 +671,8 @@ details.detail[open] summary::after{content:"접기 ▴"}
       <p class="mut" style="margin:0 0 10px">둘 다 지금 바로 할 수 있습니다. 1번은 필수, 2번은 둘 중 하나만 고르면 됩니다.</p>
       <div class="timeline">
         <div><span class="t">1. 다자녀 등록</span><span><b>주차비 반값의 핵심입니다.</b> 2자녀 이상, 막내 만 18세 이하 가구가 대상이고, 현장에서는 감면이 안 되니 <b>출발 전에 사전등록 승인</b>을 받아야 합니다. 인천공항 주차 예약 사이트에서 다자녀감면 사전신청 → 본인 인증, 차량번호 입력, 자동차등록증과 주민등록등본(또는 가족관계증명서) 제출. 승인까지 며칠 걸릴 수 있어 <b>늦어도 1/15까지</b> 신청하세요. 놓쳤다면 출차 후 30일 이내 사후환불 신청도 가능합니다.</span></div>
-        <div><span class="t">2-A. 예약주차</span><span>같은 사이트에서 제2터미널 예약주차장을 예약합니다. 입차 45일 전부터 4시간 전까지 가능해 <b>지금 바로 예약할 수 있습니다.</b> 보증금 10,000원은 카드로 결제하고, 정상 이용 후 출차하면 승인 취소됩니다. 입차는 예약 시각 4시간 전~후까지 가능합니다. 주의: 예약주차장과 장기주차장은 입구가 다릅니다. 예약했으면 반드시 예약주차장으로 들어가세요.</span></div>
-        <div><span class="t">2-B. 발렛 예약</span><span><b>지금 예약 가능합니다.</b> 제2터미널 공식 주차대행 아마노코리아는 출발 60일 전부터 예약을 받아, 1/22 출발분은 이미 예약 창이 열려 있습니다(2026년 12월 22일 확인). <b>예약 필수, 현장접수 불가</b>이고 날짜별 잔여 대수는 실시간으로 마감될 수 있으니 오늘 바로 예약하는 게 좋습니다. 맡기는 곳은 단기주차장 지하 1층 서편 110~112번, 찾는 곳은 지하 1층 동편 210번 앞 정산실입니다. 대행료 20,000원은 차량을 찾을 때 결제하고 주차료는 별도입니다. 발렛을 예약하면 예약주차장은 따로 예약하지 않아도 됩니다. 제휴 프리미엄 카드가 있으면 대행료가 무료일 수 있으니 카드 혜택을 확인하세요. 비슷한 이름의 사설 업체와 헷갈리지 않게 공식 예약 경로로만 예약하세요.</span></div>
+        <div><span class="t">2-A. 예약주차</span><span>같은 사이트에서 제2터미널 예약주차장을 예약합니다. 입차 45일 전부터 4시간 전까지 가능해 <b>지금 바로 예약할 수 있습니다.</b> 보증금 10,000원은 카드로 결제하고, 정상 이용 후 출차하면 승인 취소됩니다. 입차는 예약 시각 4시간 전~후까지 가능합니다. 주의: 예약주차장과 장기주차장은 입구가 다릅니다. 예약했으면 반드시 예약주차장으로 들어가세요. 제2터미널 예약주차장은 장기주차장 북서쪽이라 터미널까지 순환셔틀을 타야 하고 걸어갈 거리가 아닙니다. 가까운 단기주차장은 하루 최대 24,000원이고 예약이 안 됩니다.</span></div>
+        <div><span class="t">2-B. 발렛 예약</span><span><b>지금 예약 가능합니다.</b> 제2터미널 공식 주차대행 아마노코리아는 출발 60일 전부터 예약을 받아, 1/22 출발분은 이미 예약 창이 열려 있습니다(2026년 12월 22일 확인). <b>예약 필수, 현장접수 불가</b>이고 날짜별 잔여 대수는 실시간으로 마감될 수 있으니 오늘 바로 예약하는 게 좋습니다. 맡기는 곳은 단기주차장 지하 1층 서편 110~112번, 찾는 곳은 지하 1층 동편 210번 앞 정산실입니다. 대행료 20,000원은 차량을 찾을 때 결제하고 주차료는 별도입니다(장기주차장 요금, 하루 최대 9,000원, 다자녀 50% 감면은 사전등록 시 적용 가능). 신한 RPM+ Platinum# 공항발레파킹은 월 3회, 전월(12월) 이용금액 30만원 이상 조건에서 사전예약하면 대행료 20,000원이 무료이고 주차료는 그대로 냅니다. 발렛을 예약하면 예약주차장은 따로 예약하지 않습니다. 비슷한 이름의 사설 업체와 헷갈리지 않게 공식 예약 경로로만 예약하세요.</span></div>
       </div>
       <div class="chips">
         <a href="https://parking.airport.kr/reserve/main" target="_blank" rel="noopener">인천공항 주차예약 · 다자녀 등록</a>
@@ -878,8 +887,8 @@ details.detail[open] summary::after{content:"접기 ▴"}
     <div class="valetbox">
       <h3>발렛 예약, 지금 가능합니다 <span class="badge b-ok">확인 완료</span></h3>
       <p>인천공항 제2터미널 공식 주차대행 <b>아마노코리아</b>는 <b>출발 60일 전부터</b> 예약을 받습니다. 1/22 출발분은 이미 예약 창이 열려 있어 지금 바로 예약할 수 있습니다(2026년 12월 22일 확인).</p>
-      <p><b>예약 필수, 현장접수 불가</b>입니다. 날짜별 잔여 대수는 실시간으로 마감될 수 있으니 오늘 예약하는 게 좋습니다. 대행료 <b>20,000원</b>은 차를 찾을 때 결제하고 주차료는 별도입니다(다자녀 감면 적용 시 주차료 약 49,000원). 맡기는 곳은 단기주차장 지하 1층 서편 110~112번, 찾는 곳은 지하 1층 동편 210번 앞 정산실입니다.</p>
-      <p>발렛을 예약하면 예약주차장은 따로 예약하지 않아도 됩니다. 더 싸게 가려면 대행료 없는 예약주차장(셔틀 이동)도 같은 시기부터 예약할 수 있습니다.</p>
+      <p><b>예약 필수, 현장접수 불가</b>입니다. 날짜별 잔여 대수는 실시간으로 마감될 수 있으니 오늘 예약하는 게 좋습니다. 대행료 <b>20,000원</b>은 차를 찾을 때 결제하고 주차료는 별도입니다(장기주차장 요금 하루 최대 9,000원, 다자녀 50% 감면 사전등록 시 주차료 약 49,000원). 신한 RPM+ Platinum# 공항발레파킹(월 3회, 전월 12월 이용금액 30만원 이상, 사전예약 필요) 조건을 채우면 무료인 것은 대행료 20,000원뿐입니다. 맡기는 곳은 단기주차장 지하 1층 서편 110~112번, 찾는 곳은 지하 1층 동편 210번 앞 정산실입니다.</p>
+      <p>발렛을 예약하면 예약주차장은 따로 예약하지 않습니다. 대행료 없는 예약주차장도 선택지인데, 제2터미널 예약주차장은 장기주차장 북서쪽이라 터미널까지 순환셔틀을 타야 하고 걸어갈 거리가 아닙니다(가까운 단기주차장은 하루 최대 24,000원·예약 불가). 아직 둘 중 선택 전이니 비교해 하나만 예약하세요.</p>
       <div class="chips">
         <a href="https://valet.amanopark.co.kr/" target="_blank" rel="noopener">아마노코리아 발렛 예약하기</a>
         <a href="https://parking.airport.kr/reserve/main" target="_blank" rel="noopener">인천공항 주차예약 · 다자녀 등록</a>
@@ -894,14 +903,14 @@ details.detail[open] summary::after{content:"접기 ▴"}
         <button type="button" id="prepReset">체크 모두 해제</button>
       </div>
     </div>
-<div class="checkgroup"><h3>지금 바로 · 12월 안에</h3><p class="gsub">마감되거나 승인에 시간이 걸리는 것부터, 중요도 순입니다.</p><div class="checkitem" data-id="valet" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>발렛 또는 예약주차 중 하나 예약</b> · 발렛은 지금 예약 가능합니다(아래 안내 참고). 예약주차가 2만 원 싸고, 발렛은 셔틀 없이 차를 맡기고 찾습니다. 둘 중 하나만 예약하세요.<span class="checklinks"><a href="https://valet.amanopark.co.kr/" target="_blank" rel="noopener">발렛 예약하기</a><a href="https://parking.airport.kr/reserve/main" target="_blank" rel="noopener">예약주차·다자녀 등록</a></span></span><span class="prio ">1순위</span></div>
+<div class="checkgroup"><h3>지금 바로 · 12월 안에</h3><p class="gsub">마감되거나 승인에 시간이 걸리는 것부터, 중요도 순입니다.</p><div class="checkitem" data-id="valet" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>발렛 예약(지금 가능) 또는 예약주차 중 하나 예약</b> · 아직 둘 중 선택 전입니다. 발렛은 지금 사전예약할 수 있고 셔틀 없이 차를 맡기고 찾지만, 무료인 것은 RPM 조건 충족 시 대행료 20,000원뿐이고 주차료는 별도입니다. 예약주차는 대행료가 없지만 장기주차장 북서쪽에서 순환셔틀을 타야 합니다. 발렛을 예약하면 예약주차장은 따로 예약하지 않습니다. 둘 중 하나만 예약하세요.<span class="checklinks"><a href="https://valet.amanopark.co.kr/" target="_blank" rel="noopener">발렛 예약하기</a><a href="https://parking.airport.kr/reserve/main" target="_blank" rel="noopener">예약주차·다자녀 등록</a></span></span><span class="prio ">1순위</span></div>
 <div class="checkitem" data-id="multichild" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>다자녀 주차 50% 감면 사전등록 신청</b> · 자동차등록증과 주민등록등본(또는 가족관계증명서) 준비. 현장에서는 감면이 안 되고 승인까지 며칠 걸릴 수 있어 지금 신청하세요.<span class="checklinks"><a href="https://parking.airport.kr/reserve/main" target="_blank" rel="noopener">다자녀 사전등록</a></span></span><span class="prio ">2순위</span></div>
 <div class="checkitem" data-id="esta" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>ESTA 4명 신청</b> · 공식 사이트에서 1인 40.62달러, 아이도 각자 받아야 합니다. 승인 후 2년 유효, 수수료를 더 받는 대행사이트를 조심하세요.<span class="checklinks"><a href="https://esta.cbp.dhs.gov/" target="_blank" rel="noopener">ESTA 공식 신청</a></span></span><span class="prio ">3순위</span></div>
 <div class="checkitem" data-id="license" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>국제운전면허증 발급</b> · 새 영문 운전면허증은 국제운전면허증이 아닙니다. 캘리포니아·네바다 렌터카용으로 따로 발급받고, 한국 운전면허증도 함께 챙기세요.</span><span class="prio mid">4순위</span></div>
 <div class="checkitem" data-id="universal" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>유니버설 스튜디오 티켓 구매</b> · 1/29(금) 일정입니다. 구매하면 캡처를 아래 폼으로 보내 주세요.</span><span class="prio mid">5순위</span></div>
 <div class="checkitem" data-id="moves" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>남은 이동 확정</b> · LAX → 애너하임, 애너하임 → 라스베이거스, 렌터카(1/28 라스베이거스 대여 → 1/31 LAX 반납) 예약까지 확정하세요.</span><span class="prio mid">6순위</span></div>
 <div class="checkitem" data-id="insurance" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>여행자보험 가입</b> · 가입하고 증권을 캡처로 저장해 두세요.</span><span class="prio low">7순위</span></div>
-<div class="checkitem" data-id="card-benefit" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>발렛 무료 제휴카드 확인</b> · 프리미엄 제휴카드가 있으면 대행료 20,000원이 무료일 수 있습니다. 소지 카드 혜택을 확인하세요.</span><span class="prio low">8순위</span></div></div>
+<div class="checkitem" data-id="card-benefit" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>12월 RPM 실적 30만원 확인</b> · 신한 RPM+ Platinum# 공항발레파킹은 월 3회, 전월(12월) 이용금액 30만원 이상이어야 사전예약 시 대행료 20,000원이 무료입니다(주차료는 별도, 장기주차장 하루 최대 9,000원·다자녀 50% 감면 사전등록 시 적용 가능). 12월 실적을 먼저 확인하세요.<span class="checklinks"><a href="https://valet.amanopark.co.kr/" target="_blank" rel="noopener">발렛 예약 바로가기</a></span></span><span class="prio low">8순위</span></div></div>
 <div class="checkgroup"><h3>1/15(금)까지</h3><p class="gsub">출발 일주일 전 점검입니다.</p><div class="checkitem" data-id="multichild-ok" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>다자녀 감면 승인 확인</b> · 승인이 안 됐으면 서류를 보완해 다시 신청하세요. 놓치면 출차 후 30일 이내 사후환불 신청도 가능합니다.</span><span class="prio ">1순위</span></div>
 <div class="checkitem" data-id="passport" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>여권 4개 확인</b> · 전자여권인지, 체류 기간 동안 유효한지, 찢어지거나 낙서가 없는지 확인하세요.</span><span class="prio ">2순위</span></div>
 <div class="checkitem" data-id="cards" role="checkbox" aria-checked="false" tabindex="0"><span class="box" aria-hidden="true"></span><span class="txt"><b>해외결제 카드 준비</b> · 해외사용 설정과 한도 확인. 호텔·렌터카 보증용으로 운전자 본인 명의 카드가 꼭 필요합니다.</span><span class="prio mid">3순위</span></div>
@@ -934,10 +943,10 @@ details.detail[open] summary::after{content:"접기 ▴"}
   <section id="food">
     <h2>먹거리 · 쇼핑 — 지역별, 카테고리별</h2>
     <p class="lede">지역(애너하임 · 라스베이거스 · 할리우드 · 산타모니카) 아래에 카테고리(식당 / 한식 · 만일 대비)로 나눴습니다. 쇼핑 · 꼭 가볼 곳 · 먹을 것도 지역별로 정리했습니다. 미국 식당은 구글지도로 연결했습니다.</p>
-    <div class="criteria"><b>선정 기준</b> · 식당은 평점 4.4 이상, 리뷰 300개 이상인 곳만 예외 없이 골랐습니다. 한식은 만일 대비라 숙소 가까운 곳을 평점·리뷰 수와 함께 따로 표시했습니다. 평점은 소수 첫째 자리까지, 2026년 12월 22일 확인 기준입니다.</div>
+    <div class="criteria"><b>선정 기준</b> · 식당은 평점 4.4 이상, 리뷰 300개 이상인 곳만 예외 없이 골랐습니다. 한식·만일 대비는 숙소·일정 동선에서 갈 만한 곳을 평점·리뷰 수(확인된 곳만)와 함께 따로 표시했습니다. 산타모니카는 도보권 한식당이 없어 차로 갈 후보만 적었습니다. 평점은 소수 첫째 자리까지, 2026년 12월 22일 확인 기준입니다.</div>
     <div class="chips" aria-label="미국 숙소와 관광지 구글지도">
 <a href="https://www.google.com/maps/search/?api=1&query=Fairfield%20by%20Marriott%20Anaheim%20Resort%201460%20S%20Harbor%20Blvd%20Anaheim" target="_blank" rel="noopener">Fairfield 호텔 · 구글지도</a><a href="https://www.google.com/maps/search/?api=1&query=Disneyland%20Park%20Anaheim" target="_blank" rel="noopener">디즈니랜드 · 구글지도</a><a href="https://www.google.com/maps/search/?api=1&query=Paris%20Las%20Vegas%20Hotel" target="_blank" rel="noopener">Paris Las Vegas · 구글지도</a><a href="https://www.google.com/maps/search/?api=1&query=Loews%20Hollywood%20Hotel%201755%20N%20Highland%20Ave" target="_blank" rel="noopener">Loews Hollywood 호텔 · 구글지도</a><a href="https://www.google.com/maps/search/?api=1&query=Universal%20Studios%20Hollywood" target="_blank" rel="noopener">유니버설 스튜디오 · 구글지도</a><a href="https://www.google.com/maps/search/?api=1&query=Santa%20Monica%20Pier" target="_blank" rel="noopener">산타모니카 피어 · 구글지도</a><a href="https://www.google.com/maps/search/?api=1&query=Los%20Angeles%20International%20Airport" target="_blank" rel="noopener">LAX 공항 · 구글지도</a></div>
-<div class="foodgroup"><h3>애너하임 · 디즈니랜드 인근 <span class="badge b-info">식당 3 · 한식 2</span></h3><p class="mut" style="margin:0">1/22(금)~1/25(월) · Fairfield 호텔 기준</p><h4 class="catsub">식당</h4><div class="foodgrid">
+<div class="foodgroup"><h3>애너하임 · 디즈니랜드 인근 <span class="badge b-info">식당 3 · 한식 3</span></h3><p class="mut" style="margin:0">1/22(금)~1/25(월) · Fairfield 호텔 기준</p><h4 class="catsub">식당</h4><div class="foodgrid">
 <article class="card foodcard"><h4>애너하임 패킹 디스트릭트</h4><div class="en">Anaheim Packing District</div>
         <p><span class="stars">★ 4.6</span> <span class="meta2">리뷰 1,732개 · $$ · 푸드홀</span></p>
         <p><span class="walk drive">차 이동</span> 차 약 6분 · 2.9km (도보 42분)</p>
@@ -967,8 +976,14 @@ details.detail[open] summary::after{content:"접기 ▴"}
         <p><span class="walk drive">차 이동</span> 차 약 8분 · 2.9km</p>
         <p class="meta2">영업 금·토 10:30~20:30 · 일요일 휴무</p><p>불고기·삼겹살 덮밥에 김치까지. 일요일은 쉬니 금·토에만 가세요.</p>
         <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=Craft%20Bowl%202117%20E%20Ball%20Rd%20Anaheim%20CA&origin=33.8114544,-117.9136473&travelmode=driving" target="_blank" rel="noopener">구글지도 길찾기</a></article>
+<article class="card foodcard"><h4>모란각 (가든그로브)</h4><div class="en">Mo Ran Gak · 9651 Garden Grove Blvd</div>
+        <p><span class="stars">★ 4.5</span> <span class="meta2">리뷰 2,209개 · 한식 · 고기 · 냉면</span></p>
+        <p><span class="walk drive">차 이동</span> 호텔에서 차 약 13분 · 15.3km</p>
+        <p class="meta2">영업 금·토·일 11:00~21:30 · 월요일 휴무</p><p>한국 음식이 그리울 때 가는 한인타운 고깃집. 냉면도 유명합니다.</p>
+        <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=33.774364%2C-117.964266&origin=33.8114544%2C-117.9136473&travelmode=driving" target="_blank" rel="noopener">구글지도 길찾기</a>
+        <a class="mapbtn official" href="https://morangakkbbq.com/" target="_blank" rel="noopener">공식 홈페이지</a></article>
 </div></div>
-<div class="foodgroup"><h3>라스베이거스 · Paris 호텔 인근 <span class="badge b-info">식당 3 · 한식 2</span></h3><p class="mut" style="margin:0">1/25(월) · 1/27(수) 저녁 · 전부 도보, 차 필요 없음</p><h4 class="catsub">식당</h4><div class="foodgrid">
+<div class="foodgroup"><h3>라스베이거스 · Paris 호텔 인근 <span class="badge b-info">식당 3 · 한식 3</span></h3><p class="mut" style="margin:0">1/25(월) · 1/27(수) 저녁 · 식당은 도보 중심, 한식 일부는 차 이동</p><h4 class="catsub">식당</h4><div class="foodgrid">
 <article class="card foodcard"><h4>몽아미 가비</h4><div class="en">Mon Ami Gabi · Paris Las Vegas 안</div>
         <p><span class="stars">★ 4.6</span> <span class="meta2">리뷰 6,684개 · $$$ · 프랑스 · 스테이크</span></p>
         <p><span class="walk">도보 가능</span> 호텔 안 · 도보 약 2분</p>
@@ -998,8 +1013,14 @@ details.detail[open] summary::after{content:"접기 ▴"}
         <p><span class="walk drive">차 이동</span> 차 약 10분</p>
         <p class="meta2">영업 매일 12:00~24:00</p><p>현지 평이 좋은 한식 바비큐. 차나 택시로 다녀오는 거리입니다.</p>
         <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=Gangnam%20Asian%20BBQ%20Dining%204480%20Paradise%20Rd%20Las%20Vegas&origin=36.112334,-115.170523&travelmode=driving" target="_blank" rel="noopener">구글지도 길찾기</a></article>
+<article class="card foodcard"><h4>코트 베가스</h4><div class="en">COTE Vegas · 3355 S Las Vegas Blvd</div>
+        <p><span class="stars">★ 4.7</span> <span class="meta2">리뷰 696개 · $$$ · 한식 · 스테이크</span></p>
+        <p><span class="walk">도보 가능</span> 호텔에서 도보 약 23분 · 1.6km</p>
+        <p class="meta2">영업 월·수 17:00~23:00</p><p>스트립에서 걸어가는 고급 한식 고깃집. 가격이 비싸니 만일 대비용입니다.</p>
+        <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=36.12348%2C-115.16912&origin=36.112334%2C-115.170523&travelmode=walking" target="_blank" rel="noopener">구글지도 길찾기</a>
+        <a class="mapbtn official" href="https://www.cotekoreansteakhouse.com/" target="_blank" rel="noopener">공식 홈페이지</a></article>
 </div></div>
-<div class="foodgroup"><h3>할리우드 · Loews 호텔 인근 <span class="badge b-info">식당 3 · 한식 2</span></h3><p class="mut" style="margin:0">1/28(목)~1/30(토) · 전부 도보 가능, 차 다시 움직일 필요 없음</p><h4 class="catsub">식당</h4><div class="foodgrid">
+<div class="foodgroup"><h3>할리우드 · Loews 호텔 인근 <span class="badge b-info">식당 3 · 한식 2</span></h3><p class="mut" style="margin:0">1/28(목)~1/30(토) · 식당은 도보 중심, 한식 일부는 차 이동</p><h4 class="catsub">식당</h4><div class="foodgrid">
 <article class="card foodcard"><h4>무소 앤 프랭크 그릴</h4><div class="en">Musso & Frank Grill · 6667 Hollywood Blvd</div>
         <p><span class="stars">★ 4.7</span> <span class="meta2">리뷰 1,783개 · $$$ · 스테이크 · 미국</span></p>
         <p><span class="walk">도보 가능</span> 호텔에서 도보 약 7분 · 0.5km</p>
@@ -1020,17 +1041,18 @@ details.detail[open] summary::after{content:"접기 ▴"}
         <a class="mapbtn official" href="https://www.trejostacos.com/" target="_blank" rel="noopener">공식 홈페이지</a></article>
 </div><h4 class="catsub">한식 <span class="badge b-plan">만일 대비</span></h4><div class="foodgrid">
 <article class="card foodcard"><h4>바비큐 앤 라이스</h4><div class="en">BBQ+RICE Korean BBQ Bowl · 7363 Sunset Blvd</div>
-        <p><span class="stars">★ 4.7</span> <span class="meta2">리뷰 328개 · 한식 · 덮밥</span></p>
-        <p><span class="walk">도보 가능</span> 호텔에서 도보 약 15분 · 1.2km (차 5분)</p>
-        <p class="meta2">영업 목·금 11:00~16:00, 17:00~22:00 · 토 11:00~16:00, 17:00~21:00</p><p>불고기 덮밥 중심의 가벼운 한식. 유니버설 다녀온 날 저녁으로 좋습니다.</p>
-        <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=BBQ%2BRICE%20Korean%20BBQ%20Bowl%207363%20Sunset%20Blvd%20Los%20Angeles&origin=34.1032882,-118.33924069&travelmode=walking" target="_blank" rel="noopener">구글지도 길찾기</a></article>
+        <p><span class="stars">★ 4.7</span> <span class="meta2">리뷰 328개 · $$ · 한식 · 덮밥</span></p>
+        <p><span class="walk drive">차 이동</span> 호텔에서 차 약 4분 · 1.7km (도보 약 24분)</p>
+        <p class="meta2">영업 목·금 11:00~16:00 · 17:00~22:00, 토 17:00~21:00 · 일요일 휴무</p><p>불고기·제육 덮밥으로 가볍게 한국 맛을 채우기 좋습니다.</p>
+        <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=34.09831%2C-118.35041&origin=34.1032882%2C-118.33924069&travelmode=driving" target="_blank" rel="noopener">구글지도 길찾기</a>
+        <a class="mapbtn official" href="https://www.bbqrice.com/weho" target="_blank" rel="noopener">공식 홈페이지</a></article>
 <article class="card foodcard"><h4>제시보이 치킨</h4><div class="en">Jesse Boy Korean Fried Chicken · 6254 Santa Monica Blvd</div>
         <p><span class="stars">★ 4.7</span> <span class="meta2">리뷰 459개 · 한식 · 치킨</span></p>
         <p><span class="walk drive">차 이동</span> 차 약 8분 · 1.9km</p>
         <p class="meta2">영업 매일 11:00~22:00</p><p>한국식 프라이드치킨. 아이들이 치킨 먹고 싶어 할 때의 대비책입니다.</p>
         <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=Jesse%20Boy%20Korean%20Fried%20Chicken%206254%20Santa%20Monica%20Blvd%20Los%20Angeles&origin=34.1032882,-118.33924069&travelmode=driving" target="_blank" rel="noopener">구글지도 길찾기</a></article>
 </div></div>
-<div class="foodgroup"><h3>산타모니카 피어 인근 <span class="badge b-info">식당 2</span></h3><p class="mut" style="margin:0">1/30(토) 해변 일정 · 피어에서 도보</p><h4 class="catsub">식당</h4><div class="foodgrid">
+<div class="foodgroup"><h3>산타모니카 피어 인근 <span class="badge b-info">식당 2 · 한식 후보 1</span></h3><p class="mut" style="margin:0">1/30(토) 해변 일정 · 피어에서 도보</p><h4 class="catsub">식당</h4><div class="foodgrid">
 <article class="card foodcard"><h4>블루 플레이트 타코</h4><div class="en">Blue Plate Taco · 1515 Ocean Ave</div>
         <p><span class="stars">★ 4.5</span> <span class="meta2">리뷰 386개 · $$ · 멕시코 · 타코</span></p>
         <p><span class="walk">도보 가능</span> 피어에서 도보 약 9분 · 0.7km</p>
@@ -1043,6 +1065,11 @@ details.detail[open] summary::after{content:"접기 ▴"}
         <p class="meta2">영업 토 10:30~23:00</p><p>피어 관람차 바로 옆이라 동선이 가장 짧습니다.</p>
         <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=34.00970864%2C-118.49714712&origin=34.00826226%2C-118.49880874&travelmode=walking" target="_blank" rel="noopener">구글지도 길찾기</a>
         <a class="mapbtn official" href="https://www.bubbagump.com/location/bubba-gump-santa-monica-ca/" target="_blank" rel="noopener">공식 홈페이지</a></article>
+</div><h4 class="catsub">한식 <span class="badge b-plan">만일 대비 · 차로 갈 후보</span></h4><div class="foodgrid">
+<article class="card foodcard"><h4>진쿡 (Jincook)</h4><div class="en">Jincook · 3001 Wilshire Blvd</div>
+        <p><span class="walk drive">차 이동</span> 피어 도보권 한식당은 없음(확인되지 않음). 차로 갈 만한 후보입니다.</p>
+        <p class="meta2">영업 토요일 11:30~24:00</p><p>설렁탕·갈비찜·부대찌개·떡볶이가 있습니다.</p>
+        <a class="mapbtn g" href="https://www.google.com/maps/dir/?api=1&destination=34.03943%2C-118.473648&origin=34.00826226%2C-118.49880874&travelmode=driving" target="_blank" rel="noopener">구글지도 길찾기</a></article>
 </div></div>
 </section>
 <section id="recs">
@@ -2837,7 +2864,7 @@ var MapHelpers = (() => {
   });
   window.addEventListener('appinstalled',function(){deferred=null;btn.hidden=true});
   if(!standalone&&/iPhone|iPad/.test(navigator.userAgent))btn.hidden=false;
-  if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('us-trip-sw-reloaded')){sessionStorage.setItem('us-trip-sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=15',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})}
+  if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('us-trip-sw-reloaded')){sessionStorage.setItem('us-trip-sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=17',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})}
 })();
 </script></body>
 </html>

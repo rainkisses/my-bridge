@@ -3,7 +3,7 @@
   "short_name": "미국여행",
   "description": "2027년 1월 미국 서부 가족여행 일정·준비물·투표",
   "lang": "ko",
-  "id": "./us-trip-app",
+  "id": "./us-trip-app2",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
