@@ -1,5 +1,5 @@
-/* 보컬 연습 아카이브 v2.3.2 서비스 워커 — 오프라인 캐시 */
-const CACHE = 'vocal-archive-v2.3.2';
+/* 보컬 연습 아카이브 v3.0 서비스 워커 — 오프라인 캐시 */
+const CACHE = 'vocal-archive-v3.0';
 const ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return; // web3forms 등 외부 요청은 그대로 통과
+  if (url.origin !== location.origin) return; // 외부 요청(web3forms 등)은 그대로 통과
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;
