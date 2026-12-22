@@ -1,4 +1,4 @@
-/* 카드 실적 체크 v1.2 — 이번 달 카드 실적을 기록하고 이미지·텍스트로 공유 · 구간 칩 원탭 목표 전환 · 현대카드 기본 목표 100만 원 */
+/* 카드 실적 체크 v1.3 — 이번 달 카드 실적을 기록하고 이미지·텍스트로 공유 · 구간 칩 원탭 목표 전환 · 카드 설정·줄바꿈·용어·SW 캐시 개선 */
 (function () {
   'use strict';
 
@@ -291,7 +291,7 @@
     const achieved = target > 0 && amount >= target;
     const status = achieved ? 'done' : (card.expected ? 'expected' : 'short');
     const benefit = goal.benefit != null ? goal.benefit : null;
-    /* 이미 달성한 아래 구간이 있으면 그 혜택은 확보된 것으로 보고, 목표 구간의 '추가 혜택'으로 수익률 계산 */
+    /* 이미 달성한 아래 구간이 있으면 그 혜택은 확보된 것으로 보고, 목표 구간의 '추가 혜택'이 부족액의 몇 %인지(혜택 비율) 계산 */
     let lowerIdx = -1;
     for (let i = 0; i < gi; i++) {
       const t = tiers[i];
@@ -340,7 +340,7 @@
     if (!a.items.length) return '카드를 추가해 실적을 기록해 보세요';
     if (a.top) {
       const t = a.top;
-      if (t.benefit) return `다음 결제는 ${t.card.name}! ${fmt(t.short)}원 더 채우면 ${fmt(t.benefit)}원 혜택`;
+      if (t.benefit) return `다음 결제는 ${t.card.name} — ${fmt(t.short)}원 더 채우면 ${fmt(t.benefit)}원 할인${t.roi != null ? ` (${t.roi.toFixed(1)}% 혜택)` : ''}`;
       return `다음 결제는 ${t.card.name} — ${fmt(t.short)}원 남음 (필수 목표)`;
     }
     if (a.counts.expected) {
@@ -365,10 +365,18 @@
     $('#updatedAt').textContent = '최근 수정 ' + stampOf(state.updatedAt);
 
     $('#sumShort').textContent = won(a.totalShort);
-    $('#sumCounts').textContent = `${a.counts.short}장 부족 · ${a.counts.expected}장 충족 예정 · ${a.counts.done}장 달성`;
+    $('#sumCounts').innerHTML =
+      `<span class="nowrap">${a.counts.short}장 부족</span>` +
+      `<span class="nowrap"><span class="cnt-sep" aria-hidden="true">·</span>${a.counts.expected}장 충족 예정</span>` +
+      `<span class="nowrap"><span class="cnt-sep" aria-hidden="true">·</span>${a.counts.done}장 달성</span>`;
     $('#sumDiscount').textContent = won(a.expectedDiscount);
-    const benParts = a.items.filter((i) => i.status !== 'done' && i.benefit).map((i) => `${i.card.name} ${fmt(i.benefit)}`);
-    $('#sumDiscountSub').textContent = benParts.length ? benParts.join(' + ') : '달성 시 받는 혜택';
+    const benParts = a.items.filter((i) => i.status !== 'done' && i.benefit).map((i) => ({ name: i.card.name, amount: fmt(i.benefit) }));
+    const subEl = $('#sumDiscountSub');
+    if (benParts.length) {
+      subEl.innerHTML = benParts.map((p, i) => `<span class="nowrap">${i > 0 ? '<span class="ben-plus" aria-hidden="true">+</span>' : ''}${esc(p.name)} ${p.amount}</span>`).join('');
+    } else {
+      subEl.textContent = '달성 시 받는 혜택';
+    }
 
     // 부족액 구성 한 줄 — 필수 목표와 선택 구간(이미 아래 구간을 달성한 목표)을 갈라서 표시
     const breakEl = $('#heroBreak');
@@ -386,7 +394,7 @@
       }
       extra.forEach((p) => parts.push(p));
       if (parts.length) {
-        breakEl.innerHTML = parts.map((p) => `<span class="hb-item${p.opt ? ' opt' : ''}">${esc(p.text)}</span>`).join('<span class="hb-sep" aria-hidden="true">·</span>');
+        breakEl.innerHTML = parts.map((p, i) => `<span class="hb-item${p.opt ? ' opt' : ''}">${i > 0 ? '<span class="hb-sep" aria-hidden="true">·</span>' : ''}${esc(p.text)}</span>`).join('');
         breakEl.hidden = false;
       } else {
         breakEl.hidden = true;
@@ -399,14 +407,14 @@
     if (a.top) {
       const t = a.top;
       if (t.benefit) {
-        tipTxt = `<b>다음 결제는 ${esc(t.card.name)}</b> — ${fmt(t.short)}원 더 채우면 ${fmt(t.benefit)}원 혜택${t.roi != null ? ` (수익률 ${t.roi.toFixed(1)}%)` : ''}`;
+        tipTxt = `<b>다음 결제는 ${esc(t.card.name)}</b> — <span class="nowrap">${fmt(t.short)}원</span> 더 채우면 <span class="nowrap">${fmt(t.benefit)}원 할인</span>${t.roi != null ? ` <span class="nowrap">(${t.roi.toFixed(1)}% 혜택)</span>` : ''}`;
       } else {
-        tipTxt = `<b>다음 결제는 ${esc(t.card.name)}</b> — ${fmt(t.short)}원 남음 (필수 목표)`;
+        tipTxt = `<b>다음 결제는 ${esc(t.card.name)}</b> — <span class="nowrap">${fmt(t.short)}원</span> 남음 (필수 목표)`;
       }
       tip.innerHTML = `<span class="tip-ico" aria-hidden="true">💡</span><span>${tipTxt}</span>`;
     } else if (a.counts.expected) {
       const e = a.items.find((i) => i.status === 'expected');
-      tip.innerHTML = `<span class="tip-ico" aria-hidden="true">✅</span><span>부족한 카드 없음 — <b>${esc(e.card.name)}</b> ${fmt(e.short)}원 남았지만 <b>충족 예정</b>이에요</span>`;
+      tip.innerHTML = `<span class="tip-ico" aria-hidden="true">✅</span><span>부족한 카드 없음 — <b>${esc(e.card.name)}</b> <span class="nowrap">${fmt(e.short)}원</span> 남았지만 <b>충족 예정</b>이에요</span>`;
     } else if (a.items.length) {
       tip.innerHTML = `<span class="tip-ico" aria-hidden="true">🎉</span><span>이번 달 실적 목표를 모두 달성했어요</span>`;
     } else {
@@ -420,11 +428,11 @@
     const pendingDays = [...new Set(r.pending.map((x) => x.day))].join('·');
     let line;
     if (r.applied.length) {
-      const ded = r.applied.map((x) => `${shortItemName(x.name)} (원금 ${fmt(x.principal)} − 전달 할인 ${fmt(x.discount)} = ${fmt(x.deduct)} · ${x.day}일 결제)`).join(' − ');
-      line = `입력 <b>${fmt(r.input)}원</b> − ${esc(ded)} = 인정 <b>${fmt(r.recognized)}원</b>`;
-      if (r.pending.length) line += ` · ${pendingDays}일 결제 예정 (미차감)`;
+      const ded = r.applied.map((x) => `${esc(shortItemName(x.name))} (<span class="nowrap">원금 ${fmt(x.principal)}</span> − <span class="nowrap">전달 할인 ${fmt(x.discount)}</span> = <span class="nowrap">${fmt(x.deduct)} · ${x.day}일 결제</span>)`).join(' − ');
+      line = `입력 <b>${fmt(r.input)}원</b> − ${ded} = 인정 <b>${fmt(r.recognized)}원</b>`;
+      if (r.pending.length) line += ` · <span class="nowrap">${pendingDays}일 결제 예정 (미차감)</span>`;
     } else if (r.pending.length) {
-      line = `입력 <b>${fmt(r.input)}원</b> · ${pendingDays}일 결제 예정 (미차감) = 인정 <b>${fmt(r.recognized)}원</b>`;
+      line = `입력 <b>${fmt(r.input)}원</b> · <span class="nowrap">${pendingDays}일 결제 예정 (미차감)</span> = 인정 <b>${fmt(r.recognized)}원</b>`;
     } else {
       line = `입력 <b>${fmt(r.input)}원</b> = 인정 <b>${fmt(r.recognized)}원</b> (제외 항목 없음)`;
     }
@@ -457,10 +465,9 @@
 
     let badge = '';
     if (it.status === 'short' && it.rank) {
-      const roiUnit = (it.gi > 0 && it.lowerTier) ? '추가 혜택' : '혜택';
       const roiBase = it.addBenefit != null ? it.addBenefit : it.benefit;
       badge = `<span class="rank-pill ${it.rank === 1 ? 'top' : ''}">${it.rank === 1 ? '다음 결제 추천 · ' : ''}최우선 ${it.rank}순위</span>
-        <span class="roi" title="부족액 대비 혜택 — ${roiUnit} ${fmt(roiBase)}원 ÷ 부족액 ${fmt(it.short)}원 = ${it.roi.toFixed(1)}%"><span class="roi-k">수익률</span> <b>${it.roi.toFixed(1)}%</b></span>`;
+        <span class="roi" title="부족액 대비 할인 비율: ${fmt(roiBase)}원 ÷ ${fmt(it.short)}원 = ${it.roi.toFixed(1)}%"><span class="roi-k">혜택</span> <b>${it.roi.toFixed(1)}%</b></span>`;
     } else if (it.status === 'short') {
       badge = `<span class="rank-pill req">필수 목표</span><span class="roi muted">${esc(it.goal.note || '감면금리 조건')}</span>`;
     } else if (it.status === 'expected') {
@@ -496,7 +503,7 @@
     if (lowerDone && it.goal.benefit != null && it.addBenefit != null) {
       const lowBen = lowerDone.benefit != null ? ` · ${fmt(lowerDone.benefit)}원` : '';
       const backHint = (it.status === 'short' && it.short > 0) ? ` (월말 포기 시 ${it.lowerIdx + 1}구간 칩 탭)` : '';
-      guideHTML = `<div class="goal-guide">${it.lowerIdx + 1}구간(${shortWon(lowerDone.target)}${lowBen}) 달성 완료 · ${shortWon(it.goal.target)} 추가 혜택 +${fmt(it.addBenefit)}원${backHint}</div>`;
+      guideHTML = `<div class="goal-guide"><span class="nowrap">${it.lowerIdx + 1}구간(${shortWon(lowerDone.target)}${lowBen})</span> 달성 완료 · <span class="nowrap">${shortWon(it.goal.target)} 추가 혜택 +${fmt(it.addBenefit)}원</span>${backHint ? `<span class="nowrap">${backHint}</span>` : ''}</div>`;
     }
 
     const remainHTML = it.status === 'done'
@@ -559,7 +566,7 @@
       <div class="card-foot">
         <button type="button" class="exp-toggle ${c.expected ? 'on' : ''}" data-act="toggle-expected" role="switch" aria-checked="${c.expected}">충족 예정</button>
         <div class="foot-actions">
-          <button type="button" class="link-btn" data-act="edit">편집</button>
+          <button type="button" class="link-btn" data-act="edit">카드 설정</button>
           <button type="button" class="link-btn danger" data-act="delete">삭제</button>
         </div>
       </div>
@@ -848,7 +855,7 @@
         tiers: [{ target: '', benefit: '', note: '' }]
       };
     }
-    $('#cardModalTitle').textContent = card ? '카드 편집' : '카드 추가';
+    $('#cardModalTitle').textContent = card ? '카드 설정' : '카드 추가';
     $('#cfName').value = cardDraft.name;
     $('#cfSub').value = cardDraft.sub;
     $('#cfLast4').value = cardDraft.last4;
@@ -1188,7 +1195,7 @@
       lines.push('');
       if (a.top) {
         const t = a.top;
-        let tip = `다음 결제는 ${t.card.name}${t.roi != null ? `(수익률 ${t.roi.toFixed(1)}%)` : ''} 순서예요.`;
+        let tip = `다음 결제는 ${t.card.name}${t.roi != null ? ` (${t.roi.toFixed(1)}% 혜택)` : ''} 순서예요.`;
         if (a.totalShort > 0) {
           const cnt = a.shorts.length === 1 ? '이 카드' : `${a.shorts.length}장 합계`;
           tip += ` ${cnt} ${fmt(a.totalShort)}원을 더 채우면 `;
@@ -1666,8 +1673,16 @@
     render();
 
     if ('serviceWorker' in navigator) {
+      if (window.__swHadController === undefined) window.__swHadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!window.__swHadController || window.__swRefreshing) return;
+        window.__swRefreshing = true;
+        window.location.reload();
+      });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => reg.update().catch(() => {}))
+          .catch(() => {});
       });
     }
   }
