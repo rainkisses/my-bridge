@@ -1,0 +1,20 @@
+{
+  "name": "똑띠 버퍼 채팅 — 크레딧 막혔을 때 적어 두는 곳",
+  "short_name": "똑띠 버퍼",
+  "description": "크레딧이 막혔을 때 생각난 말을 툭툭 남겨 두고, 한 번에 똑띠에게 넘기는 개인 채팅 버퍼.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a1020",
+  "theme_color": "#101a36",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
