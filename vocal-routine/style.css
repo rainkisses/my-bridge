@@ -220,7 +220,7 @@ h1,h2,h3,h4,p{margin:0}
 
 /* 바로가기 */
 .quick-card{
-  display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+  display:flex;align-items:center;gap:13px;width:100%;text-align:left;text-decoration:none;
   padding:16px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--panel);
   box-shadow:var(--shadow-sm);transition:transform .12s, border-color .15s;
 }
