@@ -1,5 +1,5 @@
-/* 보컬 연습 아카이브 v3.1 서비스 워커 — 오프라인 캐시 (network-first) */
-const CACHE = 'vocal-archive-v3.1';
+/* 보컬 연습 아카이브 v3.2 서비스 워커 — 오프라인 캐시 (network-first) */
+const CACHE = 'vocal-archive-v3.2';
 const ASSETS = [
   './',
   './index.html',

@@ -1,4 +1,4 @@
-/* 보컬 연습 아카이브 v3.1 — 곡 데이터: 박효신 〈야생화〉 */
+/* 보컬 연습 아카이브 v3.2 — 곡 데이터: 박효신 〈야생화〉 */
 (window.VocalArchive=window.VocalArchive||{songs:[],registerSong:function(s){this.songs.push(s);}}).registerSong({
   "id": "wildflower",
   "artist": "박효신",

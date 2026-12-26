@@ -77,7 +77,7 @@
     font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
     line-height:1.5;
     min-height:100vh;
-    padding:0 0 calc(96px + env(safe-area-inset-bottom));
+    padding:0 0 calc(132px + env(safe-area-inset-bottom, 0px));
     word-break:keep-all;
     overflow-wrap:break-word;
   }
@@ -200,19 +200,21 @@
     padding:2px 3px 4px;margin:0;border-radius:9px;cursor:pointer;color:var(--ink);font-family:inherit;
     transition:transform .12s ease, background-color .15s ease, opacity .2s ease}
   .syl:active{transform:scale(.96)}
+  /* v3.2: 모든 칸(글자·`~`·긴 음)의 세로 높이를 똑같이 맞춘다 → 위 음정 배지가 같은 수평선(오차 0px)에 놓인다 */
   .syl .ruby{font-size:calc(var(--fs) * .60);line-height:1.15;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+    height:calc(var(--fs) * .60 * 1.15 + 6px);display:inline-flex;align-items:center;justify-content:center;
     padding:2px 5px;border-radius:7px;background:var(--panel-2);border:1px solid transparent;margin-bottom:2px}
   .syl .ruby.multi{font-size:calc(var(--fs) * .50);padding:2px 4px;letter-spacing:-.02em}
   .syl .txt{font-size:var(--fs);font-weight:700;line-height:1.15;letter-spacing:-.01em}
-  /* 이어지는 음(`~` 칸): 글자 없이 앞 글자에 붙는 음 */
+  /* 이어지는 음(`~` 칸): 글자 없이 앞 글자에 붙는 음. 글자 칸과 같은 높이의 줄상자를 쓴다(작은 글꼴이지만 line-height는 글자 칸과 동일) */
   .syl.cont{padding-left:0;padding-right:2px;margin-left:-.06em}
-  .syl.cont .txt{color:var(--ink-faint);font-weight:800;font-size:calc(var(--fs) * .78);opacity:.75;letter-spacing:-.04em}
+  .syl.cont .txt{color:var(--ink-faint);font-weight:800;font-size:calc(var(--fs) * .78);line-height:calc(var(--fs) * 1.15);opacity:.75;letter-spacing:-.04em}
   .syl.cont .ruby{opacity:.82}
-  /* 음 길이 막대: 가로 길이 = 음 길이(칸). 1칸=짧은 회색, 길수록 길고 진한 금색 */
+  /* 음 길이 막대: 가로 길이 = 음 길이(칸). 1칸=짧은 회색, 길수록 길고 진한 금색. 두께는 항상 4px(높이 정렬 유지) */
   .syl .rh{display:block;height:4px;margin-top:3px;border-radius:3px;position:relative;
     width:var(--bw,9px);min-width:var(--bw,9px);background:var(--ink-faint);opacity:.45}
   .syl.long .rh{background:var(--accent-2);opacity:.92}
-  .syl.verylong .rh{height:5px}
+  .syl.verylong .rh{opacity:1;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent-2) 45%, transparent)}
   .syl.bt::before{content:'';position:absolute;left:-3px;top:17px;bottom:1px;width:1px;background:var(--line-strong);pointer-events:none}
   .syl.bar1::before{width:2px;left:-4px;background:var(--accent);opacity:.85}
   .syl.zone1 .ruby{color:var(--z1);background:var(--z1-bg);border-color:color-mix(in srgb,var(--z1) 35%, transparent)}
@@ -286,14 +288,20 @@
   .prog-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:999px;transition:width .12s linear}
   .prog-time{flex:none;font-size:10.5px;font-weight:800;color:var(--ink-dim);font-variant-numeric:tabular-nums;white-space:nowrap}
   .player-now.countin{color:var(--accent-2)}
-  .mini-player{position:fixed;left:50%;bottom:14px;transform:translate(-50%,16px);z-index:60;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 20px);min-width:min(340px,calc(100vw - 20px));padding:7px 9px;background:color-mix(in srgb, var(--panel) 94%, transparent);backdrop-filter:blur(12px);border:1px solid var(--line-strong);border-radius:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;visibility:hidden}
+  /* v3.2 미니 재생 바: 화면을 어디로 스크롤해도 하단(안전영역 위)에 항상 떠 있는 일시정지·정지 바. 버튼을 크게(높이 40px) */
+  .mini-player{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom, 0px));transform:translate(-50%,16px);z-index:75;display:flex;flex-direction:column;gap:6px;width:min(440px,calc(100vw - 16px));padding:8px 10px;background:color-mix(in srgb, var(--panel) 96%, transparent);backdrop-filter:blur(12px);border:1px solid var(--line-strong);border-radius:16px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;visibility:hidden;touch-action:manipulation}
   .mini-player.on{opacity:1;pointer-events:auto;transform:translate(-50%,0);visibility:visible}
-  .mini-player .mp-info{font-size:11.5px;font-weight:800;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+  .mini-player .mp-row{display:flex;align-items:center;gap:6px;min-width:0}
+  .mini-player .mp-info{flex:1 1 auto;min-width:0;font-size:12px;font-weight:800;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mini-player .mp-info b{color:var(--accent-2)}
-  .mini-player .btn{padding:6px 9px;font-size:11.5px;min-height:30px}
-  .mp-prog{flex:1 1 70px;min-width:48px;height:4px;border-radius:999px;background:var(--panel-2);overflow:hidden;align-self:center}
+  .mini-player .btn{padding:8px 10px;font-size:12px;min-height:40px;border-radius:11px;flex:none;white-space:nowrap}
+  .mini-player .btn.mp-scroll{padding:6px 8px;min-height:30px;font-size:11px;opacity:.8}
+  .mini-player .btn.mp-scroll[aria-pressed="true"]{opacity:.95}
+  .mini-player .btn.mp-stop{background:color-mix(in srgb, var(--bad) 18%, transparent);border-color:color-mix(in srgb, var(--bad) 55%, transparent);color:var(--bad);font-weight:800}
+  .mp-prog{flex:1 1 70px;min-width:40px;height:6px;border-radius:999px;background:var(--panel-2);overflow:hidden;align-self:center}
   .mp-fill{display:block;height:100%;width:0;background:var(--accent);border-radius:999px}
-  .mp-time{font-size:10px;font-weight:800;color:var(--ink-faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mp-time{flex:none;font-size:11px;font-weight:800;color:var(--ink-faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .player-hint{font-size:11px;color:var(--ink-faint);line-height:1.45;margin:0}
   /* key bar */
   .keybar{display:flex;flex-direction:column;gap:8px}
   .key-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
@@ -363,7 +371,7 @@
     .player-row .seg button{padding:5px 7px;font-size:11px}
     .chord{font-size:10px;padding:1px 3px}
     .player-now{font-size:11px}
-    .mini-player .mp-info{max-width:30vw}
+    .mini-player .mp-info{font-size:11.5px}
     .prog-time{font-size:10px}
   }
   @media (max-width:380px){
@@ -390,17 +398,22 @@
   <div class="modal-panel" id="modalPanel"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="mini-player" id="miniPlayer" aria-hidden="true">
-  <span class="mp-info" id="mpInfo">—</span>
-  <span class="mp-prog" aria-hidden="true"><i class="mp-fill" id="mpFill"></i></span>
-  <span class="mp-time" id="mpTime">0:00</span>
-  <button type="button" class="btn" id="mpPause" aria-label="일시정지/계속">⏸</button>
-  <button type="button" class="btn" id="mpStop" aria-label="정지">⏹</button>
+<div class="mini-player" id="miniPlayer" aria-hidden="true" role="region" aria-label="재생 조작">
+  <div class="mp-row">
+    <span class="mp-info" id="mpInfo">—</span>
+    <span class="mp-time" id="mpTime">0:00</span>
+    <button type="button" class="btn mp-scroll" id="mpScroll" aria-label="자동 스크롤 켜기/끄기" aria-pressed="true" title="재생 위치 자동 스크롤 켜기/끄기">📍 따라가기 켬</button>
+  </div>
+  <div class="mp-row mp-row-controls">
+    <span class="mp-prog" aria-hidden="true"><i class="mp-fill" id="mpFill"></i></span>
+    <button type="button" class="btn mp-btn" id="mpPause" aria-label="일시정지 또는 계속">⏸ 일시정지</button>
+    <button type="button" class="btn mp-btn mp-stop" id="mpStop" aria-label="재생 정지">⏹ 정지</button>
+  </div>
 </div>
 
 <script>
 /* =========================================================
-   보컬 연습 아카이브 v3.1 — 멀티곡 PWA
+   보컬 연습 아카이브 v3.2 — 멀티곡 PWA
    · 곡 데이터: songs/*.js (VocalArchive.registerSong)
    · 표기: "한글MIDI" 또는 "한글MIDI>MIDI>..." (한 글자에서 음이 꺾이면 음을 이어 적음)
            | 짧은 호흡, || 긴 호흡
@@ -425,6 +438,7 @@ var HI_THRESHOLD = 68; // 2옥솔# (G#4) 이상
 var VALID_SORTS = ['added', 'artist', 'title', 'released', 'high'];
 var VALID_MODES = ['melody', 'both', 'chord'];
 var VALID_SPEEDS = [0.7, 0.85, 1];
+var VALID_RHYTHMS = ['even', 'est']; // even=일정 박자(음정만), est=원곡 길이 추정(자동 채보 근사)
 var VALID_THEMES = ['', 'dark', 'light'];
 var RANGE_KEY = 'vocal_shared_range_v1';
 var GENDER_SHIFT = 4; // 남↔여 키 전환 기본값(보통 ±3~±5 반음)
@@ -442,6 +456,7 @@ var state = {
   q: '',
   theme: lsGet('va_theme', ''),
   playMode: lsGet('va_playmode_v2', 'melody'),
+  rhythm: lsGet('va_rhythm_v1', 'even'),
   speed: parseFloat(lsGet('va_speed', '1')) || 1,
   transpose: (function(){ try { var o = JSON.parse(lsGet('va_transpose_v1', '{}')); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; } })()
 };
@@ -453,6 +468,7 @@ var state = {
   if (VALID_SORTS.indexOf(state.sort) < 0) state.sort = 'added';
   if (VALID_THEMES.indexOf(state.theme) < 0) state.theme = '';
   if (VALID_MODES.indexOf(state.playMode) < 0) state.playMode = 'melody';
+  if (VALID_RHYTHMS.indexOf(state.rhythm) < 0) state.rhythm = 'even';
   var sp = parseFloat(state.speed);
   state.speed = VALID_SPEEDS.some(function(v){ return Math.abs(v - sp) < 0.001; }) ? sp : 1;
 })();
@@ -879,7 +895,7 @@ function chordVoicing(name){
 /* =========================================================
    PIANO ENGINE — 마스터 컴프레서 + 소프트 리미터 + 볼륨
    ========================================================= */
-var actx = null, comp = null, master = null, limiter = null, noiseBuf = null, liveTones = [];
+var actx = null, comp = null, master = null, limiter = null, noiseBuf = null, activeVoices = [];
 function midiToFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
 function ensureAudio(){
   if (!actx){
@@ -910,7 +926,7 @@ function ensureAudio(){
     var data = noiseBuf.getChannelData(0);
     for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
   }
-  if (actx.state === 'suspended' && !(typeof player !== 'undefined' && player && player.paused)) actx.resume();
+  if (actx.state === 'suspended' && actx.resume) actx.resume();
   return actx;
 }
 function setVolume(v, silent){
@@ -969,6 +985,7 @@ function pianoTone(midi, when, dur, opts){
     { m: 8,   type: 'sine',     g: 0.05, d: 0.22 }
   ];
   var tail = warm ? 0.34 : 0.12;
+  var srcs = [];
   partials.forEach(function(p){
     var o = ctx.createOscillator();
     o.type = p.type;
@@ -979,6 +996,7 @@ function pianoTone(midi, when, dur, opts){
     g.gain.exponentialRampToValueAtTime(0.0001, when + Math.min(dur + tail, dur * p.d + (warm ? 0.12 : 0.06)));
     o.connect(g); g.connect(env);
     o.start(when); o.stop(when + dur + tail + 0.05);
+    srcs.push(o);
   });
   if (noiseBuf && !opts.noClick && !warm){
     var nb = ctx.createBufferSource(); nb.buffer = noiseBuf;
@@ -989,9 +1007,14 @@ function pianoTone(midi, when, dur, opts){
     ng.gain.exponentialRampToValueAtTime(0.0001, when + 0.035);
     nb.connect(bp); bp.connect(ng); ng.connect(comp);
     nb.start(when); nb.stop(when + 0.05);
+    srcs.push(nb);
   }
-  liveTones.push(env);
-  if (liveTones.length > 96) liveTones.splice(0, liveTones.length - 96);
+  // v3.2: 음 하나하나의 오실레이터·버퍼 소스를 그대로 들고 있어서 정지·일시정지 때 즉시 stop()/disconnect() 한다
+  activeVoices.push({ env: env, srcs: srcs, endAt: when + dur + tail + 0.12, dead: false });
+  if (activeVoices.length > 140){
+    var nowT = ctx.currentTime;
+    activeVoices = activeVoices.filter(function(v){ return !v.dead && v.endAt > nowT - 0.1; });
+  }
 }
 function chordTone(name, when, dur, opts){
   var notes = chordVoicing(name); if (!notes.length) return;
@@ -1002,14 +1025,36 @@ function chordTone(name, when, dur, opts){
     pianoTone(m, when + i * 0.005, dur, { peak: (i === 0 ? base * 1.18 : base), attack: 0.02, warm: true, noClick: true });
   });
 }
-function silenceLiveTones(){
-  if (!actx) return;
+/* v3.2: 울리고 있거나 예약된 모든 음을 실제로 멈춘다.
+   · 엔벨로프(env)를 즉시 0으로 감쇠하고
+   · 오실레이터/버퍼 소스에 .stop(now+…)를 걸고
+   · 잠시 뒤 노드를 disconnect() 해서 잔향·누설을 남기지 않는다.
+   반환값: stop()을 호출한 소스 개수 */
+function stopAllVoices(fade){
+  if (!actx){ activeVoices = []; return 0; }
   var now = actx.currentTime;
-  liveTones.forEach(function(env){
-    try { env.gain.cancelScheduledValues(now); env.gain.setTargetAtTime(0.0001, now, 0.015); } catch(e){}
+  var f = Math.max(0.004, fade || 0.012);
+  var list = activeVoices; activeVoices = [];
+  var n = 0;
+  list.forEach(function(v){
+    v.dead = true;
+    try {
+      var g = v.env.gain;
+      g.cancelScheduledValues(now);
+      g.setTargetAtTime(0.0001, now, f);
+    } catch(e){}
+    v.srcs.forEach(function(s){
+      try { s.onended = function(){ try { s.disconnect(); } catch(e){} }; } catch(e){}
+      try { s.stop(now + f * 6); n++; } catch(e){}
+    });
+    setTimeout(function(){
+      try { v.env.disconnect(); } catch(e){}
+      v.srcs.forEach(function(s){ try { s.disconnect(); } catch(e){} });
+    }, Math.max(40, Math.ceil(f * 1000 * 8)));
   });
-  liveTones = [];
+  return n;
 }
+function silenceLiveTones(){ return stopAllVoices(); }
 function playCell(entry){
   if (!currentSong) return;
   if (player.active && player.paused){
@@ -1028,7 +1073,11 @@ function playCell(entry){
   var btn = entry.el;
   if (btn && !player.active){
     btn.classList.remove('playing'); void btn.offsetWidth; btn.classList.add('playing');
-    setTimeout(function(){ if (!player.active) btn.classList.remove('playing'); }, Math.max(420, seq.length * 240 + 300));
+    var tid = setTimeout(function(){
+      if (!player.active) btn.classList.remove('playing');
+      cellTimers = cellTimers.filter(function(x){ return x !== tid; });
+    }, Math.max(420, seq.length * 240 + 300));
+    cellTimers.push(tid);
   }
   showToast(labelsOf(seq).join('·') + (len > 1 ? ' · 길이 ' + len + '칸' : '') + '  ♪');
 }
@@ -1039,6 +1088,8 @@ function playMidi(midi, dur){
 
 /* ---------- toast ---------- */
 var toastTimer = null;
+var cellTimers = [];
+function clearCellTimers(){ cellTimers.forEach(function(t){ clearTimeout(t); }); cellTimers = []; }
 function showToast(msg){
   var el = document.getElementById('toast');
   if (!el) return;
@@ -1214,7 +1265,7 @@ function renderHome(){
       '<li><b>🎤 내 음역</b>을 등록하면 곡마다 딱 맞는 키를 추천해 드려요(이 기기에만 저장).</li>' +
       '<li><b>🔥 고음만</b>, 한국식/영문 음계, 글자 크기, 다크 모드를 바꿀 수 있고 <b>📲 앱 설치</b>로 홈 화면에 앱처럼 설치합니다.</li>' +
     '</ul></section>' +
-    '<footer>보컬 연습 아카이브 v3.1 · 6곡 · 가사·음원 권리는 원저작권자에게 있습니다.</footer>';
+    '<footer>보컬 연습 아카이브 v3.2 · 6곡 · 가사·음원 권리는 원저작권자에게 있습니다.</footer>';
 }
 
 function renderCards(){
@@ -1350,11 +1401,13 @@ function renderSong(song){
   var tip = '<section class="tips"><h2>읽는 법</h2><ul>' +
     '<li><b>한 칸 = 한 음</b> — 글자 위 배지가 그 글자의 음정입니다. 한 글자에서 음이 꺾이면 <b>~</b> 칸에 이어지는 음을 따로따로 보여 줍니다(예: 난 → ~ → ~).</li>' +
     '<li><b>~ 칸</b>은 바로 앞 글자에 이어지는 음이에요. 음정이 바뀌면 꺾는 음, 같은 음이면 길게 끄는 음입니다.</li>' +
-    '<li><b>글자 아래 막대 = 음 길이</b> — 막대가 길수록 오래 끄는 음이에요. 짧은 회색 막대는 1칸(♪ 8분음표), 길고 금색인 막대는 2·3·4칸처럼 그만큼 길게 끄는 음입니다.</li>' +
+    '<li><b>글자 아래 막대 = 음 길이(추정)</b> — 막대가 길수록 오래 끄는 음이에요. 짧은 회색 막대는 1칸(♪ 8분음표), 길고 금색인 막대는 2·3·4칸처럼 그만큼 길게 끄는 음입니다. 이 길이는 원곡을 자동으로 분석해 추정한 값이라 실제 박자와는 다를 수 있어요.</li>' +
     '<li>글자 옆 세로 눈금은 박 경계, 굵은 눈금은 마디 시작입니다(박자표 기준).</li>' +
     '<li><b>∨ 숨</b> 표시는 들이쉬는 자리, <b>∨∨</b> 표시는 길게 채우는 호흡 자리입니다.</li>' +
     '<li>글자(음정 배지)를 누르면 피아노 소리가 울립니다. 소리 크기는 위 <b>🔊 슬라이더</b>로 조절해요.</li>' +
     '<li><b>▶ 전체 자동재생</b>은 곡의 BPM·박자에 맞춰 재생합니다. 처음에는 <b>멜로디만</b> 들리고, <b>코드 반주 포함</b>을 누르면 코드가 바뀔 때마다 피아노 아르페지오 반주가 함께 이어집니다. 속도(0.7×·0.85×·1.0×)도 고를 수 있어요.</li>' +
+    '<li><b>정지·일시정지</b> — 재생을 시작하면 화면 아래에 항상 떠 있는 <b>미니 재생 바</b>(⏸ 일시정지 · ⏹ 정지)가 나타납니다. 어디로 스크롤했든 바로 멈출 수 있어요. 위 플레이어의 <b>⏹ 정지</b> 버튼도 같습니다. 몸으로 화면을 스크롤하면 5초 동안은 자동 스크롤이 따라오지 않고, 미니 바의 <b>📍 따라가기</b> 버튼으로 끄고 켤 수 있어요.</li>' +
+    '<li><b>재생 박자</b> — <b>일정 박자 · 음정만</b>은 모든 음을 같은 길이로(♪ 8분음표) 재생해 음정을 확인하기 좋고, <b>원곡 길이 추정</b>은 자동 채보로 추정한 음 길이(글자 아래 막대)대로 재생합니다. 원곡 길이는 추정값이라 실제 노래의 박자·쉼표와는 줄마다 조금씩 다릅니다.</li>' +
     '<li><b>🔥 고음만</b>을 누르면 2옥솔# 이상 고음만 진하게 보입니다.</li>' +
     '<li>줄 위의 <b>코드 이름</b>은 피아노 반주 코드예요. 섹션 제목 옆 <b>▶ 재생</b> 버튼이나 줄 앞의 <b>▶</b> 버튼을 누르면 그곳부터 재생하거나 한 줄만 반복할 수 있어요.</li>' +
     '</ul></section>';
@@ -1727,6 +1780,8 @@ var player = {
   startAt: 0, raf: 0, loop: null, baseOpts: null,
   curEl: null, curChordEl: null, lastLineEl: null, curChordName: '',
   countInStart: 0, countInBeats: 0, countInBeatDur: 0, countInTotal: 0,
+  pausedElapsed: 0, lastElapsed: null,
+  autoScroll: lsGet('va_autoscroll_v1', '1') !== '0',
   stats: { melody: 0, chord: 0 }
 };
 
@@ -1744,10 +1799,12 @@ function countInSpec(song, unit, speed){
   var beats = 2;
   return { beats: beats, beatDur: beatDur, total: beats * beatDur };
 }
-/* 줄 토큰 → 시간 순서 목록 (음절 1개 = 1칸, 꺾는 음이 k개면 k칸 길이에 가깝게) */
-/* 줄 토큰 → 시간 순서 목록 (1칸 = 음 1개, 길이 dur칸 = dur × unit) */
+/* 줄 토큰 → 시간 순서 목록. 1칸 = 음 1개.
+   · state.rhythm === 'even' : 모든 음을 1칸(같은 길이)로 — 음정만 듣는 일정 박자 모드
+   · state.rhythm === 'est'  : 자동 채보로 추정한 음 길이(:N칸)로 — 원곡 길이 추정(근사) */
 function lineTimingTokens(ln, unit, speed){
   var chunks = String((ln && ln.t) || '').trim().split(/\s+/);
+  var even = state.rhythm !== 'est';
   var out = [];
   chunks.forEach(function(ck){
     if (!ck) return;
@@ -1756,7 +1813,8 @@ function lineTimingTokens(ln, unit, speed){
     var list = parseChunk(ck);
     if (!list) return;
     list.forEach(function(c){
-      out.push({ breath: false, notes: [c.midi], dur: Math.max(1, c.dur || 1) * unit / speed });
+      var d = even ? 1 : Math.max(1, c.dur || 1);
+      out.push({ breath: false, notes: [c.midi], dur: d * unit / speed });
     });
   });
   return out;
@@ -1890,13 +1948,32 @@ function scheduleItem(it, when){
 }
 
 function prefersReducedMotion(){ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+/* v3.2: 사용자가 직접 화면을 스크롤하는 동안에는 자동 스크롤이 화면을 끌고 가지 않는다
+   (정지 버튼을 찾아 위로 스크롤했는데 재생 위치로 다시 끌려 내려가던 문제) */
+var lastUserScrollAt = 0;
+function noteUserScroll(){ lastUserScrollAt = Date.now(); }
+window.addEventListener('touchmove', noteUserScroll, { passive: true });
+window.addEventListener('wheel', noteUserScroll, { passive: true });
+function setAutoScroll(on){
+  player.autoScroll = !!on;
+  lsSet('va_autoscroll_v1', player.autoScroll ? '1' : '0');
+  if (player.autoScroll) lastUserScrollAt = 0;
+  syncMiniScrollBtn();
+  showToast(player.autoScroll ? '자동 스크롤 켬 — 재생 위치를 따라가요' : '자동 스크롤 끔 — 화면은 그대로 둬요');
+}
+function syncMiniScrollBtn(){
+  var b = document.getElementById('mpScroll'); if (!b) return;
+  b.setAttribute('aria-pressed', String(!!player.autoScroll));
+  b.textContent = player.autoScroll ? '📍 따라가기 켬' : '📍 따라가기 끔';
+}
 function scrollCellIntoView(el){
-  if (!el) return;
+  if (!el || !player.autoScroll) return;
+  if (Date.now() - lastUserScrollAt < 5000) return; // 사용자가 스크롤한 직후 5초는 따라가지 않는다
   var b = prefersReducedMotion() ? 'auto' : 'smooth';
   try {
     var r = el.getBoundingClientRect();
     var h = window.innerHeight || 667;
-    if (r.top < 120 || r.bottom > h - 140) el.scrollIntoView({ behavior: b, block: 'center' });
+    if (r.top < 120 || r.bottom > h - 190) el.scrollIntoView({ behavior: b, block: 'center' });
   } catch(e){}
 }
 function fmtTime(sec){
@@ -1944,8 +2021,9 @@ function startPlayback(opts){
   var q = buildQueue(opts);
   if (!q.items.length) return;
   ensureAudio();
-  cancelAnimationFrame(player.raf);
-  silenceLiveTones();
+  cancelAnimationFrame(player.raf); player.raf = 0;
+  stopAllVoices();
+  clearCellTimers();
   if (player.curEl) player.curEl.classList.remove('playing');
   if (player.curChordEl) player.curChordEl.classList.remove('active');
   document.querySelectorAll('.line-play[aria-pressed="true"], .sec-play[aria-pressed="true"]').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
@@ -1960,17 +2038,16 @@ function startPlayback(opts){
   player.countInStart = t0; player.countInBeats = ci.beats; player.countInBeatDur = ci.beatDur; player.countInTotal = ci.total;
   player.startAt = t0 + ci.total;
   player.active = true; player.paused = !!opts.startPaused;
-  if (ci.total > 0){
+  player.pausedElapsed = 0; player.lastElapsed = null;
+  if (!player.paused && ci.total > 0){
     for (var k = 0; k < ci.beats; k++) countInTick(t0 + k * ci.beatDur, k === 0);
   }
-  if (!player.paused && actx.state === 'suspended') actx.resume();
-  if (player.paused && actx.state === 'running' && actx.suspend){ try { actx.suspend(); } catch(e){} }
   if (opts.loopLine){
     var lb = document.querySelector('.line-play[data-sec="' + opts.loopLine.secId + '"][data-li="' + opts.loopLine.li + '"]');
     if (lb) lb.setAttribute('aria-pressed', 'true');
   }
-  updatePlayerUI(); showMiniPlayer(true);
-  updateProgress(player.paused ? 0 : (actx.currentTime - player.startAt));
+  updatePlayerUI(); showMiniPlayer(true); syncMiniScrollBtn();
+  updateProgress(player.paused ? 0 : Math.max(0, actx.currentTime - player.startAt));
   player.raf = requestAnimationFrame(playerTick);
 }
 
@@ -1978,10 +2055,16 @@ function playerTick(){
   if (!player.active) return;
   if (!player.paused && actx){
     var elapsed = actx.currentTime - player.startAt;
+    // 탭이 백그라운드에 있다 돌아온 경우처럼 시간이 크게 건너뛰면, 놓친 음을 한꺼번에 울리지 않고 건너뛴다
+    if (player.lastElapsed != null && elapsed - player.lastElapsed > 1.2){
+      while (player.nextIdx < player.queue.length && player.queue[player.nextIdx].t < elapsed - 0.05) player.nextIdx++;
+    }
+    player.lastElapsed = elapsed;
     while (player.nextIdx < player.queue.length && player.queue[player.nextIdx].t <= elapsed + 0.18){
       var it = player.queue[player.nextIdx];
-      scheduleItem(it, player.startAt + it.t);
       player.nextIdx++;
+      if (it.t < elapsed - 0.35) continue; // 이미 지난 음을 소급해서 울리지 않는다
+      scheduleItem(it, Math.max(player.startAt + it.t, actx.currentTime + 0.01));
     }
     if (elapsed < 0){
       var bi = player.countInBeats > 0 ? Math.min(player.countInBeats, Math.max(1, Math.floor((actx.currentTime - player.countInStart) / player.countInBeatDur) + 1)) : 0;
@@ -1998,7 +2081,7 @@ function playerTick(){
       if (elapsed >= player.total){
         if (player.loop){
           var q = buildQueue(player.baseOpts);
-          player.queue = q.items; player.total = q.total; player.nextIdx = 0;
+          player.queue = q.items; player.total = q.total; player.nextIdx = 0; player.lastElapsed = null;
           if (player.curEl){ player.curEl.classList.remove('playing'); player.curEl = null; }
           if (player.curChordEl){ player.curChordEl.classList.remove('active'); player.curChordEl = null; }
           player.lastLineEl = null; player.curIdx = -1;
@@ -2012,25 +2095,36 @@ function playerTick(){
   player.raf = requestAnimationFrame(playerTick);
 }
 
+/* v3.2: 일시정지 = 울리고 있거나 예약된 모든 음을 실제로 stop()하고, 지난 위치를 기억한다 */
 function pausePlayback(){
   if (!player.active || player.paused) return;
+  player.pausedElapsed = Math.max(0, actx ? (actx.currentTime - player.startAt) : 0);
   player.paused = true;
-  if (actx && actx.state === 'running' && actx.suspend) actx.suspend();
+  stopAllVoices();
   updatePlayerUI(); showMiniPlayer(true);
   if (player.curIdx >= 0 && player.queue[player.curIdx]) updateNowPlaying(player.queue[player.curIdx]);
+  else updateNowPlaying(null);
 }
+/* 계속 = 기억한 위치부터 남은 음만 다시 예약한다(이미 울린 음은 반복하지 않음) */
 function resumePlayback(){
   if (!player.active || !player.paused) return;
   player.paused = false;
-  if (actx && actx.state === 'suspended' && actx.resume) actx.resume();
+  var elapsed = Math.max(0, player.pausedElapsed || 0);
+  if (actx){
+    player.startAt = actx.currentTime - elapsed + 0.08;
+    player.countInStart = player.startAt - player.countInTotal;
+    player.lastElapsed = null;
+  }
+  while (player.nextIdx < player.queue.length && player.queue[player.nextIdx].t < elapsed - 0.01) player.nextIdx++;
   updatePlayerUI(); showMiniPlayer(true);
   if (player.curIdx >= 0 && player.queue[player.curIdx]) updateNowPlaying(player.queue[player.curIdx]);
 }
 function stopPlayer(silent){
   var was = player.active;
-  player.active = false; player.paused = false;
-  cancelAnimationFrame(player.raf);
-  silenceLiveTones();
+  player.active = false; player.paused = false; player.pausedElapsed = 0; player.lastElapsed = null;
+  if (player.raf){ cancelAnimationFrame(player.raf); player.raf = 0; }
+  stopAllVoices();
+  clearCellTimers();
   if (player.curEl) player.curEl.classList.remove('playing');
   if (player.curChordEl) player.curChordEl.classList.remove('active');
   document.querySelectorAll('.syl.playing').forEach(function(e){ e.classList.remove('playing'); });
@@ -2039,10 +2133,31 @@ function stopPlayer(silent){
   var npe = document.getElementById('nowPlaying'); if (npe) npe.classList.remove('countin');
   player.curEl = null; player.curChordEl = null; player.lastLineEl = null; player.curIdx = -1; player.nextIdx = 0; player.queue = []; player.loop = null; player.total = 0; player.baseOpts = null;
   player.countInStart = 0; player.countInBeats = 0; player.countInBeatDur = 0; player.countInTotal = 0;
-  if (actx && actx.state === 'suspended' && actx.resume) actx.resume();
   resetProgress();
   updatePlayerUI(); showMiniPlayer(false);
   if (!silent && was) showToast('정지');
+}
+
+function rhythmHintText(){
+  return state.rhythm === 'est'
+    ? '원곡 길이 추정 — 자동 채보로 뽑은 근사치예요. 실제 노래 박자와는 줄마다 다르게 어긋날 수 있어요.'
+    : '일정 박자 — 글자 아래 막대(원곡 길이 추정)와 상관없이 모든 음을 같은 길이로 재생해요. 음정 확인용이에요.';
+}
+function setRhythm(r){
+  if (VALID_RHYTHMS.indexOf(r) < 0) return;
+  state.rhythm = r; lsSet('va_rhythm_v1', r);
+  document.querySelectorAll('#rhythmSeg button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-rhythm') === r)); });
+  var hint = document.getElementById('rhythmHint'); if (hint) hint.textContent = rhythmHintText();
+  showToast('재생 박자: ' + (r === 'even' ? '일정 박자 (음정만)' : '원곡 길이 추정'));
+  if (player.active){
+    var curGi = (player.curIdx >= 0 && player.queue[player.curIdx]) ? player.queue[player.curIdx].gi : Math.max(0, (player.baseOpts && player.baseOpts.startIdx) || 0);
+    var opts = player.loop
+      ? { startIdx: player.loop.startIdx, endIdx: player.loop.endIdx, loopLine: player.loop }
+      : { startIdx: curGi, endIdx: (player.baseOpts ? player.baseOpts.endIdx : null) };
+    if (player.paused){ opts.startPaused = true; }
+    opts.noCountIn = true;
+    startPlayback(opts);
+  }
 }
 
 function setSpeed(s){
@@ -2128,6 +2243,14 @@ function buildPlayerBar(song){
       '</div>' +
       '<span class="player-now" id="nowPlaying" aria-live="polite">대기 중</span>' +
     '</div>' +
+    '<div class="player-row">' +
+      '<span class="player-label">재생 박자</span>' +
+      '<div class="seg" role="group" aria-label="재생 박자" id="rhythmSeg">' +
+        '<button type="button" data-rhythm="even" aria-pressed="' + (state.rhythm === 'even') + '" title="모든 음을 같은 길이로 — 음정만 확인">일정 박자 · 음정만</button>' +
+        '<button type="button" data-rhythm="est" aria-pressed="' + (state.rhythm === 'est') + '" title="자동 채보로 뽑은 근사 길이로">원곡 길이 추정</button>' +
+      '</div>' +
+    '</div>' +
+    '<p class="player-hint" id="rhythmHint">' + esc(rhythmHintText()) + '</p>' +
     '<div class="player-prog">' +
       '<div class="prog-track" role="progressbar" aria-label="재생 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progTrack"><i class="prog-fill" id="progFill"></i></div>' +
       '<span class="prog-time" id="progTime">0:00 / 0:00 · 남은 0:00</span>' +
@@ -2144,6 +2267,7 @@ function buildPlayerBar(song){
   bar.querySelector('#btnStop').addEventListener('click', function(){ stopPlayer(); });
   bar.querySelectorAll('#speedSeg button').forEach(function(b){ b.addEventListener('click', function(){ setSpeed(b.getAttribute('data-speed')); }); });
   bar.querySelectorAll('#modeSeg button').forEach(function(b){ b.addEventListener('click', function(){ setPlayMode(b.getAttribute('data-mode')); }); });
+  bar.querySelectorAll('#rhythmSeg button').forEach(function(b){ b.addEventListener('click', function(){ setRhythm(b.getAttribute('data-rhythm')); }); });
   return bar;
 }
 
@@ -2153,7 +2277,7 @@ function updatePlayerUI(){
   if (bs) bs.disabled = !player.active;
   if (ba) ba.textContent = (player.active && !player.paused) ? '↻ 처음부터' : '▶ 전체 자동재생';
   var mp = document.getElementById('mpPause');
-  if (mp) mp.textContent = player.paused ? '▶' : '⏸';
+  if (mp) mp.textContent = player.paused ? '▶ 계속' : '⏸ 일시정지';
   if (!player.active) updateNowPlaying(null);
 }
 function updateNowPlaying(it){
@@ -2185,6 +2309,11 @@ VA.pausePlayback = pausePlayback;
 VA.resumePlayback = resumePlayback;
 VA.setSpeed = setSpeed;
 VA.setPlayMode = setPlayMode;
+VA.setRhythm = setRhythm;
+VA.getRhythm = function(){ return state.rhythm; };
+VA.setAutoScroll = setAutoScroll;
+VA.stopAllVoices = stopAllVoices;
+VA.activeVoiceCount = function(){ return activeVoices.length; };
 VA.buildQueue = buildQueue;
 VA.songUnit = function(){ return songUnit(currentSong); };
 VA.meterSpec = function(){ return meterSpec(currentSong); };
@@ -2697,6 +2826,9 @@ window.addEventListener('storage', function(e){
   if (mpP) mpP.addEventListener('click', function(){ if (!player.active) return; if (player.paused) resumePlayback(); else pausePlayback(); });
   var mpS = document.getElementById('mpStop');
   if (mpS) mpS.addEventListener('click', function(){ stopPlayer(); });
+  var mpSc = document.getElementById('mpScroll');
+  if (mpSc) mpSc.addEventListener('click', function(){ setAutoScroll(!player.autoScroll); });
+  syncMiniScrollBtn();
   loadSongFiles(function(failed){
     if (failed && failed.length){
       app.innerHTML = '<div class="empty">일부 곡 파일을 불러오지 못했습니다: ' + esc(failed.join(', ')) + '</div>';

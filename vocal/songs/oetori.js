@@ -1,4 +1,4 @@
-/* 보컬 연습 아카이브 v3.1 — 곡 데이터: 아웃사이더 〈외톨이〉 */
+/* 보컬 연습 아카이브 v3.2 — 곡 데이터: 아웃사이더 〈외톨이〉 */
 (window.VocalArchive=window.VocalArchive||{songs:[],registerSong:function(s){this.songs.push(s);}}).registerSong({
   "id": "oetori",
   "artist": "아웃사이더",

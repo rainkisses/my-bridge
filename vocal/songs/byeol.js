@@ -1,4 +1,4 @@
-/* 보컬 연습 아카이브 v3.1 — 곡 데이터: 임한별 〈이별하러 가는 길〉 */
+/* 보컬 연습 아카이브 v3.2 — 곡 데이터: 임한별 〈이별하러 가는 길〉 */
 (window.VocalArchive=window.VocalArchive||{songs:[],registerSong:function(s){this.songs.push(s);}}).registerSong({
   "id": "byeol",
   "artist": "임한별",

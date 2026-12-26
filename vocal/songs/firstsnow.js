@@ -1,4 +1,4 @@
-/* 보컬 연습 아카이브 v3.1 — 곡 데이터: 마크툽 (MAKTUB) 〈첫눈동화 (My First Snow)〉 */
+/* 보컬 연습 아카이브 v3.2 — 곡 데이터: 마크툽 (MAKTUB) 〈첫눈동화 (My First Snow)〉 */
 (window.VocalArchive=window.VocalArchive||{songs:[],registerSong:function(s){this.songs.push(s);}}).registerSong({
   "id": "firstsnow",
   "artist": "마크툽 (MAKTUB)",
