@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0e1220" />
-<meta name="description" content="가수·곡명으로 찾는 보컬 연습 악보 — 가사 위 음정 배지, 피아노 반주 자동재생, 키 조절, 내 음역 추천 키, 호흡 표시." />
+<meta name="description" content="가수·곡명으로 찾는 보컬 연습 악보 — 가사 위 음정 배지, 음 길이 막대, 멜로디 자동재생(코드 반주 선택), 키 조절, 내 음역 추천 키, 호흡 표시." />
 <title>보컬 연습 아카이브 — 가사·옥타브·호흡 연습</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/png" href="icons/icon-192.png" />
@@ -181,7 +181,8 @@
     grid-template-rows:auto auto auto}
   .line + .line{border-top:1px solid var(--line)}
   .line-no{grid-column:1;grid-row:1 / span 2;width:22px;font-size:10.5px;font-weight:700;color:var(--ink-faint);padding-top:1.55em;font-variant-numeric:tabular-nums;align-self:start}
-  .tokens{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:.10em;row-gap:4px;min-width:0}
+  .tokens{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:.24em;row-gap:4px;min-width:0}
+  .word{display:inline-flex;align-items:flex-end;white-space:nowrap;max-width:100%}
   .line-play{grid-column:3;grid-row:2;border:0;background:transparent;color:var(--ink-faint);font:inherit;font-size:10.5px;font-weight:800;padding:4px 5px;border-radius:8px;cursor:pointer;opacity:.7;align-self:start;margin-top:2px;white-space:nowrap}
   .line-play:hover,.line-play[aria-pressed="true"]{opacity:1;color:var(--accent);background:rgba(124,140,255,.14)}
   .line-report{grid-column:4;grid-row:2;border:0;background:transparent;color:var(--ink-faint);font:inherit;font-size:10.5px;font-weight:700;
@@ -203,11 +204,15 @@
     padding:2px 5px;border-radius:7px;background:var(--panel-2);border:1px solid transparent;margin-bottom:2px}
   .syl .ruby.multi{font-size:calc(var(--fs) * .50);padding:2px 4px;letter-spacing:-.02em}
   .syl .txt{font-size:var(--fs);font-weight:700;line-height:1.15;letter-spacing:-.01em}
-  .syl .rh{display:block;height:4px;margin-top:3px;border-radius:3px;position:relative}
-  .syl.r1 .rh{width:9px;height:3px;background:var(--ink-faint);opacity:.5}
-  .syl.r2 .rh{width:15px;height:4px;background:repeating-linear-gradient(90deg,var(--z3) 0 42%,transparent 42% 58%,var(--z3) 58% 100%)}
-  .syl.rtrip .rh{width:17px;height:4px;background:repeating-linear-gradient(90deg,var(--accent) 0 27%,transparent 27% 36.5%,var(--accent) 36.5% 63.5%,transparent 63.5% 73%,var(--accent) 73% 100%)}
-  .syl.rtrip .rh::after{content:'3';position:absolute;right:-2px;top:-10px;font-size:8px;font-weight:800;color:var(--accent);line-height:1}
+  /* 이어지는 음(`~` 칸): 글자 없이 앞 글자에 붙는 음 */
+  .syl.cont{padding-left:0;padding-right:2px;margin-left:-.06em}
+  .syl.cont .txt{color:var(--ink-faint);font-weight:800;font-size:calc(var(--fs) * .78);opacity:.75;letter-spacing:-.04em}
+  .syl.cont .ruby{opacity:.82}
+  /* 음 길이 막대: 가로 길이 = 음 길이(칸). 1칸=짧은 회색, 길수록 길고 진한 금색 */
+  .syl .rh{display:block;height:4px;margin-top:3px;border-radius:3px;position:relative;
+    width:var(--bw,9px);min-width:var(--bw,9px);background:var(--ink-faint);opacity:.45}
+  .syl.long .rh{background:var(--accent-2);opacity:.92}
+  .syl.verylong .rh{height:5px}
   .syl.bt::before{content:'';position:absolute;left:-3px;top:17px;bottom:1px;width:1px;background:var(--line-strong);pointer-events:none}
   .syl.bar1::before{width:2px;left:-4px;background:var(--accent);opacity:.85}
   .syl.zone1 .ruby{color:var(--z1);background:var(--z1-bg);border-color:color-mix(in srgb,var(--z1) 35%, transparent)}
@@ -395,7 +400,7 @@
 
 <script>
 /* =========================================================
-   보컬 연습 아카이브 v3.0.1 — 멀티곡 PWA
+   보컬 연습 아카이브 v3.1 — 멀티곡 PWA
    · 곡 데이터: songs/*.js (VocalArchive.registerSong)
    · 표기: "한글MIDI" 또는 "한글MIDI>MIDI>..." (한 글자에서 음이 꺾이면 음을 이어 적음)
            | 짧은 호흡, || 긴 호흡
@@ -418,7 +423,7 @@ var FLAT_NAMES  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 var CHORD_PC = { 'C':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'F':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':11 };
 var HI_THRESHOLD = 68; // 2옥솔# (G#4) 이상
 var VALID_SORTS = ['added', 'artist', 'title', 'released', 'high'];
-var VALID_MODES = ['both', 'melody', 'chord'];
+var VALID_MODES = ['melody', 'both', 'chord'];
 var VALID_SPEEDS = [0.7, 0.85, 1];
 var VALID_THEMES = ['', 'dark', 'light'];
 var RANGE_KEY = 'vocal_shared_range_v1';
@@ -436,7 +441,7 @@ var state = {
   sort: lsGet('va_sort', 'added'),
   q: '',
   theme: lsGet('va_theme', ''),
-  playMode: lsGet('va_playmode', 'both'),
+  playMode: lsGet('va_playmode_v2', 'melody'),
   speed: parseFloat(lsGet('va_speed', '1')) || 1,
   transpose: (function(){ try { var o = JSON.parse(lsGet('va_transpose_v1', '{}')); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; } })()
 };
@@ -447,7 +452,7 @@ var state = {
   state.vol = Math.max(0, Math.min(100, Math.round(state.vol)));
   if (VALID_SORTS.indexOf(state.sort) < 0) state.sort = 'added';
   if (VALID_THEMES.indexOf(state.theme) < 0) state.theme = '';
-  if (VALID_MODES.indexOf(state.playMode) < 0) state.playMode = 'both';
+  if (VALID_MODES.indexOf(state.playMode) < 0) state.playMode = 'melody';
   var sp = parseFloat(state.speed);
   state.speed = VALID_SPEEDS.some(function(v){ return Math.abs(v - sp) < 0.001; }) ? sp : 1;
 })();
@@ -480,17 +485,35 @@ function rangeLabelToMidi(lbl){
 var KO_PC = { '도':0,'도#':1,'레':2,'레#':3,'미':4,'파':5,'파#':6,'솔':7,'솔#':8,'라':9,'라#':10,'시':11 };
 function midiRangeLabel(m){ return koLabel(m) + ' (' + enLabel(m) + ')'; }
 
-/* ---------- token parser: 한 글자 = 음절 + 꺾는 음 나열 ---------- */
+/* ---------- token parser (v3.1): 낱말 덩어리 안의 글자MIDI · ~MIDI · :길이 ----------
+   · 공백 = 낱말 경계 (낱말 안 글자는 붙여 쓴다: "피51어53:4난53~55~56")
+   · 글자MIDI = 한 글자 한 음, ~MIDI = 앞 글자에 이어지는 음(꺾는 음), :N = 길이 N칸 */
+var CELL_RE_SRC = '([가-힣])(\\d+)(?::(\\d+))?|~(\\d+)(?::(\\d+))?';
+function parseChunk(chunk){
+  var out = [], re = new RegExp(CELL_RE_SRC, 'g'), m, last = 0;
+  while ((m = re.exec(chunk))){
+    if (m.index !== last) return null;
+    last = re.lastIndex;
+    if (m[1]) out.push({ kind:'syl', text: m[1], midi: parseInt(m[2], 10), dur: m[3] ? parseInt(m[3], 10) : 1 });
+    else out.push({ kind:'cont', text: '~', midi: parseInt(m[4], 10), dur: m[5] ? parseInt(m[5], 10) : 1 });
+  }
+  if (last !== chunk.length || !out.length) return null;
+  return out;
+}
 function parseTokens(str){
   var out = [];
-  var toks = String(str || '').trim().split(/\s+/);
-  for (var i = 0; i < toks.length; i++){
-    var tk = toks[i];
-    if (!tk) continue;
-    if (tk === '|' || tk === '||'){ out.push({ kind:'breath', long: tk === '||' }); continue; }
-    var m = tk.match(/^([가-힣])((?:\d+)(?:>\d+)*)$/);
-    if (!m){ out.push({ kind:'bad', raw: tk }); continue; }
-    out.push({ kind:'syl', text: m[1], notes: m[2].split('>').map(Number) });
+  var chunks = String(str || '').trim().split(/\s+/);
+  for (var i = 0; i < chunks.length; i++){
+    var ck = chunks[i];
+    if (!ck) continue;
+    if (ck === '|' || ck === '||'){ out.push({ kind:'breath', long: ck === '||' }); continue; }
+    var list = parseChunk(ck);
+    if (!list){ out.push({ kind:'bad', raw: ck }); continue; }
+    for (var j = 0; j < list.length; j++){
+      var c = list[j];
+      c.notes = [c.midi]; c.note = c.midi; c.wordStart = (j === 0);
+      out.push(c);
+    }
   }
   return out;
 }
@@ -504,14 +527,14 @@ function songStats(song){
       if (!ln.t) { if (ln.plain) lyrics.push(ln.plain); return; }
       parseTokens(ln.t).forEach(function(c){
         if (c.kind === 'breath'){ lyrics.push(' '); return; }
-        if (c.kind !== 'syl') return;
-        syls++; notes += c.notes.length;
+        if (c.kind !== 'syl' && c.kind !== 'cont') return;
+        notes++;
         c.notes.forEach(function(n){
           if (n < minN) minN = n;
           if (n > maxN) maxN = n;
         });
         if (c.notes.some(isHi)) hi++;
-        lyrics.push(c.text);
+        if (c.kind === 'syl'){ syls++; lyrics.push(c.text); }
       });
     });
     lyrics.push(' ');
@@ -714,28 +737,32 @@ VA.audit = function(){
         if (!ln.t) { bad(sid + ':' + secId + ':' + li + ':empty-line'); return; }
         var where = sid + ':' + secId + ':' + li;
         var toks = String(ln.t).trim().split(/\s+/).filter(Boolean);
-        var syls = 0, lastBreath = false;
+        var syls = 0, cells = 0, lastBreath = false, prevKind = '';
         for (var i = 0; i < toks.length; i++){
           var tk = toks[i];
           if (tk === '|' || tk === '||'){
             if (lastBreath) bad(where + ':double-breath');
             if (i === 0) bad(where + ':breath-at-start');
-            lastBreath = true; continue;
+            lastBreath = true; prevKind = ''; continue;
           }
           lastBreath = false;
-          var m = tk.match(/^([가-힣])((?:\d+)(?:>\d+)*)$/);
-          if (!m){ bad(where + ':bad:' + tk); continue; }
-          var notes = m[2].split('>').map(Number);
-          for (var k = 0; k < notes.length; k++){
-            var nn = notes[k];
-            if (nn < 24 || nn > 96) bad(where + ':note-range:' + tk);
-            if (nn < minN) minN = nn;
-            if (nn > maxN) maxN = nn;
+          var list = parseChunk(tk);
+          if (!list){ bad(where + ':bad:' + tk); continue; }
+          for (var j = 0; j < list.length; j++){
+            var c = list[j];
+            if (c.kind === 'cont' && !prevKind) bad(where + ':cont-without-syllable:' + tk);
+            if (!Number.isInteger(c.dur) || c.dur < 1 || c.dur > 8) bad(where + ':dur:' + tk);
+            if (c.midi < 24 || c.midi > 96) bad(where + ':note-range:' + tk);
+            if (c.midi < minN) minN = c.midi;
+            if (c.midi > maxN) maxN = c.midi;
+            cells++; nNotes++;
+            if (c.kind === 'syl') syls++;
+            prevKind = c.kind;
           }
-          n++; nNotes += notes.length; syls++;
         }
         if (syls === 0) bad(where + ':no-syllables');
-        if (syls > 20) report.warnings.push(where + ':syllables=' + syls);
+        if (cells > 24) report.warnings.push(where + ':cells=' + cells);
+        n += cells;
         var raw = ln.chords;
         if (raw == null){ report.warnings.push(where + ':chords-missing'); }
         else {
@@ -753,7 +780,7 @@ VA.audit = function(){
               var at = (mk.at == null) ? null : Number(mk.at);
               if (at != null){
                 if (!Number.isInteger(at)) bad(where + ':chord-at-not-integer:' + mk.at);
-                if (!(at >= 0 && at < syls)) bad(where + ':chord-at-range:' + at + '/' + syls);
+                if (!(at >= 0 && at < cells)) bad(where + ':chord-at-range:' + at + '/' + cells);
                 if (k === 0 && at !== 0) bad(where + ':chord-first-at:' + at);
                 if (at <= lastAt) bad(where + ':chord-at-order:' + at);
                 lastAt = at;
@@ -993,8 +1020,9 @@ function playCell(entry){
   var seq = entry.notes.map(function(n){ return n + shift; });
   var ctx = ensureAudio();
   var when = ctx.currentTime + 0.02;
+  var len = Math.max(1, entry.dur || 1);
   seq.forEach(function(n, i){
-    var dur = (i === seq.length - 1) ? (seq.length > 1 ? 1.0 : 1.1) : 0.7;
+    var dur = seq.length > 1 ? ((i === seq.length - 1) ? 1.0 : 0.7) : (0.7 + 0.45 * len);
     pianoTone(n, when + i * 0.24, dur);
   });
   var btn = entry.el;
@@ -1002,7 +1030,7 @@ function playCell(entry){
     btn.classList.remove('playing'); void btn.offsetWidth; btn.classList.add('playing');
     setTimeout(function(){ if (!player.active) btn.classList.remove('playing'); }, Math.max(420, seq.length * 240 + 300));
   }
-  showToast(labelsOf(seq).join('·') + '  ♪');
+  showToast(labelsOf(seq).join('·') + (len > 1 ? ' · 길이 ' + len + '칸' : '') + '  ♪');
 }
 function playMidi(midi, dur){
   var ctx = ensureAudio();
@@ -1133,7 +1161,7 @@ function renderHome(){
     '<header class="hero">' +
       '<span class="kicker">🎤 VOCAL PRACTICE ARCHIVE</span>' +
       '<h1>보컬 연습 <span class="song">아카이브</span></h1>' +
-      '<p class="sub">가수·곡명으로 찾아 부르는 연습 악보 — 가사 위 음정 배지, 피아노 반주 자동재생, 키 조절, 호흡 표시.</p>' +
+      '<p class="sub">가수·곡명으로 찾아 부르는 연습 악보 — 가사 위 음정 배지, 음 길이 막대, 멜로디 자동재생(코드 반주 선택), 키 조절, 호흡 표시.</p>' +
       '<div class="stat-row">' +
         '<div class="stat"><div class="k">수록곡</div><div class="v">' + totalSongs + '곡</div></div>' +
         '<div class="stat"><div class="k">총 섹션</div><div class="v">' + totalSecs + '개</div></div>' +
@@ -1186,7 +1214,7 @@ function renderHome(){
       '<li><b>🎤 내 음역</b>을 등록하면 곡마다 딱 맞는 키를 추천해 드려요(이 기기에만 저장).</li>' +
       '<li><b>🔥 고음만</b>, 한국식/영문 음계, 글자 크기, 다크 모드를 바꿀 수 있고 <b>📲 앱 설치</b>로 홈 화면에 앱처럼 설치합니다.</li>' +
     '</ul></section>' +
-    '<footer>보컬 연습 아카이브 v3.0.1 · 6곡 · 가사·음원 권리는 원저작권자에게 있습니다.</footer>';
+    '<footer>보컬 연습 아카이브 v3.1 · 6곡 · 가사·음원 권리는 원저작권자에게 있습니다.</footer>';
 }
 
 function renderCards(){
@@ -1315,17 +1343,19 @@ function renderSong(song){
   app.appendChild(buildKeyBar(song));
   app.appendChild(buildPlayerBar(song));
   app.appendChild(buildResourceBar(song));
-  var ord = 0;
-  (song.sections || []).forEach(function(sec, si){ app.appendChild(buildSection(song, sec, si, function(){ return ord++; })); });
+  var unitPos = 0;
+  (song.sections || []).forEach(function(sec, si){ app.appendChild(buildSection(song, sec, si, function(d){ var p = unitPos; unitPos += (d || 1); return p; })); });
   updatePlayerUI();
 
   var tip = '<section class="tips"><h2>읽는 법</h2><ul>' +
-    '<li><b>한 글자 = 한 음절</b> — 글자 위 배지가 그 글자의 음정입니다. 한 글자에서 음이 꺾이면 <b>2옥도·레·미</b>처럼 이어 붙여 보여 줍니다.</li>' +
+    '<li><b>한 칸 = 한 음</b> — 글자 위 배지가 그 글자의 음정입니다. 한 글자에서 음이 꺾이면 <b>~</b> 칸에 이어지는 음을 따로따로 보여 줍니다(예: 난 → ~ → ~).</li>' +
+    '<li><b>~ 칸</b>은 바로 앞 글자에 이어지는 음이에요. 음정이 바뀌면 꺾는 음, 같은 음이면 길게 끄는 음입니다.</li>' +
+    '<li><b>글자 아래 막대 = 음 길이</b> — 막대가 길수록 오래 끄는 음이에요. 짧은 회색 막대는 1칸(♪ 8분음표), 길고 금색인 막대는 2·3·4칸처럼 그만큼 길게 끄는 음입니다.</li>' +
+    '<li>글자 옆 세로 눈금은 박 경계, 굵은 눈금은 마디 시작입니다(박자표 기준).</li>' +
     '<li><b>∨ 숨</b> 표시는 들이쉬는 자리, <b>∨∨</b> 표시는 길게 채우는 호흡 자리입니다.</li>' +
     '<li>글자(음정 배지)를 누르면 피아노 소리가 울립니다. 소리 크기는 위 <b>🔊 슬라이더</b>로 조절해요.</li>' +
-    '<li><b>▶ 전체 자동재생</b>은 곡의 BPM·박자에 맞춰 멜로디와 피아노 코드를 연주합니다. 속도(0.7×·0.85×·1.0×)와 재생 모드(멜로디+코드 / 멜로디만 / 코드만)를 고를 수 있어요.</li>' +
+    '<li><b>▶ 전체 자동재생</b>은 곡의 BPM·박자에 맞춰 재생합니다. 처음에는 <b>멜로디만</b> 들리고, <b>코드 반주 포함</b>을 누르면 코드가 바뀔 때마다 피아노 아르페지오 반주가 함께 이어집니다. 속도(0.7×·0.85×·1.0×)도 고를 수 있어요.</li>' +
     '<li><b>🔥 고음만</b>을 누르면 2옥솔# 이상 고음만 진하게 보입니다.</li>' +
-    '<li><b>장단 힌트</b> — 짧은 막대는 한 음(♪), 두 줄 막대는 한 글자에서 빠르게 꺾는 두 음(♬), <b>3</b> 표시 막대는 셋잇단 꺾기(³)예요. 글자 옆 세로 눈금은 박 경계, 굵은 눈금은 마디 시작입니다.</li>' +
     '<li>줄 위의 <b>코드 이름</b>은 피아노 반주 코드예요. 섹션 제목 옆 <b>▶ 재생</b> 버튼이나 줄 앞의 <b>▶</b> 버튼을 누르면 그곳부터 재생하거나 한 줄만 반복할 수 있어요.</li>' +
     '</ul></section>';
   viewFooter.innerHTML = tip +
@@ -1455,7 +1485,7 @@ VA.chordFit = function(songArg){
       var srep = { cells: 0, chordTones: 0 };
       (sec.lines || []).forEach(function(ln){
         if (!ln.t) return;
-        var cells = parseTokens(ln.t).filter(function(c){ return c.kind === 'syl'; });
+        var cells = parseTokens(ln.t).filter(function(c){ return c.kind === 'syl' || c.kind === 'cont'; });
         var marks = normalizeChords(ln.chords, cells.length);
         if (!marks.length) return;
         marks.forEach(function(mk, k){
@@ -1545,21 +1575,23 @@ function buildSection(song, sec, si, nextOrd){
     line.appendChild(no);
 
     var cells = parseTokens(ln.t || '');
-    var noteCells = cells.filter(function(c){ return c.kind === 'syl'; });
+    var noteCells = cells.filter(function(c){ return c.kind === 'syl' || c.kind === 'cont'; });
     var marks = normalizeChords(ln.chords, noteCells.length);
+    var cellDur = noteCells.map(function(c){ return Math.max(1, c.dur || 1); });
     if (marks.length){
       var cr = document.createElement('div');
       cr.className = 'chord-row';
       cr.setAttribute('aria-label', '코드 진행');
       marks.forEach(function(mk, k){
         var end = (k + 1 < marks.length) ? marks[k + 1].at : noteCells.length;
+        var span = 0; for (var q = mk.at; q < end; q++) span += cellDur[q];
         var chip = document.createElement('span');
         chip.className = 'chord';
         chip.setAttribute('data-ch', transposeChordName(mk.ch, shift, flat));
         chip.setAttribute('data-at', String(mk.at));
-        chip.style.flex = Math.max(1, end - mk.at) + ' 1 0';
+        chip.style.flex = Math.max(1, span) + ' 1 0';
         chip.textContent = transposeChordName(mk.ch, shift, flat);
-        chip.title = transposeChordName(mk.ch, shift, flat) + ' — 이 줄 ' + (mk.at + 1) + '번째 글자부터';
+        chip.title = transposeChordName(mk.ch, shift, flat) + ' — 이 줄 ' + (mk.at + 1) + '번째 칸부터';
         cr.appendChild(chip);
         mk.el = chip;
       });
@@ -1569,6 +1601,7 @@ function buildSection(song, sec, si, nextOrd){
 
     var toks = document.createElement('div');
     toks.className = 'tokens';
+    var curWord = null;
     var ci = -1;
     function chordAtCell(ci){
       var cur = null;
@@ -1581,30 +1614,35 @@ function buildSection(song, sec, si, nextOrd){
         b.className = 'breath' + (c.long ? ' long' : '');
         b.innerHTML = c.long ? '∨∨ <small>긴 호흡</small>' : '∨ <small>숨</small>';
         toks.appendChild(b);
+        curWord = null;
         return;
       }
       if (c.kind === 'bad'){
-        var badEl = document.createElement('span'); badEl.className = 'breath'; badEl.textContent = c.raw; toks.appendChild(badEl); return;
+        var badEl = document.createElement('span'); badEl.className = 'breath'; badEl.textContent = c.raw; toks.appendChild(badEl); curWord = null; return;
       }
       ci++;
-      var ord = nextOrd(); // 곡 전체 음절 순번 → 박자 눈금
+      var dur = Math.max(1, c.dur || 1);
+      var pos = nextOrd(dur); // 곡 전체 누적 칸 위치 → 박자 눈금
       var shifted = c.notes.map(function(n){ return n + shift; });
       var maxM = Math.max.apply(null, shifted);
       var hi = shifted.some(isHi);
+      var isCont = c.kind === 'cont';
       var btn = document.createElement('button');
       btn.type = 'button';
-      var rhClass = c.notes.length === 1 ? ' r1' : (c.notes.length === 2 ? ' r2' : ' rtrip');
-      var beatClass = (ord % ms.beatUnits === 0 ? ' bt' : '') + (ord % ms.unitPerBar === 0 ? ' bar1' : '');
-      btn.className = 'syl zone' + zoneOf(maxM) + (hi ? ' hi' : '') + rhClass + beatClass;
+      var beatClass = (pos % ms.beatUnits === 0 ? ' bt' : '') + (pos % ms.unitPerBar === 0 ? ' bar1' : '');
+      var lenClass = dur >= 2 ? (dur >= 4 ? ' long verylong' : ' long') : '';
+      btn.className = 'syl zone' + zoneOf(maxM) + (hi ? ' hi' : '') + (isCont ? ' cont' : '') + lenClass + beatClass;
       btn.setAttribute('data-note', shifted.join(','));
-      btn.setAttribute('data-rhythm', c.notes.length === 1 ? '8' : (c.notes.length === 2 ? '16' : 'trip'));
+      btn.setAttribute('data-len', String(dur));
+      btn.setAttribute('data-kind', c.kind);
       btn.setAttribute('data-idx', String(cellStore.length));
       btn.setAttribute('data-ci', String(ci));
+      btn.style.setProperty('--bw', Math.min(72, 9 + (dur - 1) * 12) + 'px');
       var fullLabels = labelsOf(shifted).join('·');
-      btn.setAttribute('aria-label', c.text + ' ' + fullLabels);
+      btn.setAttribute('aria-label', (isCont ? '이어지는 음 ' : c.text + ' ') + fullLabels + (dur > 1 ? ' · 길이 ' + dur + '칸' : ''));
 
       var ruby = document.createElement('span');
-      ruby.className = 'ruby' + (c.notes.length > 1 ? ' multi' : '');
+      ruby.className = 'ruby';
       ruby.textContent = fullLabels;
       ruby.title = shifted.map(labelOf).join(' → ');
       var txt = document.createElement('span');
@@ -1616,11 +1654,16 @@ function buildSection(song, sec, si, nextOrd){
       btn.appendChild(ruby); btn.appendChild(txt); btn.appendChild(rh);
 
       var mk = chordAtCell(ci);
-      var entry = { el: btn, ruby: ruby, notes: c.notes, text: c.text, origFirst: c.notes[0], secIdx: si, secId: sec.id, li: li, ci: ci,
+      var entry = { el: btn, ruby: ruby, notes: c.notes, text: c.text, dur: dur, kind: c.kind, origFirst: c.notes[0], secIdx: si, secId: sec.id, li: li, ci: ci,
                     chord: mk ? mk.ch : '', chordEl: mk ? mk.el : null, origNotes: c.notes };
       cellStore.push(entry);
       btn.addEventListener('click', function(){ playCell(entry); });
-      toks.appendChild(btn);
+      if (!curWord || c.wordStart){
+        curWord = document.createElement('span');
+        curWord.className = 'word';
+        toks.appendChild(curWord);
+      }
+      curWord.appendChild(btn);
     });
 
     line.appendChild(toks);
@@ -1702,18 +1745,19 @@ function countInSpec(song, unit, speed){
   return { beats: beats, beatDur: beatDur, total: beats * beatDur };
 }
 /* 줄 토큰 → 시간 순서 목록 (음절 1개 = 1칸, 꺾는 음이 k개면 k칸 길이에 가깝게) */
+/* 줄 토큰 → 시간 순서 목록 (1칸 = 음 1개, 길이 dur칸 = dur × unit) */
 function lineTimingTokens(ln, unit, speed){
-  var toks = String((ln && ln.t) || '').trim().split(/\s+/);
+  var chunks = String((ln && ln.t) || '').trim().split(/\s+/);
   var out = [];
-  toks.forEach(function(tk){
-    if (!tk) return;
-    if (tk === '|'){ out.push({ breath: true, add: 0.55 * unit / speed }); return; }
-    if (tk === '||'){ out.push({ breath: true, add: 1.2 * unit / speed }); return; }
-    var m = tk.match(/^([가-힣])((?:\d+)(?:>\d+)*)$/);
-    if (!m) return;
-    var notes = m[2].split('>').map(Number);
-    var mult = notes.length === 1 ? 1.0 : (0.8 * notes.length);
-    out.push({ breath: false, notes: notes, dur: mult * unit / speed });
+  chunks.forEach(function(ck){
+    if (!ck) return;
+    if (ck === '|'){ out.push({ breath: true, add: 0.55 * unit / speed }); return; }
+    if (ck === '||'){ out.push({ breath: true, add: 1.2 * unit / speed }); return; }
+    var list = parseChunk(ck);
+    if (!list) return;
+    list.forEach(function(c){
+      out.push({ breath: false, notes: [c.midi], dur: Math.max(1, c.dur || 1) * unit / speed });
+    });
   });
   return out;
 }
@@ -1795,8 +1839,34 @@ function buildQueue(opts){
   return { items: items, total: t + 0.15 };
 }
 
+/* 피아노 코드 반주(아르페지오): 코드가 바뀔 때부터 다음 코드까지 깔리는 패드 + 1칸(♪)마다
+   부서진 화음으로 이어 치기. 한 번 치고 끝나지 않고 코드 지속 시간 내내 화성이 이어진다. */
+function playChordAccompaniment(chName, when, dur, unitDur, scale){
+  var notes = chordVoicing(chName);
+  if (!notes.length) return;
+  scale = (scale == null ? 1 : scale);
+  dur = Math.max(unitDur, dur);
+  // 1) 지속 패드 — 따뜻한 화음이 코드 지속 시간 내내 남는다
+  chordTone(chName, when, dur, { scale: 0.60 * scale });
+  // 2) 아르페지오 — 베이스→화음 위로→다시 내려오는 흐름을 1칸(8분)마다
+  var seq = [];
+  if (notes.length >= 3){
+    for (var i = 0; i < notes.length; i++) seq.push(i);
+    for (var j = notes.length - 2; j >= 1; j--) seq.push(j);
+  } else seq = [0, 1];
+  var steps = Math.max(1, Math.round(dur / unitDur));
+  for (var k = 0; k < steps; k++){
+    var idx = seq[k % seq.length];
+    var m = notes[idx];
+    var isBass = (idx === 0);
+    var peak = (isBass ? 0.145 : 0.10) * scale;
+    var remain = dur - k * unitDur;
+    var md = Math.max(unitDur * 0.9, Math.min(remain, unitDur * 2.2));
+    pianoTone(m, when + k * unitDur, md, { peak: peak, attack: 0.012, warm: true, noClick: true });
+  }
+}
 function scheduleItem(it, when){
-  var mode = state.playMode || 'both';
+  var mode = state.playMode || 'melody';
   var song = currentSong;
   var shift = song ? getShift(song) : 0;
   var flat = song ? shiftFlat(song, shift) : false;
@@ -1806,14 +1876,15 @@ function scheduleItem(it, when){
     var step = seq.length > 1 ? (span * 0.85 / seq.length) : 0;
     seq.forEach(function(n, i){
       var mdur = seq.length > 1 ? Math.max(0.18, span * 0.8 / seq.length)
-                               : Math.max(0.2, span * 1.15);
+                               : Math.max(0.22, span * 1.05);
       pianoTone(n, when + i * step, mdur, { peak: (mode === 'both' ? 0.42 : 0.48) });
       player.stats.melody++;
     });
   }
   if (mode !== 'melody' && it.chord){
     var chName = transposeChordName(it.chord, shift, flat);
-    chordTone(chName, when, it.chordDur, { scale: (mode === 'chord' ? 1.0 : 0.85) });
+    var unitDur = (song ? songUnit(song) : 0.4) / (state.speed || 1);
+    playChordAccompaniment(chName, when, it.chordDur || unitDur, unitDur, (mode === 'chord' ? 1.0 : 0.82));
     player.stats.chord++;
   }
 }
@@ -1996,9 +2067,9 @@ function setSpeed(s){
 }
 function setPlayMode(m){
   if (m !== 'both' && m !== 'melody' && m !== 'chord') return;
-  state.playMode = m; lsSet('va_playmode', m);
+  state.playMode = m; lsSet('va_playmode_v2', m);
   document.querySelectorAll('#modeSeg button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === m)); });
-  var txt = { both: '멜로디+코드', melody: '멜로디만', chord: '코드만(반주)' }[m];
+  var txt = { both: '멜로디+코드 반주', melody: '멜로디만', chord: '코드 반주만' }[m];
   showToast('재생 모드: ' + txt);
   updatePlayerUI();
 }
@@ -2051,9 +2122,9 @@ function buildPlayerBar(song){
     '<div class="player-row">' +
       '<span class="player-label">재생 모드</span>' +
       '<div class="seg" role="group" aria-label="재생 모드" id="modeSeg">' +
-        '<button type="button" data-mode="both" aria-pressed="' + (state.playMode === 'both') + '">멜로디+코드</button>' +
-        '<button type="button" data-mode="melody" aria-pressed="' + (state.playMode === 'melody') + '">멜로디만</button>' +
-        '<button type="button" data-mode="chord" aria-pressed="' + (state.playMode === 'chord') + '">코드만(반주)</button>' +
+        '<button type="button" data-mode="melody" aria-pressed="' + (state.playMode === 'melody') + '" title="멜로디만 듣기">멜로디만</button>' +
+        '<button type="button" data-mode="both" aria-pressed="' + (state.playMode === 'both') + '" title="멜로디와 피아노 코드 반주를 함께">코드 반주 포함</button>' +
+        '<button type="button" data-mode="chord" aria-pressed="' + (state.playMode === 'chord') + '" title="피아노 코드 반주만">코드만</button>' +
       '</div>' +
       '<span class="player-now" id="nowPlaying" aria-live="polite">대기 중</span>' +
     '</div>' +
