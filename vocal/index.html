@@ -182,7 +182,7 @@
   .line + .line{border-top:1px solid var(--line)}
   .line-no{grid-column:1;grid-row:1 / span 2;width:22px;font-size:10.5px;font-weight:700;color:var(--ink-faint);padding-top:1.55em;font-variant-numeric:tabular-nums;align-self:start}
   .tokens{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:.24em;row-gap:4px;min-width:0}
-  .word{display:inline-flex;align-items:flex-end;white-space:nowrap;max-width:100%}
+  .word{display:inline-flex;flex-wrap:wrap;align-items:flex-end;row-gap:4px;white-space:nowrap;max-width:100%}
   .line-play{grid-column:3;grid-row:2;border:0;background:transparent;color:var(--ink-faint);font:inherit;font-size:10.5px;font-weight:800;padding:4px 5px;border-radius:8px;cursor:pointer;opacity:.7;align-self:start;margin-top:2px;white-space:nowrap}
   .line-play:hover,.line-play[aria-pressed="true"]{opacity:1;color:var(--accent);background:rgba(124,140,255,.14)}
   .line-report{grid-column:4;grid-row:2;border:0;background:transparent;color:var(--ink-faint);font:inherit;font-size:10.5px;font-weight:700;
@@ -226,7 +226,8 @@
   .syl.hi .ruby{box-shadow:0 0 0 2px color-mix(in srgb,var(--z4) 55%, transparent), 0 0 18px color-mix(in srgb,var(--z4) 45%, transparent)}
   .syl.playing{background:rgba(124,140,255,.24);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%, transparent);transform:scale(1.05)}
   /* breath */
-  .breath{display:inline-flex;align-items:center;gap:2px;align-self:center;margin:0 .18em 0 .05em;
+  /* v3.3: 호흡 표시는 줄 끝(오른쪽)에만 — 줄이 길어 두 줄로 접혀도 마지막 줄 오른쪽 끝에 선다 */
+  .breath{display:inline-flex;align-items:center;gap:2px;align-self:center;margin:0 .18em 0 auto;
     font-size:calc(var(--fs) * .74);font-weight:800;color:var(--accent);background:rgba(124,140,255,.14);
     border:1px dashed rgba(124,140,255,.5);padding:2px 7px;border-radius:999px;white-space:nowrap}
   .breath.long{color:var(--accent-2);background:rgba(246,197,107,.14);border-color:rgba(246,197,107,.55)}
@@ -413,12 +414,14 @@
 
 <script>
 /* =========================================================
-   보컬 연습 아카이브 v3.2 — 멀티곡 PWA
+   보컬 연습 아카이브 v3.3 — 멀티곡 PWA
    · 곡 데이터: songs/*.js (VocalArchive.registerSong)
    · 표기: "한글MIDI" 또는 "한글MIDI>MIDI>..." (한 글자에서 음이 꺾이면 음을 이어 적음)
-           | 짧은 호흡, || 긴 호흡
-   · 기능: 키 조절(−6~+6)·남↔여 프리셋, 내 음역 등록·추천 키, 유튜브/노래방 키 맞춤 검색,
-           장단 힌트, 자동재생(멜로디+피아노 코드), 고음만, 한국식/영문 음계, 다크/라이트, PWA
+           | 짧은 호흡, || 긴 호흡 (v3.3: 줄 끝에만 — 한 줄 = 한 호흡 단위)
+   · 기능: 키 조절(−6~+6)·남↔여 프리셋, 내 음역 등록·추천 키, 유튜브 라이브 검색·유튜브 노래방 직접 링크,
+           장단 힌트, 자동재생(원곡 타임라인 실제 박자 / 일정 박자, 피아노 샘플 음원 + 코드 반주), 고음만,
+           한국식/영문 음계, 다크/라이트, PWA
+   · 피아노 음원: Salamander Grand Piano 샘플(Tone.js 경량본, CC BY 3.0) 18개를 samples/piano/ 에 번들
    ========================================================= */
 window.VocalArchive = window.VocalArchive || { songs: [], registerSong: function (s) { this.songs.push(s); } };
 var VA = window.VocalArchive;
@@ -438,7 +441,7 @@ var HI_THRESHOLD = 68; // 2옥솔# (G#4) 이상
 var VALID_SORTS = ['added', 'artist', 'title', 'released', 'high'];
 var VALID_MODES = ['melody', 'both', 'chord'];
 var VALID_SPEEDS = [0.7, 0.85, 1];
-var VALID_RHYTHMS = ['even', 'est']; // even=일정 박자(음정만), est=원곡 길이 추정(자동 채보 근사)
+var VALID_RHYTHMS = ['real', 'even']; // real=원곡 타임라인(실제 노래 박자, 정렬 데이터), even=일정 박자(음정만)
 var VALID_THEMES = ['', 'dark', 'light'];
 var RANGE_KEY = 'vocal_shared_range_v1';
 var GENDER_SHIFT = 4; // 남↔여 키 전환 기본값(보통 ±3~±5 반음)
@@ -456,7 +459,7 @@ var state = {
   q: '',
   theme: lsGet('va_theme', ''),
   playMode: lsGet('va_playmode_v2', 'melody'),
-  rhythm: lsGet('va_rhythm_v1', 'even'),
+  rhythm: lsGet('va_rhythm_v1', 'real'),
   speed: parseFloat(lsGet('va_speed', '1')) || 1,
   transpose: (function(){ try { var o = JSON.parse(lsGet('va_transpose_v1', '{}')); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; } })()
 };
@@ -468,7 +471,7 @@ var state = {
   if (VALID_SORTS.indexOf(state.sort) < 0) state.sort = 'added';
   if (VALID_THEMES.indexOf(state.theme) < 0) state.theme = '';
   if (VALID_MODES.indexOf(state.playMode) < 0) state.playMode = 'melody';
-  if (VALID_RHYTHMS.indexOf(state.rhythm) < 0) state.rhythm = 'even';
+  if (VALID_RHYTHMS.indexOf(state.rhythm) < 0) state.rhythm = 'real'; // 이전 'est'(근사 길이) 값도 원곡 타임라인으로
   var sp = parseFloat(state.speed);
   state.speed = VALID_SPEEDS.some(function(v){ return Math.abs(v - sp) < 0.001; }) ? sp : 1;
 })();
@@ -698,7 +701,7 @@ function recDesc(rec){
 }
 function shiftWord(n){ return n === 0 ? '원키' : ((n > 0 ? '+' : '') + n + '키'); }
 
-/* ---------- 키 맞춤 검색 링크 (유튜브 라이브 · TJ · 금영) ---------- */
+/* ---------- 키 맞춤 검색 링크 (유튜브 라이브 검색 · 유튜브 노래방 직접 링크) ---------- */
 function stripParenName(s){ return String(s || '').replace(/\s*\([^)]*\)/g, '').trim(); }
 function keyKeyword(song, shift){
   if (!shift) return '';
@@ -709,17 +712,22 @@ function keyKeyword(song, shift){
   return g ? g + ' ' + k : k;
 }
 function songTitleShort(song){ return stripParenName(song.shortTitle || song.title); }
+/* v3.3: TJ·금영 같은 외부 회사 사이트 링크는 없앴다.
+   노래방은 유튜브에 있는 이 곡의 노래방(반주) 영상으로 바로 연결한다(songs/*.js 의 youtubeKaraoke). */
 function resourceLinks(song, shift){
   var artist = stripParenName(song.artist), title = songTitleShort(song);
   var kw = keyKeyword(song, shift);
   var ytQ = (artist + ' ' + title + ' 라이브' + (kw ? ' ' + kw : '')).trim();
-  var koQ = (title + (kw ? ' ' + kw : '')).trim();
+  var koQ = (title + (kw ? ' ' + kw : '') + ' 노래방').trim();
+  var kk = song.youtubeKaraoke && song.youtubeKaraoke.id;
   return {
     keyword: kw,
     ytQuery: ytQ, koQuery: koQ,
     yt: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ytQ),
-    tj: 'https://www.tjmedia.com/song/accompaniment_search?nationType=&strType=0&searchTxt=' + encodeURIComponent(koQ),
-    ky: 'https://kysing.kr/search/?keyword=' + encodeURIComponent(koQ)
+    karaoke: kk ? ('https://www.youtube.com/watch?v=' + kk) : ('https://www.youtube.com/results?search_query=' + encodeURIComponent(koQ)),
+    karaokeDirect: !!kk,
+    karaokeTitle: kk ? (song.youtubeKaraoke.title + ' — ' + song.youtubeKaraoke.channel) : '',
+    karaokeSearch: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(koQ)
   };
 }
 
@@ -939,7 +947,89 @@ function setVolume(v, silent){
   if (sl && parseInt(sl.value, 10) !== state.vol) sl.value = state.vol;
   if (!silent) showToast('피아노 볼륨 ' + state.vol + '%');
 }
+/* =========================================================
+   PIANO SAMPLE BANK (v3.3) — Salamander Grand Piano 샘플 18음
+   · samples/piano/<name>.mp3 (모노 64kbps, 3.5초 트림, 피크 0.89 정규화 · CC BY 3.0)
+   · 가장 가까운 샘플을 playbackRate 로 이동해 재생한다 (샘플 간 최대 ±1.5반음)
+   · 샘플을 못 불러오면 예전 합성 피아노(pianoSynthTone)로 자동 대체
+   ========================================================= */
+var PIANO_SAMPLES = [
+  {m:33,n:'A1'},{m:36,n:'C2'},{m:39,n:'Ds2'},{m:42,n:'Fs2'},{m:45,n:'A2'},
+  {m:48,n:'C3'},{m:51,n:'Ds3'},{m:54,n:'Fs3'},{m:57,n:'A3'},{m:60,n:'C4'},
+  {m:63,n:'Ds4'},{m:66,n:'Fs4'},{m:69,n:'A4'},{m:72,n:'C5'},{m:75,n:'Ds5'},
+  {m:78,n:'Fs5'},{m:81,n:'A5'},{m:84,n:'C6'}
+];
+var PIANO_DIR = 'samples/piano/';
+var pianoBank = { ready: false, failed: false, loading: null, buffers: {} };
+function pianoNearestSample(midi){
+  var best = PIANO_SAMPLES[0], bd = 1e9;
+  for (var i = 0; i < PIANO_SAMPLES.length; i++){
+    var dd = Math.abs(midi - PIANO_SAMPLES[i].m);
+    if (dd < bd){ bd = dd; best = PIANO_SAMPLES[i]; }
+  }
+  return best;
+}
+function loadPianoBank(){
+  if (pianoBank.ready) return Promise.resolve(pianoBank);
+  if (pianoBank.loading) return pianoBank.loading;
+  var ctx = ensureAudio();
+  var jobs = PIANO_SAMPLES.map(function(s){
+    return fetch(PIANO_DIR + s.n + '.mp3').then(function(r){
+      if (!r.ok) throw new Error('piano sample ' + s.n + ' HTTP ' + r.status);
+      return r.arrayBuffer();
+    }).then(function(ab){
+      return new Promise(function(res, rej){ ctx.decodeAudioData(ab, res, rej); });
+    }).then(function(buf){ pianoBank.buffers[s.n] = buf; });
+  });
+  pianoBank.loading = Promise.all(jobs).then(function(){
+    pianoBank.ready = true; pianoBank.failed = false; return pianoBank;
+  }).catch(function(err){
+    pianoBank.loading = null; pianoBank.failed = true;
+    try { if (window.console && console.warn) console.warn('[piano] sample load failed', err); } catch(e){}
+    return pianoBank; // 합성 피아노로 대체
+  });
+  return pianoBank.loading;
+}
+/* v3.3: 샘플 피아노 한 음. when 초에 시작해 dur 초 울리고 release 동안 부드럽게 감쇠한다.
+   샘플 자체의 어택을 그대로 쓴다(앞 무음은 잘라 두었음). */
+var SAMPLE_GAIN = 2.1;   // 피크 0.89 정규화 샘플 → 이전 합성음과 비슷한 음량(실측 보정)
+var SAMPLE_RELEASE = 0.16;
+function sampleTone(midi, when, dur, opts){
+  var ctx = actx || ensureAudio();
+  opts = opts || {};
+  dur = Math.max(0.06, dur || 1.1);
+  var peak = (opts.peak != null ? opts.peak : 0.85);
+  var smp = pianoNearestSample(midi);
+  var buf = pianoBank.buffers[smp.n];
+  if (!buf) return false;
+  var rate = Math.pow(2, (midi - smp.m) / 12);
+  var src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.value = rate;
+  var g = ctx.createGain();
+  var lvl = Math.max(0.0002, peak * SAMPLE_GAIN);
+  g.gain.setValueAtTime(lvl, when);
+  var rel = opts.release != null ? opts.release : SAMPLE_RELEASE;
+  var endAt = when + dur;
+  g.gain.setValueAtTime(lvl, Math.max(when, endAt - 0.015));
+  g.gain.exponentialRampToValueAtTime(0.0001, endAt + rel);
+  src.connect(g); g.connect(comp);
+  src.start(when);
+  var stopAt = endAt + rel + 0.05;
+  try { src.stop(stopAt); } catch(e){}
+  activeVoices.push({ env: g, srcs: [src], endAt: stopAt + 0.05, dead: false });
+  if (activeVoices.length > 140){
+    var nowT = ctx.currentTime;
+    activeVoices = activeVoices.filter(function(v){ return !v.dead && v.endAt > nowT - 0.1; });
+  }
+  return true;
+}
 function pianoTone(midi, when, dur, opts){
+  if (pianoBank.ready && sampleTone(midi, when, dur, opts)) return;
+  pianoSynthTone(midi, when, dur, opts);
+}
+/* 예전 합성 피아노(오실레이터) — 샘플을 못 불러왔을 때만 쓰는 대체 음원 */
+function pianoSynthTone(midi, when, dur, opts){
   var ctx = ensureAudio();
   opts = opts || {};
   var f = midiToFreq(midi);
@@ -1059,6 +1149,12 @@ function playCell(entry){
   if (!currentSong) return;
   if (player.active && player.paused){
     showToast('일시정지 중입니다 — 계속(▶) 후 눌러 주세요');
+    return;
+  }
+  if (!pianoBank.ready && !pianoBank.failed){
+    showToast('피아노 음원 준비 중…');
+    ensureAudio();
+    loadPianoBank().then(function(){ playCell(entry); });
     return;
   }
   var shift = getShift(currentSong);
@@ -1265,7 +1361,7 @@ function renderHome(){
       '<li><b>🎤 내 음역</b>을 등록하면 곡마다 딱 맞는 키를 추천해 드려요(이 기기에만 저장).</li>' +
       '<li><b>🔥 고음만</b>, 한국식/영문 음계, 글자 크기, 다크 모드를 바꿀 수 있고 <b>📲 앱 설치</b>로 홈 화면에 앱처럼 설치합니다.</li>' +
     '</ul></section>' +
-    '<footer>보컬 연습 아카이브 v3.2 · 6곡 · 가사·음원 권리는 원저작권자에게 있습니다.</footer>';
+    '<footer>보컬 연습 아카이브 v3.3 · 6곡 · 가사·음원 권리는 원저작권자에게 있습니다.</footer>';
 }
 
 function renderCards(){
@@ -1401,13 +1497,13 @@ function renderSong(song){
   var tip = '<section class="tips"><h2>읽는 법</h2><ul>' +
     '<li><b>한 칸 = 한 음</b> — 글자 위 배지가 그 글자의 음정입니다. 한 글자에서 음이 꺾이면 <b>~</b> 칸에 이어지는 음을 따로따로 보여 줍니다(예: 난 → ~ → ~).</li>' +
     '<li><b>~ 칸</b>은 바로 앞 글자에 이어지는 음이에요. 음정이 바뀌면 꺾는 음, 같은 음이면 길게 끄는 음입니다.</li>' +
-    '<li><b>글자 아래 막대 = 음 길이(추정)</b> — 막대가 길수록 오래 끄는 음이에요. 짧은 회색 막대는 1칸(♪ 8분음표), 길고 금색인 막대는 2·3·4칸처럼 그만큼 길게 끄는 음입니다. 이 길이는 원곡을 자동으로 분석해 추정한 값이라 실제 박자와는 다를 수 있어요.</li>' +
+    '<li><b>글자 아래 막대 = 음 길이(칸)</b> — 막대가 길수록 오래 끄는 음이에요. 짧은 회색 막대는 1칸(♪), 길고 금색인 막대는 2·3·4칸처럼 그만큼 길게 끄는 음입니다. 이 막대와 <b>일정 박자 재생</b>은 자동 채보로 추정한 칸 수 기준이고, <b>원곡 박자 재생</b>은 원곡 음원에서 잰 실제 음 길이(초)를 씁니다.</li>' +
     '<li>글자 옆 세로 눈금은 박 경계, 굵은 눈금은 마디 시작입니다(박자표 기준).</li>' +
-    '<li><b>∨ 숨</b> 표시는 들이쉬는 자리, <b>∨∨</b> 표시는 길게 채우는 호흡 자리입니다.</li>' +
-    '<li>글자(음정 배지)를 누르면 피아노 소리가 울립니다. 소리 크기는 위 <b>🔊 슬라이더</b>로 조절해요.</li>' +
-    '<li><b>▶ 전체 자동재생</b>은 곡의 BPM·박자에 맞춰 재생합니다. 처음에는 <b>멜로디만</b> 들리고, <b>코드 반주 포함</b>을 누르면 코드가 바뀔 때마다 피아노 아르페지오 반주가 함께 이어집니다. 속도(0.7×·0.85×·1.0×)도 고를 수 있어요.</li>' +
+    '<li><b>한 줄 = 한 호흡</b> — 줄 오른쪽 끝의 <b>∨ 숨</b> 표시는 그 줄을 부르고 들이쉬는 자리, <b>∨∨</b> 표시는 길게 채우는 호흡 자리입니다. 호흡 표시는 항상 줄 끝에만 놓입니다.</li>' +
+    '<li>글자(음정 배지)를 누르면 피아노 소리(샘플 그랜드 피아노)가 울립니다. 소리 크기는 위 <b>🔊 슬라이더</b>로 조절해요.</li>' +
+    '<li><b>▶ 전체 자동재생</b>은 원곡 박자에 맞춰 재생합니다. 처음에는 <b>멜로디만</b> 들리고, <b>코드 반주 포함</b>을 누르면 코드가 바뀔 때마다 피아노 아르페지오 반주가 함께 이어집니다. 속도(0.7×·0.85×·1.0×)도 고를 수 있어요.</li>' +
     '<li><b>정지·일시정지</b> — 재생을 시작하면 화면 아래에 항상 떠 있는 <b>미니 재생 바</b>(⏸ 일시정지 · ⏹ 정지)가 나타납니다. 어디로 스크롤했든 바로 멈출 수 있어요. 위 플레이어의 <b>⏹ 정지</b> 버튼도 같습니다. 몸으로 화면을 스크롤하면 5초 동안은 자동 스크롤이 따라오지 않고, 미니 바의 <b>📍 따라가기</b> 버튼으로 끄고 켤 수 있어요.</li>' +
-    '<li><b>재생 박자</b> — <b>일정 박자 · 음정만</b>은 모든 음을 같은 길이로(♪ 8분음표) 재생해 음정을 확인하기 좋고, <b>원곡 길이 추정</b>은 자동 채보로 추정한 음 길이(글자 아래 막대)대로 재생합니다. 원곡 길이는 추정값이라 실제 노래의 박자·쉼표와는 줄마다 조금씩 다릅니다.</li>' +
+    '<li><b>재생 박자</b> — <b>원곡 박자 · 실제 노래</b>(기본)는 원곡 음원에서 음절마다 잰 실제 시작·긴장 시각으로 재생해요. 노래 박자·쉼표·늘임이 원곡과 같고, 긴 간주는 1.5초로 줄입니다. <b>일정 박자 · 음정만</b>은 모든 음을 같은 길이(♪)로 재생해 음정을 확인하기 좋아요. 랩 곡 〈외톨이〉는 싱크 가사 줄 시각 기준으로 음절을 나눈 근사치입니다.</li>' +
     '<li><b>🔥 고음만</b>을 누르면 2옥솔# 이상 고음만 진하게 보입니다.</li>' +
     '<li>줄 위의 <b>코드 이름</b>은 피아노 반주 코드예요. 섹션 제목 옆 <b>▶ 재생</b> 버튼이나 줄 앞의 <b>▶</b> 버튼을 누르면 그곳부터 재생하거나 한 줄만 반복할 수 있어요.</li>' +
     '</ul></section>';
@@ -1416,7 +1512,8 @@ function renderSong(song){
       '<button type="button" class="btn" id="btnReportSong">🛠 이 곡 오류 신고</button>' +
       '<button type="button" class="btn" id="btnReqFromSong">🎵 다른 곡 신청</button>' +
     '</div>' +
-    '<footer>' + (song.credits ? esc(song.credits) + ' · ' : '') + '가사·음원 권리는 원저작권자에게 있습니다.</footer>';
+    '<footer>' + (song.timelineNote ? '<span class="source-note" style="display:block;border:0;padding:0;margin:0 0 6px">' + esc(song.timelineNote) + '</span>' : '') + (song.credits ? esc(song.credits) + ' · ' : '') + '가사·음원 권리는 원저작권자에게 있습니다.' +
+      (song.youtubeKaraoke ? ' · 노래방 영상: ' + esc(song.youtubeKaraoke.channel) + ' (YouTube)' : '') + '</footer>';
   document.getElementById('btnReportSong').addEventListener('click', function(){ openReportModal({ songId: song.id }); });
   document.getElementById('btnReqFromSong').addEventListener('click', function(){ openRequestModal(); });
 }
@@ -1498,10 +1595,10 @@ function buildResourceBar(song){
   el.innerHTML =
     '<div class="res-links">' +
       '<a class="btn yt" id="lnkYt" target="_blank" rel="noopener" href="' + esc(L.yt) + '" title="' + esc(L.ytQuery) + '">▶ 유튜브 라이브' + esc(kw) + '</a>' +
-      '<a class="btn" id="lnkTj" target="_blank" rel="noopener" href="' + esc(L.tj) + '" title="' + esc(L.koQuery) + '">🎤 TJ 노래방</a>' +
-      '<a class="btn" id="lnkKy" target="_blank" rel="noopener" href="' + esc(L.ky) + '" title="' + esc(L.koQuery) + '">🎤 금영 노래방</a>' +
+      '<a class="btn" id="lnkKaraoke" target="_blank" rel="noopener" href="' + esc(L.karaoke) + '" title="' + esc(L.karaokeTitle || L.koQuery) + '">🎤 유튜브 노래방</a>' +
+      '<a class="btn" id="lnkKaraokeSearch" target="_blank" rel="noopener" href="' + esc(L.karaokeSearch) + '" title="' + esc(L.koQuery) + '">🔎 노래방 영상 더 찾기</a>' +
     '</div>' +
-    '<p class="res-note">유튜브 영상 자체의 키는 바꿀 수 없어요. 키 조절 연습은 위 내장 피아노 반주로, 참고 영상은 지금 연습 키에 맞춘 검색으로 열려요.</p>';
+    '<p class="res-note">유튜브 영상 자체의 키는 바꿀 수 없어요. 키 조절 연습은 위 내장 피아노 반주로, 참고 영상은 지금 연습 키에 맞춘 유튜브 검색으로 열려요.</p>';
   return el;
 }
 
@@ -1708,7 +1805,8 @@ function buildSection(song, sec, si, nextOrd){
 
       var mk = chordAtCell(ci);
       var entry = { el: btn, ruby: ruby, notes: c.notes, text: c.text, dur: dur, kind: c.kind, origFirst: c.notes[0], secIdx: si, secId: sec.id, li: li, ci: ci,
-                    chord: mk ? mk.ch : '', chordEl: mk ? mk.el : null, origNotes: c.notes };
+                    chord: mk ? mk.ch : '', chordEl: mk ? mk.el : null, origNotes: c.notes,
+                    rt: (ln.rt && ln.rt[ci] && ln.rt[ci].length === 2) ? ln.rt[ci] : null };
       cellStore.push(entry);
       btn.addEventListener('click', function(){ playCell(entry); });
       if (!curWord || c.wordStart){
@@ -1799,12 +1897,9 @@ function countInSpec(song, unit, speed){
   var beats = 2;
   return { beats: beats, beatDur: beatDur, total: beats * beatDur };
 }
-/* 줄 토큰 → 시간 순서 목록. 1칸 = 음 1개.
-   · state.rhythm === 'even' : 모든 음을 1칸(같은 길이)로 — 음정만 듣는 일정 박자 모드
-   · state.rhythm === 'est'  : 자동 채보로 추정한 음 길이(:N칸)로 — 원곡 길이 추정(근사) */
+/* 줄 토큰 → 시간 순서 목록 (일정 박자 모드: 모든 음 1칸 = ♪ 같은 길이로) */
 function lineTimingTokens(ln, unit, speed){
   var chunks = String((ln && ln.t) || '').trim().split(/\s+/);
-  var even = state.rhythm !== 'est';
   var out = [];
   chunks.forEach(function(ck){
     if (!ck) return;
@@ -1813,13 +1908,15 @@ function lineTimingTokens(ln, unit, speed){
     var list = parseChunk(ck);
     if (!list) return;
     list.forEach(function(c){
-      var d = even ? 1 : Math.max(1, c.dur || 1);
-      out.push({ breath: false, notes: [c.midi], dur: d * unit / speed });
+      out.push({ breath: false, notes: [c.midi], dur: 1 * unit / speed });
     });
   });
   return out;
 }
 
+/* v3.3: 원곡 타임라인 — 곡 데이터의 줄별 rt([시작,끝] 초, 원곡 음원 기준)를 그대로 쓴다.
+   들숨·쉼표·박자는 원곡 실제 간격. 다만 긴 간주(인스트루멘털)는 REAL_GAP_CAP 초로 줄인다. */
+var REAL_GAP_CAP = 1.5;
 function buildQueue(opts){
   opts = opts || {};
   var song = currentSong;
@@ -1839,42 +1936,88 @@ function buildQueue(opts){
   }
   var items = [], t = 0;
   var activeChord = null, activeChordEl = null;
-  groups.forEach(function(g){
-    var ln = song.sections[g.secIdx].lines[g.li];
-    var toks = lineTimingTokens(ln, unit, speed);
-    var marks = lineChordStore[g.secIdx + ':' + g.li] || normalizeChords(ln.chords, g.cells.length);
-    var hasChords = marks.length > 0;
-    if (!hasChords){ activeChord = null; activeChordEl = null; }
-    var lineFirst = true;
-    var ci = -1, ptr = 0;
-    var skipping = g.firstCi > 0, skip = 0, startItemN = items.length;
-    toks.forEach(function(tk){
-      if (tk.breath){ t += tk.add; if (skipping) skip += tk.add; return; }
-      ci++;
-      if (ptr >= g.cells.length) return;
-      if (skipping && ci < g.firstCi){ t += tk.dur; skip += tk.dur; return; }
-      skipping = false;
-      var curMark = null;
-      for (var k = 0; k < marks.length; k++){ if (marks[k].at <= ci) curMark = marks[k]; else break; }
-      var gi2 = g.cells[ptr++];
-      var c2 = cellStore[gi2];
-      var chg = null;
-      if (curMark && curMark.ch !== activeChord){
-        activeChord = curMark.ch; activeChordEl = curMark.el; chg = curMark;
-      }
-      items.push({ gi: gi2, t: t, dur: tk.dur, notes: tk.notes, el: c2.el,
-        chord: chg ? chg.ch : null, chordEl: chg ? chg.el : null,
-        lineStart: lineFirst, lineHasChords: hasChords,
-        secIdx: g.secIdx, li: g.li, ci: ci, lineEl: c2.el.closest ? c2.el.closest('.line') : null });
-      lineFirst = false;
-      t += tk.dur;
+  var useReal = state.rhythm === 'real' && cellStore[startIdx] && cellStore[startIdx].rt && cellStore[startIdx].rt.length === 2;
+  if (useReal){
+    /* --- 원곡 타임라인 모드 --- */
+    var seq = [];
+    groups.forEach(function(g){
+      var ln = song.sections[g.secIdx].lines[g.li];
+      var marks = lineChordStore[g.secIdx + ':' + g.li] || normalizeChords(ln.chords, g.cells.length);
+      var hasChords = marks.length > 0;
+      if (!hasChords){ activeChord = null; activeChordEl = null; }
+      var lineFirst = true;
+      g.cells.forEach(function(gi2){
+        var c2 = cellStore[gi2];
+        if (!c2 || !c2.rt || c2.rt.length !== 2) return;
+        var ci = c2.ci;
+        var curMark = null;
+        for (var k = 0; k < marks.length; k++){ if (marks[k].at <= ci) curMark = marks[k]; else break; }
+        var chg = null;
+        if (curMark && curMark.ch !== activeChord){
+          activeChord = curMark.ch; activeChordEl = curMark.el; chg = curMark;
+        }
+        seq.push({ gi: gi2, s: c2.rt[0], e: c2.rt[1], notes: c2.notes, el: c2.el,
+          chord: chg ? chg.ch : null, chordEl: chg ? chg.el : null,
+          lineStart: lineFirst, lineHasChords: hasChords,
+          secIdx: g.secIdx, li: g.li, ci: ci, lineEl: c2.el.closest ? c2.el.closest('.line') : null });
+        lineFirst = false;
+      });
     });
-    if (skip > 0){
-      for (var q = startItemN; q < items.length; q++) items[q].t -= skip;
-      t -= skip;
+    var tcur = 0;
+    for (var si2 = 0; si2 < seq.length; si2++){
+      var it = seq[si2];
+      if (si2 > 0){
+        var gap = it.s - seq[si2 - 1].e;
+        if (gap < 0) gap = 0;
+        if (gap > REAL_GAP_CAP) gap = REAL_GAP_CAP; // 긴 간주는 줄여서
+        tcur += gap;
+      }
+      var durR = Math.max(0.05, it.e - it.s);
+      items.push({ gi: it.gi, t: tcur / speed, dur: durR / speed, notes: it.notes, el: it.el,
+        chord: it.chord, chordEl: it.chordEl, lineStart: it.lineStart, lineHasChords: it.lineHasChords,
+        secIdx: it.secIdx, li: it.li, ci: it.ci, lineEl: it.lineEl });
+      tcur += durR;
     }
-    t += 0.5 * unit / speed;
-  });
+    t = tcur / speed;
+  } else {
+    /* --- 일정 박자(음정만) 모드 --- */
+    groups.forEach(function(g){
+      var ln = song.sections[g.secIdx].lines[g.li];
+      var toks = lineTimingTokens(ln, unit, speed);
+      var marks = lineChordStore[g.secIdx + ':' + g.li] || normalizeChords(ln.chords, g.cells.length);
+      var hasChords = marks.length > 0;
+      if (!hasChords){ activeChord = null; activeChordEl = null; }
+      var lineFirst = true;
+      var ci = -1, ptr = 0;
+      var skipping = g.firstCi > 0, skip = 0, startItemN = items.length;
+      toks.forEach(function(tk){
+        if (tk.breath){ t += tk.add; if (skipping) skip += tk.add; return; }
+        ci++;
+        if (ptr >= g.cells.length) return;
+        if (skipping && ci < g.firstCi){ t += tk.dur; skip += tk.dur; return; }
+        skipping = false;
+        var curMark = null;
+        for (var k = 0; k < marks.length; k++){ if (marks[k].at <= ci) curMark = marks[k]; else break; }
+        var gi2 = g.cells[ptr++];
+        var c2 = cellStore[gi2];
+        var chg = null;
+        if (curMark && curMark.ch !== activeChord){
+          activeChord = curMark.ch; activeChordEl = curMark.el; chg = curMark;
+        }
+        items.push({ gi: gi2, t: t, dur: tk.dur, notes: tk.notes, el: c2.el,
+          chord: chg ? chg.ch : null, chordEl: chg ? chg.el : null,
+          lineStart: lineFirst, lineHasChords: hasChords,
+          secIdx: g.secIdx, li: g.li, ci: ci, lineEl: c2.el.closest ? c2.el.closest('.line') : null });
+        lineFirst = false;
+        t += tk.dur;
+      });
+      if (skip > 0){
+        for (var q = startItemN; q < items.length; q++) items[q].t -= skip;
+        t -= skip;
+      }
+      t += 0.5 * unit / speed;
+    });
+  }
   var curCh = null, curEl = null;
   items.forEach(function(it){
     if (it.lineStart && !it.lineHasChords){ curCh = null; curEl = null; }
@@ -1931,10 +2074,12 @@ function scheduleItem(it, when){
   if (mode !== 'chord'){
     var seq = it.notes.map(function(n){ return n + shift; });
     var span = it.dur;
+    var isReal = state.rhythm === 'real';
     var step = seq.length > 1 ? (span * 0.85 / seq.length) : 0;
     seq.forEach(function(n, i){
-      var mdur = seq.length > 1 ? Math.max(0.18, span * 0.8 / seq.length)
-                               : Math.max(0.22, span * 1.05);
+      // v3.3 원곡 박자 모드: 실제 음 길이에 맞춰 짧은 랩 음절도 서로 덜 겹치게 끊는다
+      var mdur = seq.length > 1 ? Math.max(isReal ? 0.09 : 0.18, span * 0.8 / seq.length)
+                               : Math.max(isReal ? 0.09 : 0.22, span * (isReal ? 0.92 : 1.05));
       pianoTone(n, when + i * step, mdur, { peak: (mode === 'both' ? 0.42 : 0.48) });
       player.stats.melody++;
     });
@@ -2018,6 +2163,13 @@ function setCurrentItem(i){
 function startPlayback(opts){
   opts = opts || {};
   if (!currentSong) return;
+  if (!pianoBank.ready && !pianoBank.failed){
+    // v3.3: 실제 피아노 샘플을 먼저 불러온 뒤 재생한다(못 불러오면 합성 피아노로 자동 대체)
+    showToast('피아노 음원 불러오는 중…');
+    ensureAudio();
+    loadPianoBank().then(function(){ startPlayback(opts); });
+    return;
+  }
   var q = buildQueue(opts);
   if (!q.items.length) return;
   ensureAudio();
@@ -2139,16 +2291,16 @@ function stopPlayer(silent){
 }
 
 function rhythmHintText(){
-  return state.rhythm === 'est'
-    ? '원곡 길이 추정 — 자동 채보로 뽑은 근사치예요. 실제 노래 박자와는 줄마다 다르게 어긋날 수 있어요.'
-    : '일정 박자 — 글자 아래 막대(원곡 길이 추정)와 상관없이 모든 음을 같은 길이로 재생해요. 음정 확인용이에요.';
+  return state.rhythm === 'real'
+    ? '원곡 박자 — 원곡 음원에 맞춰 정렬한 실제 음 길이·쉼표로 재생해요. 긴 간주는 1.5초로 줄이고, 랩 곡(외톨이)은 줄 시각 기준으로 음절을 나눈 근사치예요.'
+    : '일정 박자 — 글자 아래 막대(음 길이 추정)와 상관없이 모든 음을 같은 길이로 재생해요. 음정 확인용이에요.';
 }
 function setRhythm(r){
   if (VALID_RHYTHMS.indexOf(r) < 0) return;
   state.rhythm = r; lsSet('va_rhythm_v1', r);
   document.querySelectorAll('#rhythmSeg button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-rhythm') === r)); });
   var hint = document.getElementById('rhythmHint'); if (hint) hint.textContent = rhythmHintText();
-  showToast('재생 박자: ' + (r === 'even' ? '일정 박자 (음정만)' : '원곡 길이 추정'));
+  showToast('재생 박자: ' + (r === 'even' ? '일정 박자 (음정만)' : '원곡 박자 (실제 노래)'));
   if (player.active){
     var curGi = (player.curIdx >= 0 && player.queue[player.curIdx]) ? player.queue[player.curIdx].gi : Math.max(0, (player.baseOpts && player.baseOpts.startIdx) || 0);
     var opts = player.loop
@@ -2246,8 +2398,8 @@ function buildPlayerBar(song){
     '<div class="player-row">' +
       '<span class="player-label">재생 박자</span>' +
       '<div class="seg" role="group" aria-label="재생 박자" id="rhythmSeg">' +
+        '<button type="button" data-rhythm="real" aria-pressed="' + (state.rhythm === 'real') + '" title="원곡 음원에 맞춘 실제 음 길이·쉼표로 재생">원곡 박자 · 실제 노래</button>' +
         '<button type="button" data-rhythm="even" aria-pressed="' + (state.rhythm === 'even') + '" title="모든 음을 같은 길이로 — 음정만 확인">일정 박자 · 음정만</button>' +
-        '<button type="button" data-rhythm="est" aria-pressed="' + (state.rhythm === 'est') + '" title="자동 채보로 뽑은 근사 길이로">원곡 길이 추정</button>' +
       '</div>' +
     '</div>' +
     '<p class="player-hint" id="rhythmHint">' + esc(rhythmHintText()) + '</p>' +
@@ -2328,6 +2480,9 @@ VA.recommendShift = recommendShift;
 VA.getSharedRange = getSharedRange;
 VA.getShift = getShift;
 VA.resourceLinks = resourceLinks;
+VA.pianoBank = pianoBank;
+VA.loadPianoBank = loadPianoBank;
+VA.REAL_GAP_CAP = REAL_GAP_CAP;
 VA.state = state;
 
 /* =========================================================
@@ -2836,6 +2991,11 @@ window.addEventListener('storage', function(e){
     window.addEventListener('hashchange', route);
     route();
     registerSW();
+    // v3.3: 첫 손짓(탭) 때 피아노 샘플을 미리 불러 둔다 — 자동재생을 누를 때 기다리지 않게
+    document.addEventListener('pointerdown', function warmPiano(){
+      document.removeEventListener('pointerdown', warmPiano, true);
+      try { ensureAudio(); loadPianoBank().catch(function(){}); } catch(e){}
+    }, true);
     // 첫 이용 안내는 홈 상단 배너(rangeBannerHTML)로 보여 준다 — 곡 목록을 가리지 않는다
   });
 })();

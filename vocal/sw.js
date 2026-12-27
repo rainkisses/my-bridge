@@ -1,5 +1,6 @@
-/* 보컬 연습 아카이브 v3.2 서비스 워커 — 오프라인 캐시 (network-first) */
-const CACHE = 'vocal-archive-v3.2';
+/* 보컬 연습 아카이브 v3.3 서비스 워커 — 오프라인 캐시 (network-first) */
+const CACHE = 'vocal-archive-v3.3';
+const PIANO_NOTES = ['A1','C2','Ds2','Fs2','A2','C3','Ds3','Fs3','A3','C4','Ds4','Fs4','A4','C5','Ds5','Fs5','A5','C6'];
 const ASSETS = [
   './',
   './index.html',
@@ -14,7 +15,7 @@ const ASSETS = [
   './songs/saenggak.js',
   './songs/lovewinsall.js',
   './songs/oetori.js'
-];
+].concat(PIANO_NOTES.map((n) => './samples/piano/' + n + '.mp3'));
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -41,7 +42,7 @@ async function ensureShell() {
       try {
         const res = await fetch(u);
         if (res && res.ok) await c.put(u, res);
-      } catch (err) { /* 오프라인이면 다음에 */ }
+      } catch (err) { /* 오프인이면 다음에 */ }
     }));
   } catch (err) { /* noop */ }
 }
