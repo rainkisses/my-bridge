@@ -1,4 +1,4 @@
-# 보컬 연습 아카이브 v3.3 (`vocal/`)
+# 보컬 연습 아카이브 v3.3.1 (`vocal/`)
 
 개인용 가사·음정·호흡 연습 악보 PWA입니다. 배포 주소는 `https://rainkisses.github.io/my-bridge/vocal/`이며, 저장소 `rainkisses/my-bridge`의 `vocal/` 폴더가 그대로 배포됩니다.
 
@@ -26,7 +26,7 @@
 - **코드**: 줄별 `chords: [{at, ch}]` (원키 기준, `at` = 줄의 몇 번째 칸(글자+`~` 칸)부터 코드가 바뀌는지).
 - **줄바꿈**: 호흡 단위의 짧은 줄 — 한 줄 = 한 호흡(v3.3에서 줄 중간 호흡을 줄 끝으로 정돈).
 - **노래방 링크**: `youtubeKaraoke: {id,title,channel}` — TJ노래방 공식 유튜브 채널의 이 곡 노래방 영상(oEmbed 200 검증). TJ·금영 외부 사이트 링크는 없앴습니다.
-- **가사 정정(외톨이, v3.3)**: `메이데이` → `메데`(원 표기 `M'aider`, 줄 note에 병기). '쫓아 키를 잡은', '맞으면 베여 버리는 칼날 같은 사람'은 v2.3부터 반영.
+- **가사 정정(외톨이, v3.3.1)**: `맞으면 빗겨버리는`으로 정정(아웃사이더 영상 확인 기준, note에 ‘베여/베어버리는’ 표기 병기), `메이데이` 4음절 복원(원 표기 `M'aider`, 실제 가창은 4음절 ‘메이데이’, 줄 note에 병기). '쫓아 키를 잡은'은 v2.3부터 반영.
 
 ## 기능
 - **키 조절**: −6~+6 반음. 바꾸면 음정 배지·헤더 통계(지금 키, 최고음, 최저음)·코드 이름·피아노 반주·섹션 조성 칩이 함께 바뀝니다.
@@ -45,14 +45,14 @@
 - **정지 (v3.2)**: `stopAllVoices()`가 울리거나 예약된 모든 오실레이터·버퍼 소스를 `stop()`/`disconnect()` 하고 엔벨로프를 0으로 감쇠합니다. 일시정지는 모든 음을 멈추고 지난 위치를 기억했다가 남은 음만 다시 예약합니다. 탭이 백그라운드였다 돌아와 시간이 건너뛰면 놓친 음을 한꺼번에 울리지 않고 건너뜁니다.
 - **읽기 편의**: 한국식 2옥도 ↔ 영문 C4, 🔥 고음만(2옥솔# 이상), 글자 크기, 🔊 볼륨(0~100%, 컴프레서·리미터), 다크/라이트, 가수·곡명·별칭·가사 검색·정렬.
 - **오류·개선 신고 · 신청곡**: web3forms + mailto/복사 폴백.
-- **PWA**: `manifest.webmanifest`, `sw.js`(CACHE `vocal-archive-v3.3`, 피아노 샘플 18개 포함 캐시), 192/512 아이콘(+maskable, apple-touch), 오프라인 캐시(network-first).
+- **PWA**: `manifest.webmanifest`, `sw.js`(CACHE `vocal-archive-v3.3.1`, 피아노 샘플 18개 포함 캐시), 192/512 아이콘(+maskable, apple-touch), 오프라인 캐시(network-first).
 
 ## 폴더 구조 (`vocal/`)
 ```
 vocal/
   index.html            앱 본체(SPA 한 파일)
   manifest.webmanifest  PWA 매니페스트
-  sw.js                 서비스워커(오프라인 캐시, CACHE vocal-archive-v3.3)
+  sw.js                 서비스워커(오프라인 캐시, CACHE vocal-archive-v3.3.1)
   icons/                icon-192.png · icon-512.png · icon-maskable-512.png · apple-touch-icon.png
   samples/piano/        Salamander Grand Piano 샘플 18음(A1 C2 Ds2 Fs2 A2 C3 Ds3 Fs3 A3 C4 Ds4 Fs4 A4 C5 Ds5 Fs5 A5 C6).mp3 — CC BY 3.0
   songs/                wildflower.js · firstsnow.js · byeol.js · saenggak.js · lovewinsall.js · oetori.js
@@ -67,6 +67,7 @@ vocal/
 - v3.1: 꺾는 음을 `~` 칸으로 분리(1음=1칸, 가짜 모음 음절 없음), 줄바꿈을 호흡·프레이즈 단위(v2.3.2)로 복원 + 낱말 단위 줄바꿈, 음 길이(`:칸`) 표시·재생 반영, 코드 반주 아르페지오·기본 멜로디만.
 - v3.2: `~` 칸 위 음정 배지 정렬(글자 칸과 같은 줄상자 높이 → 같은 행 오차 0px, 6곡 전수), 정지·일시정지가 울리는 모든 소스를 실제로 stop/disconnect, 안전영역 위 항상 보이는 미니 재생 바(일시정지·정지 40px 버튼), 사용자 스크롤 중 자동 스크롤 양보·따라가기 토글, 재생 박자 토글(일정 박자·음정만 ↔ 원곡 길이 추정), 백그라운드 점프 가드. 데이터(음정·길이)는 v3.1과 동일.
 - v3.3: ① 〈외톨이〉 가사 확인 정정(`메이데이`→`메데` = M'aider, note 병기), ② 호흡 표시를 줄 끝에만 — 줄 중간 호흡은 줄 분리, 호흡 없는 줄은 끝에 `|` 추가, `∨ 숨`을 줄 오른쪽 끝에 정렬(429줄), ③ 원곡 타임라인(`rt`, 6곡 전수)으로 실제 노래 박자 재생(기본) + 일정 박자 토글, ④ 피아노 샘플 음원 18음(Salamander Grand Piano, CC BY 3.0) 번들·재생(실패 시 합성 폴백), ⑤ TJ·금영 링크 제거 → 곡별 유튜브 노래방(TJ노래방 공식 채널) 직접 링크 + 유튜브 검색, ⑥ 긴 낱말(이름도~ ~)이 줄 밖으로 넘쳐 '신고'와 겹치던 것 수정(낱말 안 접힘 허용).
+- v3.3.1: 〈외톨이〉 ‘맞으면 베여버리는’ → `맞으면 빗겨버리는` 정정(아웃사이더 영상 확인 기준, note 정리), ‘메데’ → `메이데이` 4음절 복원(원 표기 M'aider, 실제 가창은 4음절, 줄 note)과 그에 맞춘 `rt`·코드(Eb 위치) 재배치, SW 캐시 `vocal-archive-v3.3.1`.
 
 ## 피아노 샘플 출처
 - `samples/piano/*.mp3` — **Salamander Grand Piano V3** (Alexander Holm, CC BY 3.0)을 Tone.js 데모 호스팅(`tonejs.github.io/audio/salamander/`)에서 받은 18음. 앞 무음 제거·3.5초 트림·페이드아웃·피크 0.89 정규화 후 모노 MP3 64kbps로 다시 인코딩(Python/ffmpeg, `work/vocal-v33/prep_piano.py`).
