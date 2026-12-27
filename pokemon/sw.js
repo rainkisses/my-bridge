@@ -1,7 +1,7 @@
 /* 포켓몬 도감 서비스 워커 — 오프라인 캐시
    페이지(index.html) 옆에 두면 페이지 전체를 제어한다.
    assets/ 안에 있을 때는 페이지 주소가 한 단계 위(../)다. */
-var CACHE = "pokemon-dex-v6-badge-align";
+var CACHE = "pokemon-dex-v7-forms";
 var SCOPE = self.registration.scope;
 var BASE = /\/assets\/$/.test(SCOPE) ? new URL("../", SCOPE).href : SCOPE;
 var CORE = [
@@ -26,7 +26,8 @@ self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
-        return k === CACHE ? null : caches.delete(k);
+        /* 같은 주소의 다른 도감 캐시는 건드리지 않는다 */
+        return (k === CACHE || k.indexOf("pokemon-dex-") !== 0) ? null : caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
   );
