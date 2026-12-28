@@ -1,4 +1,4 @@
-/* 카드 실적 체크 v1.3 — 이번 달 카드 실적을 기록하고 이미지·텍스트로 공유 · 구간 칩 원탭 목표 전환 · 카드 설정·줄바꿈·용어·SW 캐시 개선 */
+/* 카드 실적 체크 v1.4 — 2026-12-28 최신 실적값 반영(12월 기본 시드·1회 마이그레이션) */
 (function () {
   'use strict';
 
@@ -11,7 +11,7 @@
   const INITIAL_CARDS = [
     {
       id: 'woori', name: '우리카드', sub: 'LG전자 우리카드', last4: '0646', accent: '#6366f1',
-      amount: 257100, inputMode: 'total', expected: false, goalIndex: 0,
+      amount: 278100, inputMode: 'total', expected: false, goalIndex: 0,
       excludeItems: [
         {
           name: 'LG전자 구독료', principal: 36000, discount: 15000,
@@ -56,7 +56,7 @@
     },
     {
       id: 'hana', name: '하나카드', sub: '대출 감면금리 · 필수', last4: '', accent: '#0d9488',
-      amount: 608499, inputMode: 'recognized', excludeItems: [], expected: true, goalIndex: 1,
+      amount: 1085955, inputMode: 'recognized', excludeItems: [], expected: true, goalIndex: 1,
       tiers: [
         { target: 300000, benefit: null, note: '[기본] 감면금리' },
         { target: 700000, benefit: null, note: '[기본]+[추가] 감면금리 · 필수 목표' }
@@ -66,7 +66,7 @@
     },
     {
       id: 'hyundai', name: '현대카드', sub: 'coway-M Edition3', last4: '012*', accent: '#2563eb',
-      amount: 681803, inputMode: 'recognized', excludeItems: [], expected: false, goalIndex: 1,
+      amount: 661803, inputMode: 'recognized', excludeItems: [], expected: false, goalIndex: 1,
       tiers: [
         { target: 500000, benefit: 15000, note: '' },
         { target: 1000000, benefit: 20000, note: '추가 혜택 +5,000원뿐 → 스톱 추천' }
@@ -173,6 +173,25 @@
       });
       s.schemaVersion = 3;
     }
+    if (!(s.schemaVersion >= 4)) {
+      /* v1.4 (2026-12-28): 12월 실적 최신값을 1회만 반영 — 2026년 12월 상태일 때만 금액·입력 방식을 시드값으로 갱신하고
+         카드 설정·메모·스냅샷·지난 달 보관·다른 달 기록은 그대로 둡니다. */
+      if (monthKey(s.date) === '2026-12') {
+        const seedById = {};
+        INITIAL_CARDS.forEach((c) => { seedById[c.id] = c; });
+        let changed = false;
+        s.cards.forEach((c) => {
+          const seed = seedById[c.id];
+          if (seed) {
+            c.amount = seed.amount;
+            c.inputMode = seed.inputMode;
+            changed = true;
+          }
+        });
+        if (changed) s.updatedAt = new Date().toISOString();
+      }
+      s.schemaVersion = 4;
+    }
     return s;
   }
 
@@ -181,7 +200,7 @@
     return {
       date: today, datePinned: false,
       cards: deepCopy(INITIAL_CARDS),
-      snapshots: [], archives: [], schemaVersion: 3,
+      snapshots: [], archives: [], schemaVersion: 4,
       updatedAt: new Date().toISOString()
     };
   }
