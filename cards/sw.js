@@ -1,10 +1,10 @@
-/* 카드 실적 체크 v1.4 서비스 워커 — 앱 셸은 network-first(항상 네트워크 최신본 → 실패 시 캐시) */
-const CACHE = 'cards-tracker-v1.4';
+/* 카드 실적 체크 v1.5 서비스 워커 — 앱 셸은 network-first(항상 네트워크 최신본 → 실패 시 캐시) */
+const CACHE = 'cards-tracker-v1.5';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=1.4',
-  './app.js?v=1.4',
+  './style.css?v=1.5',
+  './app.js?v=1.5',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -39,7 +39,7 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-/* 캐시 키에서 쿼리스트링(?v=1.4)을 뗀 정규 URL — 버전이 바뀌어도 같은 칸을 갱신 */
+/* 캐시 키에서 쿼리스트링(?v=1.5)을 뗀 정규 URL — 버전이 바뀌어도 같은 칸을 갱신 */
 function cacheKeyOf(reqUrl) {
   const u = new URL(reqUrl);
   u.search = '';

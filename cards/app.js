@@ -1,4 +1,4 @@
-/* 카드 실적 체크 v1.4 — 2026-12-28 최신 실적값 반영(12월 기본 시드·1회 마이그레이션) */
+/* 카드 실적 체크 v1.5 — 2026-12-30 최신 실적값 반영(12월 기본 시드·1회 마이그레이션) */
 (function () {
   'use strict';
 
@@ -11,7 +11,7 @@
   const INITIAL_CARDS = [
     {
       id: 'woori', name: '우리카드', sub: 'LG전자 우리카드', last4: '0646', accent: '#6366f1',
-      amount: 278100, inputMode: 'total', expected: false, goalIndex: 0,
+      amount: 342100, inputMode: 'total', expected: false, goalIndex: 0,
       excludeItems: [
         {
           name: 'LG전자 구독료', principal: 36000, discount: 15000,
@@ -28,12 +28,12 @@
         { target: 700000, benefit: null, note: '' },
         { target: 1200000, benefit: null, note: '' }
       ],
-      memo: '❌ LG전자 구독료 실적 제외 (캡처 확인: 인정 0원) · 결제예정금액에는 전달 실적 할인이 반영된 구독료가 들어있어요 — 전달 달성 구간을 고르면 차감액이 자동 계산됩니다',
+      memo: '❌ LG전자 구독료 실적 제외 (캡처 확인: 인정 0원) · 결제예정금액에는 전달 실적 할인이 반영된 구독료가 들어있어요 — 전달 달성 구간을 고르면 차감액이 자동 계산됩니다 · 12/30 우리WON피드 근거: 12/28 257,100 + 12/29 4,000 + 12/30 60,000 = 321,100원',
       recentNote: ''
     },
     {
       id: 'lotte', name: '롯데카드', sub: 'LG구독엔로카', last4: '820', accent: '#f43f5e',
-      amount: 286100, inputMode: 'total', expected: false, goalIndex: 0,
+      amount: 350500, inputMode: 'total', expected: false, goalIndex: 0,
       excludeItems: [
         {
           name: 'LG전자 구독료', principal: 42600, discount: 16000,
@@ -51,7 +51,7 @@
         { target: 800000, benefit: 18000, note: '' },
         { target: 1600000, benefit: 26000, note: '' }
       ],
-      memo: '❌ LG전자 구독료 실적 제외 (캡처 확인) · 결제예정금액에는 전달 실적 할인이 반영된 구독료가 들어있어요 — 전달 달성 구간을 고르면 차감액이 자동 계산됩니다',
+      memo: '❌ LG전자 구독료 실적 제외 (캡처 확인) · 결제예정금액에는 전달 실적 할인이 반영된 구독료가 들어있어요 — 전달 달성 구간을 고르면 차감액이 자동 계산됩니다 · 12/30 이용내역(매출전표) 12.01~12.30 366,500원 − 원금 42,600 = 323,900원 (12/28 286,100 + 할인 16,000 + 12/30 샤브올데이 63,700 + 훼미리타워 관리단 700)',
       recentNote: ''
     },
     {
@@ -76,6 +76,12 @@
       recentNote: '12/22 코웨이 51,700원 · 12/19 사미헌 579,500원'
     }
   ];
+
+  /* v1.4(12/28) 시드의 기본 메모 — 사용자가 직접 고친 메모가 아닐 때만 v1.5 근거 메모로 1회 교체한다 */
+  const V14_DEFAULT_MEMO = {
+    woori: '❌ LG전자 구독료 실적 제외 (캡처 확인: 인정 0원) · 결제예정금액에는 전달 실적 할인이 반영된 구독료가 들어있어요 — 전달 달성 구간을 고르면 차감액이 자동 계산됩니다',
+    lotte: '❌ LG전자 구독료 실적 제외 (캡처 확인) · 결제예정금액에는 전달 실적 할인이 반영된 구독료가 들어있어요 — 전달 달성 구간을 고르면 차감액이 자동 계산됩니다'
+  };
 
   function normalizeCharge(ch) {
     if (!ch || typeof ch !== 'object') return null;
@@ -192,6 +198,26 @@
       }
       s.schemaVersion = 4;
     }
+    if (!(s.schemaVersion >= 5)) {
+      /* v1.5 (2026-12-30): 12월 실적 최신값을 1회만 반영 — 2026년 12월 상태일 때만 금액·입력 방식을 시드값으로 갱신하고,
+         사용자가 손대지 않은 기본 메모만 최신 근거 메모로 바꿉니다. 카드 설정·직접 고친 메모·스냅샷·지난 달 보관·다른 달 기록은 그대로 둡니다. */
+      if (monthKey(s.date) === '2026-12') {
+        const seedById = {};
+        INITIAL_CARDS.forEach((c) => { seedById[c.id] = c; });
+        let changed = false;
+        s.cards.forEach((c) => {
+          const seed = seedById[c.id];
+          if (seed) {
+            c.amount = seed.amount;
+            c.inputMode = seed.inputMode;
+            if (V14_DEFAULT_MEMO[c.id] && c.memo === V14_DEFAULT_MEMO[c.id]) c.memo = seed.memo;
+            changed = true;
+          }
+        });
+        if (changed) s.updatedAt = new Date().toISOString();
+      }
+      s.schemaVersion = 5;
+    }
     return s;
   }
 
@@ -200,7 +226,7 @@
     return {
       date: today, datePinned: false,
       cards: deepCopy(INITIAL_CARDS),
-      snapshots: [], archives: [], schemaVersion: 4,
+      snapshots: [], archives: [], schemaVersion: 5,
       updatedAt: new Date().toISOString()
     };
   }
