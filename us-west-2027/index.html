@@ -1,40 +1,133 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>미국 서부 가족여행</title><link rel="manifest" href="manifest.webmanifest"><style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f4f7fb;color:#17233b;word-break:keep-all}
-header{background:#123a6d;color:#fff;padding:22px 18px}h1{margin:0;font-size:26px}.sub{opacity:.9;margin-top:6px}
-nav{display:flex;gap:8px;padding:12px;position:sticky;top:0;background:#f4f7fb;z-index:2}nav button{flex:1;padding:12px;border:0;border-radius:12px;background:#fff;font-size:16px;font-weight:700}nav button.on{background:#123a6d;color:#fff}
-main{max-width:760px;margin:auto;padding:0 14px 40px}.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0001}
-.day{display:flex;gap:12px}.date{min-width:58px;text-align:center;background:#e8f0fb;border-radius:12px;padding:10px 4px;font-weight:800}.date small{display:block;font-weight:600}
-h2{font-size:19px;margin:0 0 8px}.line{margin:5px 0;line-height:1.45}
-label.check{display:flex;gap:12px;align-items:flex-start;padding:13px 4px;border-bottom:1px solid #edf0f4;font-size:17px;line-height:1.4;cursor:pointer}label.check:last-child{border:0}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f4f7fb;color:#17233b;word-break:keep-all;line-height:1.5}
+header{background:linear-gradient(135deg,#123a6d,#1b6ca8);color:#fff;padding:22px 18px}h1{margin:0;font-size:26px}.sub{opacity:.92;margin-top:5px}
+nav{display:flex;gap:6px;padding:10px;position:sticky;top:0;background:#f4f7fb;z-index:5}nav button{flex:1;padding:12px 4px;border:0;border-radius:12px;background:#fff;font-size:15px;font-weight:800;min-height:48px}nav button.on{background:#123a6d;color:#fff}
+main{max-width:760px;margin:auto;padding:0 14px 44px}.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0001}
+.day{display:flex;gap:12px}.date{min-width:58px;text-align:center;background:#e8f0fb;border-radius:12px;padding:10px 4px;font-weight:800;height:fit-content}.date small{display:block;font-weight:600}
+h2{font-size:19px;margin:0 0 8px}h3{font-size:17px;margin:14px 0 6px}.line{margin:5px 0}.muted{color:#667}.ok{color:#137333;font-weight:800}.wait{color:#b45309;font-weight:800}
+details{margin-top:10px;border-top:1px solid #edf0f4;padding-top:8px}summary{cursor:pointer;font-weight:800;color:#123a6d;padding:8px 0;min-height:44px}details ul{margin:6px 0;padding-left:20px}details li{margin:5px 0}
+label.check{display:flex;gap:12px;align-items:flex-start;padding:13px 4px;border-bottom:1px solid #edf0f4;font-size:17px;cursor:pointer}label.check:last-child{border:0}
 input[type=checkbox]{width:26px;height:26px;flex:0 0 auto;accent-color:#137333;margin-top:1px}.done span{text-decoration:line-through;color:#778}
-.progress{font-weight:800;color:#123a6d}.hide{display:none}footer{text-align:center;color:#778;padding:20px}
+.progress{font-weight:800;color:#123a6d}.hide{display:none}footer{text-align:center;color:#778;padding:20px}.btn{display:inline-block;background:#e8f0fb;color:#123a6d;text-decoration:none;font-weight:800;border-radius:10px;padding:10px 12px;margin:4px 4px 4px 0}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:800;background:#e6f4ea;color:#137333}.badge.waitb{background:#fef3c7;color:#92400e}
 </style></head><body>
-<header><h1>미국 서부 가족여행</h1><div class="sub">2027.1.22(금) ~ 2.1(월) · 4명</div><div class="sub">애너하임 → 라스베이거스 → 그랜드캐년 → 할리우드</div></header>
-<nav><button data-t="plan" class="on">일정</button><button data-t="book">예약 체크</button><button data-t="prep">준비 체크</button></nav>
+<header><h1>미국 서부 가족여행</h1><div class="sub">2027.1.22(금) ~ 2.1(월) · 서창훈 · 이주향 · 민영 누나 · 민기</div><div class="sub">애너하임 → 라스베이거스 → 그랜드캐년 → 할리우드</div></header>
+<nav><button data-t="plan" class="on">일정</button><button data-t="book">예약</button><button data-t="airport">공항</button><button data-t="prep">체크</button></nav>
 <main>
 <section id="plan">
-<div class="card"><h2>한눈에</h2><div class="line">✈️ KE017 1/22 14:30 인천 → 08:30 LAX</div><div class="line">🚐 09:23 LAX B터미널 픽업 → 애너하임 호텔</div><div class="line">✈️ KE018 1/31 11:00 LAX → 2/1 17:35 인천</div></div>
+<div class="card"><h2>한눈에</h2>
+<div class="line">✈️ <b>KE017</b> 1/22 14:30 인천 → 08:30 LAX</div>
+<div class="line">🚐 <b>09:23</b> LAX B터미널 픽업 → 애너하임 호텔</div>
+<div class="line">✈️ <b>KE018</b> 1/31 11:00 LAX → 2/1 17:35 인천</div>
+<details><summary>좌석 · 가족 순서 상세보기</summary><ul>
+<li>KE017: 서민영 45A · 서민기 45B · 이주향 45C · 서창훈 45D</li>
+<li>KE018: 서창훈 46H · 서민영 46J · 서민기 47J · 이주향 47K</li>
+<li>출발·귀가: 민기하우스 (수원집)</li></ul></details></div>
 <div id="days"></div>
 </section>
-<section id="book" class="hide"><div class="card"><h2>예약 체크</h2><div class="progress" id="bookListProgress"></div><div id="bookList"></div></div></section>
-<section id="prep" class="hide"><div class="card"><h2>준비 체크</h2><div class="progress" id="prepListProgress"></div><div id="prepList"></div></div></section>
-</main><footer>체크하면 이 기기에 저장돼요.</footer>
+
+<section id="book" class="hide">
+<div class="card"><h2>예약 체크</h2><div class="progress" id="bookListProgress"></div><div id="bookList"></div>
+<p class="muted">예약 캡처 원본은 Space 앱 예약 자료함에 있어요. 이 페이지에는 예약번호·전화·이메일을 적지 않아요.</p></div>
+<div class="card"><h2>숙소</h2>
+<div class="line"><span class="badge">예약</span> <b>Fairfield by Marriott Anaheim Resort</b> · 1/22~1/25 · 3박</div>
+<div class="line muted">1460 S Harbor Blvd, Anaheim</div>
+<details><summary>애너하임 숙소 상세보기</summary><ul><li>디즈니랜드 도보권</li><li>1/22 픽업 차량 도착지</li><li>체크인 때 여권·예약자 이름·카드 준비</li></ul>
+<a class="btn" href="https://www.google.com/maps/search/?api=1&query=Fairfield+by+Marriott+Anaheim+Resort+1460+S+Harbor+Blvd" target="_blank" rel="noopener">구글지도</a></details>
+<div class="line" style="margin-top:14px"><span class="badge">예약</span> <b>Paris Las Vegas</b> · 1/25~1/26, 1/27~1/28</div>
+<details><summary>라스베이거스 숙소 상세보기</summary><ul><li>그랜드캐년 투어 전후로 나눠 숙박</li><li>투어 픽업 장소·시간은 예약 캡처에서 다시 확인</li></ul>
+<a class="btn" href="https://www.google.com/maps/search/?api=1&query=Paris+Las+Vegas" target="_blank" rel="noopener">구글지도</a></details>
+<div class="line" style="margin-top:14px"><span class="badge">예약</span> <b>Loews Hollywood Hotel</b> · 1/28~1/31 · 3박</div>
+<details><summary>할리우드 숙소 상세보기</summary><ul><li>유니버설·할리우드 일정 거점</li><li>렌터카 주차 요금·주차 위치 체크인 때 확인</li></ul>
+<a class="btn" href="https://www.google.com/maps/search/?api=1&query=Loews+Hollywood+Hotel" target="_blank" rel="noopener">구글지도</a></details></div>
+
+<div class="card"><h2>티켓 · 투어</h2>
+<div class="line"><span class="badge">예약</span> 디즈니랜드 파크 1/23 · 디즈니 캘리포니아 어드벤처 1/24</div>
+<div class="line"><span class="badge">예약</span> 그랜드캐년 1박2일 투어 1/26~1/27</div>
+<div class="line"><span class="badge waitb">남음</span> 유니버설 스튜디오 티켓 1/29</div>
+<details><summary>티켓 · 투어 상세보기</summary><ul>
+<li>디즈니: 입장 예약일과 티켓 날짜가 같은지 출발 전 확인</li>
+<li>그랜드캐년: 새벽 픽업, 방한복·물·간식·보조배터리 준비</li>
+<li>유니버설: 날짜 지정 티켓으로 구매하고 캡처 저장</li></ul></details></div>
+
+<div class="card"><h2>이동</h2>
+<div class="line"><span class="badge">예약</span> LAX 픽업 1/22 09:23 → Fairfield Anaheim</div>
+<div class="line"><span class="badge waitb">남음</span> 애너하임 → 라스베이거스 이동</div>
+<div class="line"><span class="badge waitb">남음</span> 렌터카 1/28~1/31</div>
+<details><summary>이동 상세보기</summary><ul>
+<li>LAX 픽업: 약 57km, 약 50분 예상. 무료 취소는 1/21 09:23 현지시간 전까지</li>
+<li>애너하임→라스베이거스: 비행기·버스·렌터카 중 확정 필요</li>
+<li>라스베이거스→할리우드: 렌터카 약 4시간 30분 예상, 휴게소·주유 계획 필요</li>
+<li>운전: 국제운전면허증 + 한국 실물 면허증 + 여권 함께 지참</li></ul></details></div>
+</section>
+
+<section id="airport" class="hide">
+<div class="card"><h2>인천공항 출발 · 1/22</h2>
+<div class="line">🚗 예약주차장 입차 <b>11:30</b> · 출차 2/1 19:00</div>
+<div class="line">✈️ KE017 <b>14:30</b> 출발</div>
+<details><summary>인천공항 상세보기</summary><ul>
+<li>제2터미널 예약주차장 예약 완료, 보증금 10,000원 결제</li>
+<li>주차장에서 터미널 이동 시간 포함해 여유 있게 도착</li>
+<li>인터넷면세품 주문 마감 1/21 저녁, 인도장 픽업은 출국일 12:30~13:30 목표</li>
+<li>면세 인도장: 면세구역 2층, 동편 274번 게이트 방면 / 서편 225번 게이트 방면</li>
+<li>발레파킹 대기는 확정 아님. 예약주차장이 기준 계획</li></ul></details></div>
+
+<div class="card"><h2>LAX 도착 · 픽업</h2>
+<div class="line">🛬 KE017 <b>08:30</b> 도착 · 픽업 <b>09:23</b></div>
+<div class="line">📍 B터미널 국제선 → <b>B8 Passenger Pickup</b></div>
+<details open><summary>픽업 장소 찾아가기</summary><ul>
+<li>입국심사·수하물·세관을 마친 뒤 바로 기사에게 연락해 진입·대기 요청</li>
+<li>픽업 장소는 장기 주차가 안 돼 기사 진입에 10~20분 걸릴 수 있음</li>
+<li>수하물 찾는 곳을 나온 뒤 <b>Ground Transport</b> 표지판을 따라 이동</li>
+<li>밖으로 나가 Passenger Pickup 구역에서 <b>B8</b> 기둥 찾기</li>
+<li>도착 후 53분 뒤인 09:23 픽업으로 예약됨. 무료 대기 안내가 있어도 연락은 바로 하기</li></ul></details></div>
+
+<div class="card"><h2>귀국 · 1/31</h2>
+<div class="line">🚗 07:00 호텔 출발 목표 · 렌터카 반납</div>
+<div class="line">✈️ KE018 <b>11:00</b> LAX 출발 → 2/1 17:35 인천</div>
+<details><summary>귀국 상세보기</summary><ul>
+<li>렌터카 반납 위치·주유 조건·셔틀 시간 전날 확인</li>
+<li>수하물 무게와 면세품 액체류 포장 전날 정리</li>
+<li>인천 도착 뒤 예약주차장 출차, 집까지 운전 피로 주의</li></ul></details></div>
+
+<div class="card"><h2>보조배터리 규정</h2>
+<div class="line">🔋 1인 최대 2개 · 개당 100Wh 이하 · 기내만</div>
+<details><summary>보조배터리 상세보기</summary><ul>
+<li>2027-01-01 탑승부터 대한항공 기준</li>
+<li>100Wh 초과는 기내·위탁 모두 불가</li>
+<li>기내 사용·충전, 선반 보관은 하지 않기</li>
+<li>20,000mAh는 약 74Wh로 가능, 30,000mAh는 약 111Wh로 불가</li>
+<li>단자 절연·파우치 보관으로 합선 방지</li></ul></details></div>
+</section>
+
+<section id="prep" class="hide">
+<div class="card"><h2>준비 체크</h2><div class="progress" id="prepListProgress"></div><div id="prepList"></div></div>
+<div class="card"><h2>짐 · 서류</h2>
+<details><summary>짐 상세보기</summary><ul>
+<li>여권 4개, ESTA 4명 허가 승인(만료 2028-11-01) 출력·캡처</li>
+<li>국제운전면허증, 한국 실물 면허증, 신용카드</li>
+<li>여행자보험 증권, 예약 캡처 오프라인 저장</li>
+<li>그랜드캐년 방한복·장갑·모자, 편한 운동화</li>
+<li>상비약, 충전기, 돼지코, 보조배터리</li>
+<li>디즈니·유니버설용 작은 가방, 물병, 간식</li></ul></details></div>
+</section>
+</main><footer>체크하면 이 기기에 저장돼요. 상세는 눌러서 펼쳐 보세요.</footer>
 <script>
 const days=[
-["1/22","금","인천 → 애너하임","11:30 인천공항 도착 · KE017 · 09:23 픽업 · Fairfield Anaheim 체크인"],
-["1/23","토","디즈니랜드 파크","종일 관람 · 불꽃놀이"],
-["1/24","일","디즈니 캘리포니아 어드벤처","종일 관람 · 짐 정리"],
-["1/25","월","애너하임 → 라스베이거스","이동 방법 정하기 · Paris Las Vegas 체크인 · 일찍 자기"],
-["1/26","화","그랜드캐년 투어","새벽 4시 전후 픽업 · 별장 1박"],
-["1/27","수","라스베이거스 복귀","Paris Las Vegas 체크인 · 휴식"],
-["1/28","목","라스베이거스 → 할리우드","렌터카 약 4시간 30분 · Loews Hollywood 체크인"],
-["1/29","금","유니버설 스튜디오","종일 관람"],
-["1/30","토","LA 해변 · 쇼핑","산타모니카 · 쇼핑 · 짐 싸기"],
-["1/31","일","귀국","07:00 호텔 출발 · 렌터카 반납 · KE018"],
-["2/1","월","인천 도착","17:35 도착 · 집으로"]];
-document.getElementById("days").innerHTML=days.map(d=>`<div class="card day"><div class="date">${d[0]}<small>${d[1]}요일</small></div><div><h2>${d[2]}</h2><div class="line">${d[3]}</div></div></div>`).join("");
-const book=[["항공 KE017 · KE018",1],["인천공항 예약주차장 1/22 11:30 ~ 2/1 19:00",1],["LAX 픽업 1/22 09:23 · B8 Passenger Pickup",1],["애너하임 숙소 3박 · Fairfield Anaheim",1],["디즈니랜드 1/23 · 어드벤처 1/24",1],["라스베이거스 숙소 · Paris Las Vegas 2박",1],["그랜드캐년 투어 1/26~1/27",1],["할리우드 숙소 3박 · Loews Hollywood",1],["애너하임 → 라스베이거스 이동",0],["렌터카 1/28~1/31",0],["유니버설 티켓 1/29",0]];
-const prep=[["여권 4개",0],["ESTA 승인",0],["여행자보험",0],["국제운전면허증 + 한국면허증",0],["해외결제 카드 · 현금 소액",0],["eSIM / 로밍",0],["보조배터리 기내 휴대",0],["그랜드캐년 방한복",0],["예약 캡처 저장",0]];
+["1/22","금","인천 → 애너하임","11:30 주차장 · KE017 · 09:23 LAX 픽업",["Fairfield Anaheim 체크인","짐 풀고 가볍게 저녁, 일찍 자기"]],
+["1/23","토","디즈니랜드 파크","종일 관람",["개장 전 도착 목표","인기 놀이기구·퍼레이드·불꽃놀이 시간 아침에 확인"]],
+["1/24","일","디즈니 캘리포니아 어드벤처","종일 관람",["짐 정리","다음 날 라스베이거스 이동 준비"]],
+["1/25","월","애너하임 → 라스베이거스","이동 확정 필요 · Paris 체크인",["이동 방법 확정 후 출발 시간 넣기","일찍 자기"]],
+["1/26","화","그랜드캐년 투어","새벽 픽업 · 1박",["방한복·물·간식·보조배터리","픽업 장소 전날 재확인"]],
+["1/27","수","라스베이거스 복귀","Paris 체크인 · 휴식",["투어 복귀 시간 확인","스트립 야경은 체력 보고"]],
+["1/28","목","라스베이거스 → 할리우드","렌터카 약 4시간 30분",["휴게소·주유 계획","Loews Hollywood 체크인·주차 확인"]],
+["1/29","금","유니버설 스튜디오","종일 관람",["티켓 구매 남음","개장 시간 확인"]],
+["1/30","토","LA 해변 · 쇼핑","산타모니카 · 짐 싸기",["렌터카 주유·반납 위치 확인","수하물 무게 재기"]],
+["1/31","일","귀국","07:00 출발 목표 · KE018",["렌터카 반납","11:00 LAX 출발"]],
+["2/1","월","인천 도착","17:35 도착",["예약주차장 출차","민기하우스로 귀가"]]];
+document.getElementById("days").innerHTML=days.map(d=>`<div class="card day"><div class="date">${d[0]}<small>${d[1]}요일</small></div><div><h2>${d[2]}</h2><div class="line">${d[3]}</div><details><summary>상세보기</summary><ul>${d[4].map(x=>`<li>${x}</li>`).join("")}</ul></details></div></div>`).join("");
+const book=[["항공 KE017 · KE018",1],["인천공항 예약주차장 1/22 11:30 ~ 2/1 19:00",1],["LAX 픽업 1/22 09:23 · B8 Passenger Pickup",1],["애너하임 숙소 3박 · Fairfield Anaheim",1],["디즈니랜드 1/23 · 어드벤처 1/24",1],["라스베이거스 숙소 · Paris Las Vegas",1],["그랜드캐년 투어 1/26~1/27",1],["할리우드 숙소 3박 · Loews Hollywood",1],["애너하임 → 라스베이거스 이동",0],["렌터카 1/28~1/31",0],["유니버설 티켓 1/29",0]];
+const prep=[["여권 4개",0],["ESTA 4명 허가 승인 · 만료 2028-11-01",1],["여행자보험",0],["국제운전면허증 + 한국면허증",0],["여권사진 찍기 (국제면허용)",0],["해외결제 카드 · 현금 소액",0],["eSIM / 로밍",0],["보조배터리 기내 휴대",0],["그랜드캐년 방한복",0],["예약 캡처 저장",0],["면세품 주문 1/21 저녁까지",0]];
 function render(id,items,key){
  const el=document.getElementById(id);let saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
  el.innerHTML=items.map((x,i)=>{const on=i in saved?saved[i]:!!x[1];return `<label class="check ${on?"done":""}"><input type="checkbox" data-i="${i}" ${on?"checked":""}><span>${x[0]}</span></label>`}).join("");
@@ -42,6 +135,6 @@ function render(id,items,key){
  el.querySelectorAll("input").forEach(c=>c.onchange=()=>{saved[c.dataset.i]=c.checked;localStorage.setItem(key,JSON.stringify(saved));c.closest("label").classList.toggle("done",c.checked);upd()});upd();
 }
 render("bookList",book,"uswest-book-v1");render("prepList",prep,"uswest-prep-v1");
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));["plan","book","prep"].forEach(id=>document.getElementById(id).classList.toggle("hide",id!==b.dataset.t));scrollTo(0,0)});
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=12").catch(()=>{});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));["plan","book","airport","prep"].forEach(id=>document.getElementById(id).classList.toggle("hide",id!==b.dataset.t));scrollTo(0,0)});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=14").catch(()=>{});
 </script></body></html>
