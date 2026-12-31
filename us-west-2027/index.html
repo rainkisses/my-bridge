@@ -12,7 +12,7 @@ input[type=checkbox]{width:26px;height:26px;flex:0 0 auto;accent-color:#137333;m
 .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:800;background:#e6f4ea;color:#137333}.badge.waitb{background:#fef3c7;color:#92400e}
 </style></head><body>
 <header><h1>미국 서부 가족여행</h1><div class="sub">2027.1.22(금) ~ 2.1(월) · 서창훈 · 이주향 · 민영 누나 · 민기</div><div class="sub">애너하임 → 라스베이거스 → 그랜드캐년 → 할리우드</div></header>
-<nav><button data-t="plan" class="on">일정</button><button data-t="book">예약</button><button data-t="airport">공항</button><button data-t="prep">체크</button></nav>
+<nav><button data-t="plan" class="on">일정</button><button data-t="book">예약</button><button data-t="files">자료함</button><button data-t="airport">공항</button><button data-t="prep">체크</button></nav>
 <main>
 <section id="plan">
 <div class="card"><h2>한눈에</h2>
@@ -23,7 +23,7 @@ input[type=checkbox]{width:26px;height:26px;flex:0 0 auto;accent-color:#137333;m
 <li>KE017: 서민영 45A · 서민기 45B · 이주향 45C · 서창훈 45D</li>
 <li>KE018: 서창훈 46H · 서민영 46J · 서민기 47J · 이주향 47K</li>
 <li>출발·귀가: 민기하우스 (수원집)</li></ul></details></div>
-<div id="days"></div>
+<div class="card"><h2>여정 한눈에</h2><div style="display:flex;align-items:center;gap:4px;text-align:center;font-weight:800"><div style="flex:1">🏠<br>민기하우스</div>➡️<div style="flex:1">✈️<br>인천→LAX</div>➡️<div style="flex:1">🏰<br>애너하임</div>➡️<div style="flex:1">🎰<br>라스베이거스</div>➡️<div style="flex:1">🏜️<br>그랜드캐년</div>➡️<div style="flex:1">🎬<br>할리우드</div>➡️<div style="flex:1">🏠<br>귀가</div></div><p class="muted">날짜 카드를 탭하면 상세정보가 펼쳐져요.</p></div><div id="days"></div>
 </section>
 
 <section id="book" class="hide">
@@ -59,6 +59,21 @@ input[type=checkbox]{width:26px;height:26px;flex:0 0 auto;accent-color:#137333;m
 <li>애너하임→라스베이거스: 비행기·버스·렌터카 중 확정 필요</li>
 <li>라스베이거스→할리우드: 렌터카 약 4시간 30분 예상, 휴게소·주유 계획 필요</li>
 <li>운전: 국제운전면허증 + 한국 실물 면허증 + 여권 함께 지참</li></ul></details></div>
+</section>
+
+<section id="files" class="hide">
+<div class="card"><h2>예약 자료함 · 12건</h2>
+<p class="muted">캡처 원본 11건과 메모 1건이 Space 앱 자료함에 보관돼 있어요. 이 공개 페이지에는 예약번호·전화·이메일을 적지 않아요.</p>
+<div class="line">✈️ 항공 캡처 <b>1건</b></div>
+<div class="line">🏨 숙소 캡처 <b>3건</b> · 애너하임 · 라스베이거스 · 할리우드</div>
+<div class="line">🎟️ 티켓 캡처 <b>2건</b></div>
+<div class="line">🏜️ 투어 캡처 <b>2건</b></div>
+<div class="line">📎 기타 캡처 <b>3건</b></div>
+<div class="line">🚗 인천 예약주차장 메모 <b>1건</b></div>
+<details open><summary>자료함 사용법</summary><ul>
+<li>원본 캡처는 Space 앱 「미국 서부 가족여행」 자료함 탭에서 열어요.</li>
+<li>여권·신분증은 PIN 잠금 칸에 따로 보관해요.</li>
+<li>엄마 확정 표시는 자료함에서 건별로 바꿀 수 있어요.</li></ul></details></div>
 </section>
 
 <section id="airport" class="hide">
@@ -125,7 +140,7 @@ const days=[
 ["1/30","토","LA 해변 · 쇼핑","산타모니카 · 짐 싸기",["렌터카 주유·반납 위치 확인","수하물 무게 재기"]],
 ["1/31","일","귀국","07:00 출발 목표 · KE018",["렌터카 반납","11:00 LAX 출발"]],
 ["2/1","월","인천 도착","17:35 도착",["예약주차장 출차","민기하우스로 귀가"]]];
-document.getElementById("days").innerHTML=days.map(d=>`<div class="card day"><div class="date">${d[0]}<small>${d[1]}요일</small></div><div><h2>${d[2]}</h2><div class="line">${d[3]}</div><details><summary>상세보기</summary><ul>${d[4].map(x=>`<li>${x}</li>`).join("")}</ul></details></div></div>`).join("");
+document.getElementById("days").innerHTML=days.map(d=>`<div class="card day"><div class="date">${d[0]}<small>${d[1]}요일</small></div><div><h2>${d[2]}</h2><div class="line">${d[3]}</div><details><summary>탭해서 상세정보 보기</summary><ul>${d[4].map(x=>`<li>${x}</li>`).join("")}</ul></details></div></div>`).join("");
 const book=[["항공 KE017 · KE018",1],["인천공항 예약주차장 1/22 11:30 ~ 2/1 19:00",1],["LAX 픽업 1/22 09:23 · B8 Passenger Pickup",1],["애너하임 숙소 3박 · Fairfield Anaheim",1],["디즈니랜드 1/23 · 어드벤처 1/24",1],["라스베이거스 숙소 · Paris Las Vegas",1],["그랜드캐년 투어 1/26~1/27",1],["할리우드 숙소 3박 · Loews Hollywood",1],["애너하임 → 라스베이거스 이동",0],["렌터카 1/28~1/31",0],["유니버설 티켓 1/29",0]];
 const prep=[["여권 4개",0],["ESTA 4명 허가 승인 · 만료 2028-11-01",1],["여행자보험",0],["국제운전면허증 + 한국면허증",0],["여권사진 찍기 (국제면허용)",0],["해외결제 카드 · 현금 소액",0],["eSIM / 로밍",0],["보조배터리 기내 휴대",0],["그랜드캐년 방한복",0],["예약 캡처 저장",0],["면세품 주문 1/21 저녁까지",0]];
 function render(id,items,key){
@@ -135,6 +150,6 @@ function render(id,items,key){
  el.querySelectorAll("input").forEach(c=>c.onchange=()=>{saved[c.dataset.i]=c.checked;localStorage.setItem(key,JSON.stringify(saved));c.closest("label").classList.toggle("done",c.checked);upd()});upd();
 }
 render("bookList",book,"uswest-book-v1");render("prepList",prep,"uswest-prep-v1");
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));["plan","book","airport","prep"].forEach(id=>document.getElementById(id).classList.toggle("hide",id!==b.dataset.t));scrollTo(0,0)});
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=14").catch(()=>{});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));["plan","book","files","airport","prep"].forEach(id=>document.getElementById(id).classList.toggle("hide",id!==b.dataset.t));scrollTo(0,0)});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=15").catch(()=>{});
 </script></body></html>
