@@ -303,6 +303,10 @@
   .mp-fill{display:block;height:100%;width:0;background:var(--accent);border-radius:999px}
   .mp-time{flex:none;font-size:11px;font-weight:800;color:var(--ink-faint);font-variant-numeric:tabular-nums;white-space:nowrap}
   .player-hint{font-size:11px;color:var(--ink-faint);line-height:1.45;margin:0}
+  .player-hint.ref{color:var(--warn)}
+  /* v3.4: 원곡 박자(참고용) 버튼 안의 작은 표시 */
+  .seg button .ref-tag{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:6px;font-size:9.5px;font-weight:800;line-height:1.35;background:rgba(255,255,255,.1);color:var(--ink-faint);vertical-align:middle}
+  .seg button[aria-pressed="true"] .ref-tag{background:rgba(255,255,255,.22);color:#fff}
   /* key bar */
   .keybar{display:flex;flex-direction:column;gap:8px}
   .key-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
@@ -414,12 +418,12 @@
 
 <script>
 /* =========================================================
-   보컬 연습 아카이브 v3.3.1 — 멀티곡 PWA
+   보컬 연습 아카이브 v3.4 — 멀티곡 PWA
    · 곡 데이터: songs/*.js (VocalArchive.registerSong)
    · 표기: "한글MIDI" 또는 "한글MIDI>MIDI>..." (한 글자에서 음이 꺾이면 음을 이어 적음)
            | 짧은 호흡, || 긴 호흡 (v3.3: 줄 끝에만 — 한 줄 = 한 호흡 단위)
    · 기능: 키 조절(−6~+6)·남↔여 프리셋, 내 음역 등록·추천 키, 유튜브 라이브 검색·유튜브 노래방 직접 링크,
-           장단 힌트, 자동재생(원곡 타임라인 실제 박자 / 일정 박자, 피아노 샘플 음원 + 코드 반주), 고음만,
+           장단 힌트, 자동재생(v3.4 기본: 일정 박자 · 음정만 + 피아노 원음 샘플 길게 / 보조: 원곡 박자, 코드 반주), 고음만,
            한국식/영문 음계, 다크/라이트, PWA
    · 피아노 음원: Salamander Grand Piano 샘플(Tone.js 경량본, CC BY 3.0) 18개를 samples/piano/ 에 번들
    ========================================================= */
@@ -441,7 +445,14 @@ var HI_THRESHOLD = 68; // 2옥솔# (G#4) 이상
 var VALID_SORTS = ['added', 'artist', 'title', 'released', 'high'];
 var VALID_MODES = ['melody', 'both', 'chord'];
 var VALID_SPEEDS = [0.7, 0.85, 1];
-var VALID_RHYTHMS = ['real', 'even']; // real=원곡 타임라인(실제 노래 박자, 정렬 데이터), even=일정 박자(음정만)
+var VALID_RHYTHMS = ['even', 'real']; // even=일정 박자(음정만, v3.4 기본), real=원곡 타임라인(참고용 보조 옵션)
+var RHYTHM_KEY = 'va_rhythm_v2'; // v3.4: 기본 'even'. v3.3의 va_rhythm_v1 값은 읽지 않는다(기본을 일정 박자로 확실히 정리)
+/* v3.4 일정 박자 재생 — 실제 피아노 원음(Salamander 샘플)을 넉넉히 길게 울려 음정을 또렷이 알아듣게 한다 */
+var EVEN_PACE = 1.5;      // 한 칸(♪) 길이 = 곡 기본 단위 × 1.5 (기본 템포를 천천히)
+var EVEN_SUSTAIN = 1.35;  // 한 음을 칸 길이의 1.35배까지 누른다(다음 음과 살짝 겹치는 레가토)
+var EVEN_MIN_DUR = 0.55;  // 한 음 최소 울림 길이(초)
+var EVEN_RUN_DUR = 0.32;  // 꺾는 음(~ 칸) 여러 개가 한 칸을 나눌 때 한 음 최소 울림 길이(초)
+var EVEN_RELEASE = 0.9;   // 누른 뒤 자연스럽게 감쇠하는 꼬리 길이(초)
 var VALID_THEMES = ['', 'dark', 'light'];
 var RANGE_KEY = 'vocal_shared_range_v1';
 var GENDER_SHIFT = 4; // 남↔여 키 전환 기본값(보통 ±3~±5 반음)
@@ -459,7 +470,7 @@ var state = {
   q: '',
   theme: lsGet('va_theme', ''),
   playMode: lsGet('va_playmode_v2', 'melody'),
-  rhythm: lsGet('va_rhythm_v1', 'real'),
+  rhythm: lsGet(RHYTHM_KEY, 'even'),
   speed: parseFloat(lsGet('va_speed', '1')) || 1,
   transpose: (function(){ try { var o = JSON.parse(lsGet('va_transpose_v1', '{}')); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; } })()
 };
@@ -471,7 +482,7 @@ var state = {
   if (VALID_SORTS.indexOf(state.sort) < 0) state.sort = 'added';
   if (VALID_THEMES.indexOf(state.theme) < 0) state.theme = '';
   if (VALID_MODES.indexOf(state.playMode) < 0) state.playMode = 'melody';
-  if (VALID_RHYTHMS.indexOf(state.rhythm) < 0) state.rhythm = 'real'; // 이전 'est'(근사 길이) 값도 원곡 타임라인으로
+  if (VALID_RHYTHMS.indexOf(state.rhythm) < 0) state.rhythm = 'even'; // v3.4 기본: 일정 박자 · 음정만
   var sp = parseFloat(state.speed);
   state.speed = VALID_SPEEDS.some(function(v){ return Math.abs(v - sp) < 0.001; }) ? sp : 1;
 })();
@@ -960,10 +971,12 @@ var PIANO_SAMPLES = [
   {m:78,n:'Fs5'},{m:81,n:'A5'},{m:84,n:'C6'}
 ];
 var PIANO_DIR = 'samples/piano/';
-var pianoBank = { ready: false, failed: false, loading: null, buffers: {} };
+var pianoBank = { ready: false, failed: false, loading: null, buffers: {}, loaded: 0, errors: [] };
 function pianoNearestSample(midi){
-  var best = PIANO_SAMPLES[0], bd = 1e9;
+  // v3.4: 실제로 불러온 샘플 중 가장 가까운 음을 고른다(일부만 실패해도 남은 원음으로 재생)
+  var best = null, bd = 1e9;
   for (var i = 0; i < PIANO_SAMPLES.length; i++){
+    if (!pianoBank.buffers[PIANO_SAMPLES[i].n]) continue;
     var dd = Math.abs(midi - PIANO_SAMPLES[i].m);
     if (dd < bd){ bd = dd; best = PIANO_SAMPLES[i]; }
   }
@@ -973,33 +986,39 @@ function loadPianoBank(){
   if (pianoBank.ready) return Promise.resolve(pianoBank);
   if (pianoBank.loading) return pianoBank.loading;
   var ctx = ensureAudio();
+  var ok = 0;
   var jobs = PIANO_SAMPLES.map(function(s){
     return fetch(PIANO_DIR + s.n + '.mp3').then(function(r){
       if (!r.ok) throw new Error('piano sample ' + s.n + ' HTTP ' + r.status);
       return r.arrayBuffer();
     }).then(function(ab){
       return new Promise(function(res, rej){ ctx.decodeAudioData(ab, res, rej); });
-    }).then(function(buf){ pianoBank.buffers[s.n] = buf; });
+    }).then(function(buf){ pianoBank.buffers[s.n] = buf; ok++; })
+    .catch(function(err){ pianoBank.errors.push(s.n + ': ' + (err && err.message || err)); });
   });
   pianoBank.loading = Promise.all(jobs).then(function(){
-    pianoBank.ready = true; pianoBank.failed = false; return pianoBank;
-  }).catch(function(err){
-    pianoBank.loading = null; pianoBank.failed = true;
-    try { if (window.console && console.warn) console.warn('[piano] sample load failed', err); } catch(e){}
-    return pianoBank; // 합성 피아노로 대체
+    pianoBank.loaded = ok;
+    pianoBank.ready = ok > 0;      // 하나라도 받았으면 합성 대신 실제 피아노 원음으로 재생
+    pianoBank.failed = ok === 0;   // 전부 실패했을 때만 합성 피아노로 대체
+    if (!ok){
+      pianoBank.loading = null;
+      try { if (window.console && console.warn) console.warn('[piano] sample load failed', pianoBank.errors); } catch(e){}
+    }
+    return pianoBank;
   });
   return pianoBank.loading;
 }
 /* v3.3: 샘플 피아노 한 음. when 초에 시작해 dur 초 울리고 release 동안 부드럽게 감쇠한다.
    샘플 자체의 어택을 그대로 쓴다(앞 무음은 잘라 두었음). */
 var SAMPLE_GAIN = 2.1;   // 피크 0.89 정규화 샘플 → 이전 합성음과 비슷한 음량(실측 보정)
-var SAMPLE_RELEASE = 0.16;
+var SAMPLE_RELEASE = 0.6; // v3.4: 뚝 끊기지 않도록 기본 감쇠를 0.16초 → 0.6초(일정 박자는 EVEN_RELEASE 0.9초)
 function sampleTone(midi, when, dur, opts){
   var ctx = actx || ensureAudio();
   opts = opts || {};
   dur = Math.max(0.06, dur || 1.1);
   var peak = (opts.peak != null ? opts.peak : 0.85);
   var smp = pianoNearestSample(midi);
+  if (!smp) return false;
   var buf = pianoBank.buffers[smp.n];
   if (!buf) return false;
   var rate = Math.pow(2, (midi - smp.m) / 12);
@@ -1025,8 +1044,14 @@ function sampleTone(midi, when, dur, opts){
   return true;
 }
 function pianoTone(midi, when, dur, opts){
-  if (pianoBank.ready && sampleTone(midi, when, dur, opts)) return;
+  if (pianoBank.ready && sampleTone(midi, when, dur, opts)) return true;
+  if (!pianoBank.failed){
+    // v3.4: 샘플을 아직 불러오는 중이면 합성 비프로 대체하지 않고 건너뛴다(첫 음부터 실제 피아노 원음)
+    if (!pianoBank.loading) { try { loadPianoBank(); } catch(e){} }
+    return false;
+  }
   pianoSynthTone(midi, when, dur, opts);
+  return true;
 }
 /* 예전 합성 피아노(오실레이터) — 샘플을 못 불러왔을 때만 쓰는 대체 음원 */
 function pianoSynthTone(midi, when, dur, opts){
@@ -1152,7 +1177,7 @@ function playCell(entry){
     return;
   }
   if (!pianoBank.ready && !pianoBank.failed){
-    showToast('피아노 음원 준비 중…');
+    showToast('피아노 원음 불러오는 중…');
     ensureAudio();
     loadPianoBank().then(function(){ playCell(entry); });
     return;
@@ -1163,8 +1188,9 @@ function playCell(entry){
   var when = ctx.currentTime + 0.02;
   var len = Math.max(1, entry.dur || 1);
   seq.forEach(function(n, i){
-    var dur = seq.length > 1 ? ((i === seq.length - 1) ? 1.0 : 0.7) : (0.7 + 0.45 * len);
-    pianoTone(n, when + i * 0.24, dur);
+    // v3.4: 한 음을 눌렀을 때도 실제 피아노 원음을 넉넉히(약 1~1.5초 누름 + 0.9초 감쇠) 울린다
+    var dur = seq.length > 1 ? ((i === seq.length - 1) ? 1.2 : 0.95) : (1.0 + 0.5 * len);
+    pianoTone(n, when + i * 0.24, dur, { release: EVEN_RELEASE });
   });
   var btn = entry.el;
   if (btn && !player.active){
@@ -1178,8 +1204,15 @@ function playCell(entry){
   showToast(labelsOf(seq).join('·') + (len > 1 ? ' · 길이 ' + len + '칸' : '') + '  ♪');
 }
 function playMidi(midi, dur){
+  dur = dur || 0.9;
+  if (!pianoBank.ready && !pianoBank.failed){
+    // v3.4: 피아노 원음 샘플을 아직 불러오는 중이면 준비된 뒤에 원음으로 울린다
+    ensureAudio();
+    loadPianoBank().then(function(){ var c = ensureAudio(); pianoTone(midi, c.currentTime + 0.02, Math.max(1.0, dur), { release: EVEN_RELEASE }); });
+    return;
+  }
   var ctx = ensureAudio();
-  pianoTone(midi, ctx.currentTime + 0.02, dur || 0.9);
+  pianoTone(midi, ctx.currentTime + 0.02, dur, { release: EVEN_RELEASE });
 }
 
 /* ---------- toast ---------- */
@@ -1361,7 +1394,7 @@ function renderHome(){
       '<li><b>🎤 내 음역</b>을 등록하면 곡마다 딱 맞는 키를 추천해 드려요(이 기기에만 저장).</li>' +
       '<li><b>🔥 고음만</b>, 한국식/영문 음계, 글자 크기, 다크 모드를 바꿀 수 있고 <b>📲 앱 설치</b>로 홈 화면에 앱처럼 설치합니다.</li>' +
     '</ul></section>' +
-    '<footer>보컬 연습 아카이브 v3.3.1 · 6곡 · 가사·음원 권리는 원저작권자에게 있습니다.</footer>';
+    '<footer>보컬 연습 아카이브 v3.4 · 6곡 · 가사·음원 권리는 원저작권자에게 있습니다.</footer>';
 }
 
 function renderCards(){
@@ -1497,13 +1530,13 @@ function renderSong(song){
   var tip = '<section class="tips"><h2>읽는 법</h2><ul>' +
     '<li><b>한 칸 = 한 음</b> — 글자 위 배지가 그 글자의 음정입니다. 한 글자에서 음이 꺾이면 <b>~</b> 칸에 이어지는 음을 따로따로 보여 줍니다(예: 난 → ~ → ~).</li>' +
     '<li><b>~ 칸</b>은 바로 앞 글자에 이어지는 음이에요. 음정이 바뀌면 꺾는 음, 같은 음이면 길게 끄는 음입니다.</li>' +
-    '<li><b>글자 아래 막대 = 음 길이(칸)</b> — 막대가 길수록 오래 끄는 음이에요. 짧은 회색 막대는 1칸(♪), 길고 금색인 막대는 2·3·4칸처럼 그만큼 길게 끄는 음입니다. 이 막대와 <b>일정 박자 재생</b>은 자동 채보로 추정한 칸 수 기준이고, <b>원곡 박자 재생</b>은 원곡 음원에서 잰 실제 음 길이(초)를 씁니다.</li>' +
+    '<li><b>글자 아래 막대 = 음 길이(칸)</b> — 막대가 길수록 오래 끄는 음이에요. 짧은 회색 막대는 1칸(♪), 길고 금색인 막대는 2·3·4칸처럼 그만큼 길게 끄는 음입니다. 이 막대는 자동 채보로 추정한 칸 수 기준이에요.</li>' +
     '<li>글자 옆 세로 눈금은 박 경계, 굵은 눈금은 마디 시작입니다(박자표 기준).</li>' +
     '<li><b>한 줄 = 한 호흡</b> — 줄 오른쪽 끝의 <b>∨ 숨</b> 표시는 그 줄을 부르고 들이쉬는 자리, <b>∨∨</b> 표시는 길게 채우는 호흡 자리입니다. 호흡 표시는 항상 줄 끝에만 놓입니다.</li>' +
     '<li>글자(음정 배지)를 누르면 피아노 소리(샘플 그랜드 피아노)가 울립니다. 소리 크기는 위 <b>🔊 슬라이더</b>로 조절해요.</li>' +
-    '<li><b>▶ 전체 자동재생</b>은 원곡 박자에 맞춰 재생합니다. 처음에는 <b>멜로디만</b> 들리고, <b>코드 반주 포함</b>을 누르면 코드가 바뀔 때마다 피아노 아르페지오 반주가 함께 이어집니다. 속도(0.7×·0.85×·1.0×)도 고를 수 있어요.</li>' +
+    '<li><b>▶ 전체 자동재생</b>은 기본 <b>일정 박자 · 음정만</b>으로 재생합니다. 실제 피아노 원음(Salamander 그랜드 피아노 샘플)으로 모든 음을 길게 울려 음정을 또렷이 들을 수 있어요. 처음에는 <b>멜로디만</b> 들리고, <b>코드 반주 포함</b>을 누르면 코드가 바뀔 때마다 피아노 아르페지오 반주가 함께 이어집니다. 속도는 <b>느리게 0.7×</b>·0.85×·<b>기본 1.0×</b> 중에 고를 수 있어요.</li>' +
     '<li><b>정지·일시정지</b> — 재생을 시작하면 화면 아래에 항상 떠 있는 <b>미니 재생 바</b>(⏸ 일시정지 · ⏹ 정지)가 나타납니다. 어디로 스크롤했든 바로 멈출 수 있어요. 위 플레이어의 <b>⏹ 정지</b> 버튼도 같습니다. 몸으로 화면을 스크롤하면 5초 동안은 자동 스크롤이 따라오지 않고, 미니 바의 <b>📍 따라가기</b> 버튼으로 끄고 켤 수 있어요.</li>' +
-    '<li><b>재생 박자</b> — <b>원곡 박자 · 실제 노래</b>(기본)는 원곡 음원에서 음절마다 잰 실제 시작·긴장 시각으로 재생해요. 노래 박자·쉼표·늘임이 원곡과 같고, 긴 간주는 1.5초로 줄입니다. <b>일정 박자 · 음정만</b>은 모든 음을 같은 길이(♪)로 재생해 음정을 확인하기 좋아요. 랩 곡 〈외톨이〉는 싱크 가사 줄 시각 기준으로 음절을 나눈 근사치입니다.</li>' +
+    '<li><b>재생 박자</b> — <b>일정 박자 · 음정만</b>(기본)은 모든 음을 같은 길이로 천천히, 피아노 원음으로 길게 울려 재생해 음정을 확인하기 좋아요. <b>원곡 박자 · 실제 노래</b>는 참고용 옵션이에요. 정식 악보 없이 자동으로 분석한 한계로 박자 오차가 있을 수 있어요.</li>' +
     '<li><b>🔥 고음만</b>을 누르면 2옥솔# 이상 고음만 진하게 보입니다.</li>' +
     '<li>줄 위의 <b>코드 이름</b>은 피아노 반주 코드예요. 섹션 제목 옆 <b>▶ 재생</b> 버튼이나 줄 앞의 <b>▶</b> 버튼을 누르면 그곳부터 재생하거나 한 줄만 반복할 수 있어요.</li>' +
     '</ul></section>';
@@ -1921,7 +1954,9 @@ function buildQueue(opts){
   opts = opts || {};
   var song = currentSong;
   if (!song) return { items: [], total: 0 };
-  var unit = songUnit(song), speed = state.speed || 1;
+  // v3.4: 일정 박자(기본)는 한 칸 길이를 EVEN_PACE배로 늘려 천천히 또박또박 들려준다
+  var speed = state.speed || 1;
+  var unit = songUnit(song) * (state.rhythm === 'even' ? EVEN_PACE : 1);
   var ms = meterSpec(song);
   var barDur = ms.unitPerBar * unit / speed;
   var startIdx = Math.max(0, opts.startIdx || 0);
@@ -2075,18 +2110,27 @@ function scheduleItem(it, when){
     var seq = it.notes.map(function(n){ return n + shift; });
     var span = it.dur;
     var isReal = state.rhythm === 'real';
+    var peak = (mode === 'both' ? 0.42 : 0.48);
     var step = seq.length > 1 ? (span * 0.85 / seq.length) : 0;
     seq.forEach(function(n, i){
-      // v3.3 원곡 박자 모드: 실제 음 길이에 맞춰 짧은 랩 음절도 서로 덜 겹치게 끊는다
-      var mdur = seq.length > 1 ? Math.max(isReal ? 0.09 : 0.18, span * 0.8 / seq.length)
-                               : Math.max(isReal ? 0.09 : 0.22, span * (isReal ? 0.92 : 1.05));
-      pianoTone(n, when + i * step, mdur, { peak: (mode === 'both' ? 0.42 : 0.48) });
+      var mdur, opts;
+      if (isReal){
+        // 원곡 박자(보조): 실제 음 길이에 맞춰 짧은 랩 음절도 서로 덜 겹치게 끊는다
+        mdur = seq.length > 1 ? Math.max(0.09, span * 0.8 / seq.length) : Math.max(0.09, span * 0.92);
+        opts = { peak: peak };
+      } else {
+        // v3.4 일정 박자(기본): 실제 피아노 원음(Salamander 샘플)을 칸 길이의 1.35배(최소 0.55초) 누르고
+        // 0.9초 동안 자연스럽게 감쇠시켜 음정이 또렷이 들리고 꼬리가 뚝 끊기지 않는다
+        mdur = seq.length > 1 ? Math.max(EVEN_RUN_DUR, span * 0.95 / seq.length) : Math.max(EVEN_MIN_DUR, span * EVEN_SUSTAIN);
+        opts = { peak: peak, release: EVEN_RELEASE };
+      }
+      pianoTone(n, when + i * step, mdur, opts);
       player.stats.melody++;
     });
   }
   if (mode !== 'melody' && it.chord){
     var chName = transposeChordName(it.chord, shift, flat);
-    var unitDur = (song ? songUnit(song) : 0.4) / (state.speed || 1);
+    var unitDur = (song ? songUnit(song) : 0.4) * (state.rhythm === 'even' ? EVEN_PACE : 1) / (state.speed || 1);
     playChordAccompaniment(chName, when, it.chordDur || unitDur, unitDur, (mode === 'chord' ? 1.0 : 0.82));
     player.stats.chord++;
   }
@@ -2143,7 +2187,7 @@ function resetProgress(){
   var mt = document.getElementById('mpTime'); if (mt) mt.textContent = '0:00';
 }
 function countInTick(when, accent){
-  pianoTone(accent ? 79 : 76, when, 0.12, { peak: accent ? 0.30 : 0.20, noClick: true, attack: 0.004 });
+  pianoTone(accent ? 79 : 76, when, 0.12, { peak: accent ? 0.30 : 0.20, noClick: true, attack: 0.004, release: 0.25 });
 }
 function setCurrentItem(i){
   if (player.curEl){ player.curEl.classList.remove('playing'); player.curEl = null; }
@@ -2164,10 +2208,21 @@ function startPlayback(opts){
   opts = opts || {};
   if (!currentSong) return;
   if (!pianoBank.ready && !pianoBank.failed){
-    // v3.3: 실제 피아노 샘플을 먼저 불러온 뒤 재생한다(못 불러오면 합성 피아노로 자동 대체)
-    showToast('피아노 음원 불러오는 중…');
+    // v3.4: 실제 피아노 샘플 원음을 먼저 불러온 뒤 재생한다 — 첫 음부터 합성음이 아닌 원음(전부 못 불러오면 합성 피아노로 자동 대체)
+    if (player.loadingBank) return;
+    player.loadingBank = true;
+    var wantedSong = currentSong;
+    showToast('피아노 원음 불러오는 중… 잠시 후 재생합니다');
     ensureAudio();
-    loadPianoBank().then(function(){ startPlayback(opts); });
+    var ba = document.getElementById('btnAutoPlay');
+    if (ba){ ba.disabled = true; ba.textContent = '🎹 피아노 원음 준비 중…'; }
+    loadPianoBank().then(function(){
+      player.loadingBank = false;
+      var b2 = document.getElementById('btnAutoPlay'); if (b2) b2.disabled = false;
+      updatePlayerUI();
+      if (currentSong !== wantedSong) return; // 기다리는 사이 다른 화면으로 갔으면 재생하지 않는다
+      startPlayback(opts);
+    });
     return;
   }
   var q = buildQueue(opts);
@@ -2184,7 +2239,7 @@ function startPlayback(opts){
   player.stats = { melody: 0, chord: 0 };
   player.baseOpts = opts;
   player.loop = opts.loopLine ? opts.loopLine : null;
-  var unit = songUnit(currentSong), speed = state.speed || 1;
+  var unit = songUnit(currentSong), speed = state.speed || 1; // 카운트인은 곡 기본 박(보조 원음 길이로 길어지지 않게)
   var ci = opts.noCountIn ? { beats: 0, beatDur: 0, total: 0 } : countInSpec(currentSong, unit, speed);
   var t0 = actx.currentTime + 0.12;
   player.countInStart = t0; player.countInBeats = ci.beats; player.countInBeatDur = ci.beatDur; player.countInTotal = ci.total;
@@ -2292,15 +2347,15 @@ function stopPlayer(silent){
 
 function rhythmHintText(){
   return state.rhythm === 'real'
-    ? '원곡 박자 — 원곡 음원에 맞춰 정렬한 실제 음 길이·쉼표로 재생해요. 긴 간주는 1.5초로 줄이고, 랩 곡(외톨이)은 줄 시각 기준으로 음절을 나눈 근사치예요.'
-    : '일정 박자 — 글자 아래 막대(음 길이 추정)와 상관없이 모든 음을 같은 길이로 재생해요. 음정 확인용이에요.';
+    ? '원곡 박자 — 참고용 옵션이에요. 정식 악보 없이 자동으로 분석한 한계로 박자 오차가 있을 수 있어요.'
+    : '일정 박자 — 피아노 원음(샘플)으로 모든 음을 길게 울려 음정을 확인하는 기본 모드예요. 더 느리게 들으려면 속도 0.7×를 고르세요.';
 }
 function setRhythm(r){
   if (VALID_RHYTHMS.indexOf(r) < 0) return;
-  state.rhythm = r; lsSet('va_rhythm_v1', r);
+  state.rhythm = r; lsSet(RHYTHM_KEY, r);
   document.querySelectorAll('#rhythmSeg button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-rhythm') === r)); });
-  var hint = document.getElementById('rhythmHint'); if (hint) hint.textContent = rhythmHintText();
-  showToast('재생 박자: ' + (r === 'even' ? '일정 박자 (음정만)' : '원곡 박자 (실제 노래)'));
+  var hint = document.getElementById('rhythmHint'); if (hint){ hint.textContent = rhythmHintText(); hint.classList.toggle('ref', r === 'real'); }
+  showToast('재생 박자: ' + (r === 'even' ? '일정 박자 (음정만)' : '원곡 박자 (참고용)'));
   if (player.active){
     var curGi = (player.curIdx >= 0 && player.queue[player.curIdx]) ? player.queue[player.curIdx].gi : Math.max(0, (player.baseOpts && player.baseOpts.startIdx) || 0);
     var opts = player.loop
@@ -2360,7 +2415,7 @@ function playFromSection(si){
   startPlayback({ startIdx: gi });
   var sp = document.querySelector('.sec-play[data-sec="' + sec.id + '"]');
   if (sp) sp.setAttribute('aria-pressed', 'true');
-  showToast((sec.label || '섹션') + '부터 자동재생');
+  if (!player.loadingBank) showToast((sec.label || '섹션') + '부터 자동재생');
 }
 function toggleLineLoop(si, li){
   if (!currentSong) return;
@@ -2369,7 +2424,7 @@ function toggleLineLoop(si, li){
   if (!r) return;
   var sec = currentSong.sections[si];
   startPlayback({ startIdx: r.start, endIdx: r.end, loopLine: { secIdx: si, li: li, secId: sec.id, startIdx: r.start, endIdx: r.end } });
-  showToast((sec.label || '') + ' ' + (li + 1) + '번째 줄 반복 재생');
+  if (!player.loadingBank) showToast((sec.label || '') + ' ' + (li + 1) + '번째 줄 반복 재생');
 }
 
 function buildPlayerBar(song){
@@ -2381,9 +2436,9 @@ function buildPlayerBar(song){
       '<button type="button" class="btn" id="btnPause" disabled>⏸ 일시정지</button>' +
       '<button type="button" class="btn" id="btnStop" disabled>⏹ 정지</button>' +
       '<div class="seg" role="group" aria-label="재생 속도" id="speedSeg">' +
-        '<button type="button" data-speed="0.7" aria-pressed="' + (Math.abs(state.speed - 0.7) < 0.001) + '">0.7×</button>' +
+        '<button type="button" data-speed="0.7" aria-pressed="' + (Math.abs(state.speed - 0.7) < 0.001) + '" title="더 느리게">느리게 0.7×</button>' +
         '<button type="button" data-speed="0.85" aria-pressed="' + (Math.abs(state.speed - 0.85) < 0.001) + '">0.85×</button>' +
-        '<button type="button" data-speed="1" aria-pressed="' + (Math.abs(state.speed - 1) < 0.001) + '">1.0×</button>' +
+        '<button type="button" data-speed="1" aria-pressed="' + (Math.abs(state.speed - 1) < 0.001) + '" title="기본 속도">기본 1.0×</button>' +
       '</div>' +
     '</div>' +
     '<div class="player-row">' +
@@ -2398,11 +2453,11 @@ function buildPlayerBar(song){
     '<div class="player-row">' +
       '<span class="player-label">재생 박자</span>' +
       '<div class="seg" role="group" aria-label="재생 박자" id="rhythmSeg">' +
-        '<button type="button" data-rhythm="real" aria-pressed="' + (state.rhythm === 'real') + '" title="원곡 음원에 맞춘 실제 음 길이·쉼표로 재생">원곡 박자 · 실제 노래</button>' +
-        '<button type="button" data-rhythm="even" aria-pressed="' + (state.rhythm === 'even') + '" title="모든 음을 같은 길이로 — 음정만 확인">일정 박자 · 음정만</button>' +
+        '<button type="button" data-rhythm="even" aria-pressed="' + (state.rhythm === 'even') + '" title="기본 — 피아노 원음으로 모든 음을 길게, 음정만 확인">일정 박자 · 음정만</button>' +
+        '<button type="button" data-rhythm="real" aria-pressed="' + (state.rhythm === 'real') + '" title="참고용 — 정식 악보 없이 자동 분석한 한계로 박자 오차가 있을 수 있어요">원곡 박자 · 실제 노래<small class="ref-tag">참고용</small></button>' +
       '</div>' +
     '</div>' +
-    '<p class="player-hint" id="rhythmHint">' + esc(rhythmHintText()) + '</p>' +
+    '<p class="player-hint' + (state.rhythm === 'real' ? ' ref' : '') + '" id="rhythmHint">' + esc(rhythmHintText()) + '</p>' +
     '<div class="player-prog">' +
       '<div class="prog-track" role="progressbar" aria-label="재생 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progTrack"><i class="prog-fill" id="progFill"></i></div>' +
       '<span class="prog-time" id="progTime">0:00 / 0:00 · 남은 0:00</span>' +
@@ -2410,7 +2465,7 @@ function buildPlayerBar(song){
   bar.querySelector('#btnAutoPlay').addEventListener('click', function(){
     if (player.active && !player.paused){ startPlayback({ startIdx: 0 }); showToast('처음부터 다시 재생'); }
     else if (player.active && player.paused){ resumePlayback(); }
-    else { startPlayback({ startIdx: 0 }); showToast('전체 자동재생 시작'); }
+    else { startPlayback({ startIdx: 0 }); if (!player.loadingBank) showToast('전체 자동재생 시작'); }
   });
   bar.querySelector('#btnPause').addEventListener('click', function(){
     if (!player.active) return;
@@ -2483,6 +2538,13 @@ VA.resourceLinks = resourceLinks;
 VA.pianoBank = pianoBank;
 VA.loadPianoBank = loadPianoBank;
 VA.REAL_GAP_CAP = REAL_GAP_CAP;
+VA.EVEN_PACE = EVEN_PACE;
+VA.EVEN_SUSTAIN = EVEN_SUSTAIN;
+VA.EVEN_MIN_DUR = EVEN_MIN_DUR;
+VA.EVEN_RUN_DUR = EVEN_RUN_DUR;
+VA.EVEN_RELEASE = EVEN_RELEASE;
+VA.SAMPLE_RELEASE = SAMPLE_RELEASE;
+VA.RHYTHM_KEY = RHYTHM_KEY;
 VA.state = state;
 
 /* =========================================================
